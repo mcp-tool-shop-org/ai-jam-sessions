@@ -98,7 +98,7 @@ sidecar with `docker compose exec ollama ollama pull <name>`.
 docker build -t ai-jam-sessions .
 ```
 
-The build copies only what the server needs: the built `dist/`, the 14 redistributable MIDI files
+The build copies only what the server needs: the built `dist/`, the 15 redistributable MIDI files
 with every song's annotations, the vocal samples, and the licence. Experiments, datasets, the site
 and the quarantined files are excluded by `.dockerignore`.
 

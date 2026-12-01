@@ -402,6 +402,12 @@ describe("mcp-server.ts — tool success and error paths", () => {
       "**Measures:**",
     );
     err(await call("song_info", { id: "no-such-song-xyz" }), `No song called "no-such-song-xyz"`);
+    // A library song whose MIDI is withheld from the package names the fetch step.
+    err(
+      await call("song_info", { id: "autumn-leaves" }),
+      `"autumn-leaves" is in the library`,
+      "ai-jam-sessions library fetch --id autumn-leaves --accept-source-terms",
+    );
 
     ok(await call("registry_stats", {}), "# Registry Stats", "Total songs:", "## By Genre");
     await schemaRejects("registry_stats");

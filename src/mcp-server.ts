@@ -52,6 +52,7 @@ import {
   validateSong,
   saveSong,
   initializeFromLibrary,
+  unfetchedSongMessage,
   getLibraryProgress,
   scanLibrary,
   ingestSong,
@@ -243,6 +244,15 @@ const SAFE_SONG_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 function isSafeSongId(id: string): boolean {
   return SAFE_SONG_ID_PATTERN.test(id) && !id.includes("..") && !id.includes("/") && !id.includes("\\");
+}
+
+/**
+ * Text for a song id the registry does not hold. A library song whose MIDI has
+ * not been fetched gets the fetch step; any other id gets the plain wording,
+ * with the caller's own suffix (for example " Try list_songs to browse.").
+ */
+function songNotFoundText(id: string, tail = ""): string {
+  return unfetchedSongMessage(id) ?? `No song called "${id}" in the library.${tail}`;
 }
 
 /** Case-insensitive .mid / .midi suffix (Windows Explorer often yields .MID). */
@@ -564,7 +574,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to see what's available.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to see what's available.") }],
         isError: true,
       };
     }
@@ -654,7 +664,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library.` }],
+        content: [{ type: "text", text: songNotFoundText(id) }],
         isError: true,
       };
     }
@@ -739,7 +749,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library.` }],
+        content: [{ type: "text", text: songNotFoundText(id) }],
         isError: true,
       };
     }
@@ -801,7 +811,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -876,7 +886,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -964,7 +974,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -1327,7 +1337,7 @@ registerTool(
 
     if (!isMidiFile && !librarySong) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse, or provide a path to a .mid file.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse, or provide a path to a .mid file.") }],
         isError: true,
       };
     }
@@ -1963,7 +1973,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -2317,7 +2327,7 @@ registerTool(
       song = getSong(songId);
       if (!song) {
         return {
-          content: [{ type: "text", text: `No song called "${songId}" in the library. Try list_songs to browse.` }],
+          content: [{ type: "text", text: songNotFoundText(songId, " Try list_songs to browse.") }],
           isError: true,
         };
       }
@@ -2405,7 +2415,7 @@ registerTool(
       if (!song) {
         return mcpStructuredError(
           "song_not_found",
-          `No song called "${songId}" in the library.`,
+          songNotFoundText(songId),
           "Browse with list_songs, then pass an exact song id.",
         );
       }
@@ -2498,7 +2508,7 @@ registerTool(
     if (!song) {
       return structuredError(
         "song_not_found",
-        `No song called "${songId}" in the library.`,
+        songNotFoundText(songId),
         "Browse the library with list_songs, then pass an exact song id.",
       );
     }
@@ -2953,7 +2963,7 @@ registerTool(
     const song = getSong(songId);
     if (!song) {
       return {
-        content: [{ type: "text" as const, text: `No song called "${songId}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text" as const, text: songNotFoundText(songId, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -3339,7 +3349,7 @@ registerTool(
       return {
         content: [{
           type: "text" as const,
-          text: `No song called "${song_id}" in the library. Try list_songs to browse.`,
+          text: songNotFoundText(song_id, " Try list_songs to browse."),
         }],
         isError: true as const,
       };
@@ -3477,7 +3487,7 @@ registerTool(
         return {
           content: [{
             type: "text" as const,
-            text: `No song called "${song_id}" in the library. Try list_songs to browse.`,
+            text: songNotFoundText(song_id, " Try list_songs to browse."),
           }],
           isError: true as const,
         };
@@ -3791,7 +3801,7 @@ registerTool(
     const song = getSong(songId);
     if (!song) {
       return {
-        content: [{ type: "text" as const, text: `No song called "${songId}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text" as const, text: songNotFoundText(songId, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4476,7 +4486,7 @@ registerTool(
     const song = getSong(song_id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${song_id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(song_id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4622,7 +4632,7 @@ registerTool(
     const song = getSong(song_id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${song_id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(song_id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4708,14 +4718,14 @@ registerTool(
     const a = getSong(song_a);
     if (!a) {
       return {
-        content: [{ type: "text", text: `No song called "${song_a}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(song_a, " Try list_songs to browse.") }],
         isError: true,
       };
     }
     const b = getSong(song_b);
     if (!b) {
       return {
-        content: [{ type: "text", text: `No song called "${song_b}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(song_b, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4739,7 +4749,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4792,7 +4802,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
@@ -4868,7 +4878,7 @@ registerTool(
     const song = getSong(id);
     if (!song) {
       return {
-        content: [{ type: "text", text: `No song called "${id}" in the library. Try list_songs to browse.` }],
+        content: [{ type: "text", text: songNotFoundText(id, " Try list_songs to browse.") }],
         isError: true,
       };
     }
