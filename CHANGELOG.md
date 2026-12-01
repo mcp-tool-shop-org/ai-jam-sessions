@@ -5,13 +5,18 @@ All notable changes to AI Jam Sessions will be documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.1] - 2026-12-01
+
+- build(deps): clear the cross-spawn critical and six high advisories (#124)
+- docs+fix: say what a fresh install has, and name the fetch step for withheld songs (#125)
+
 ## [Unreleased]
 
 ## [2.10.0] - 2026-11-25
 
 **Long LLM and SoulX MCP calls can be cancelled and report progress.** Cancellation reaches `compose_panel`, `auto_reharmonize` and `play_song` with SoulX; Ollama calls made through the MCP tools have a timeout; SoulX child process trees are cleaned up on cancel, deadline or shutdown (and on parent death on POSIX); and the audio-inspection tools cap their WAV inputs.
 
-### Added — cancellation, deadlines, child-process cleanup, progress, and input caps
+### Added â€” cancellation, deadlines, child-process cleanup, progress, and input caps
 - Request cancellation (`AbortSignal`) is wired from MCP tool handlers into `compose_panel`, `auto_reharmonize`, and the SoulX vocal path of `play_song`, stopping further model calls or takes and returning a structured `cancelled` error.
 - `OllamaBackend` (`src/dataset/eval/llm-backends/ollama.ts`) now accepts an `AbortSignal` and enforces a per-call HTTP timeout (`OLLAMA_CALL_TIMEOUT_MS = 120_000`, overridable via `OLLAMA_TIMEOUT_MS` with stderr logging). The 120 s default is 2x the slowest measured cold call (`gemma4:31b`: 59.2 s whole HTTP call including 45.9 s load; `mistral-small:24b`: 34.8 s; `granite4.1:30b`: 27.1 s; measured 2026-11-24 on RTX 5090, Ollama 0.40.18, local NVMe, server-default context 32768; `aya-expanse:32b` not installed/measured), rounded up to 30 s; slower disks or smaller GPUs should raise `OLLAMA_TIMEOUT_MS`.
 - `compose_panel` and `OllamaBwsJudge` no longer drop judge votes silently: every dropped judgment is attributed per judge with reason (`timeout`, `empty_reply`, `parse_failure`, `unreachable`) and tuple order, songs dropping below `MIN_PANEL_JUDGES = 3` are voided with `INSUFFICIENT_JUDGES`, judge `/api/chat` requests check `/api/show` capabilities to pass `think: false` when thinking is supported (leaving realizers untouched) and pin `options.num_ctx = JUDGE_NUM_CTX` (`16_384`, sized from the largest shipped progression at 2 chars/token + `num_predict` + margin).
@@ -22,12 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.9.0] - 2026-11-05
 
-### Added — a listening review in the cockpit
+### Added â€” a listening review in the cockpit
 - The cockpit has a Review mode (`apps/cockpit/src/review.ts`, `src/vocal/listening-review.ts`): a
   listening review of a mix with saved sessions and one loudness for every clip, so a person can mark
   the phrases they hear as wrong.
 
-### Added — research tooling for a defect detector (not shipped as a feature)
+### Added â€” research tooling for a defect detector (not shipped as a feature)
 - `scripts/planter.py` plants known defects (a phrase heard twice, a skipped span, a click at a
   seam, and a "sham" seam that changes nothing) by editing a pick's plan and rendering it through
   the production splicer, so every planted defect has a real join's signature and an exact label.
@@ -38,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   finding seams. The operating point is fitted on held-out validation mixes. No detector ships in
   this release.
 
-### Changed — the sung hymns over Kimi-K3 piano arrangements
+### Changed â€” the sung hymns over Kimi-K3 piano arrangements
 - Amazing Grace and America the Beautiful are re-recorded over piano arrangements written for each
   hymn by Kimi-K3 (`src/vocal/arrangements/`, CC0), in place of the block-chord beds. The voice is
   SoulX-Singer's zh example voice. Each hymn has its own tempo and emphasis shape from the research
@@ -51,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   numbers: timing 283 of 414, pitch 360 of 424; its quick dotted notes ride on the singer's own
   timing by design). The README's listening section and its seven translations say three hymns.
 
-### Fixed — a near-silent "jah" in the Battle Hymn
+### Fixed â€” a near-silent "jah" in the Battle Hymn
 - The voice gate (`scripts/voice_gate.py`, pyannote segmentation) found the published Battle
   Hymn's "jah" at 0:52 at -42 dB: the aligner had dated it 0.7 s late, on its own fading tail.
   The pick now distrusts any onset more than 0.3 s from where its neighbours put the take, and
@@ -59,14 +64,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   re-published with it (Battle Hymn timing 285 of 414, pitch 368 of 424); Amazing Grace's pick
   was unaffected. The voice gate runs by default in `sing_clock.py`.
 
-### Added — the sung-exemplar method
+### Added â€” the sung-exemplar method
 - `scripts/arrange-hymn.ts` commissions a hymn's piano arrangement in one command (brief from
   `hymns.ts`, Kimi-K3 on OpenRouter with the cost recorded, LilyPond compile, import, melody
   check). `docs/sung-exemplar-method.md` is the order of work from hymn to published recording.
 - Interpretation: per-rule amounts, a per-hymn shape, the opt-in Glory package, and
   phrase-final holds in warp placement.
 
-### Added — per-phrase evidence of audible defects
+### Added â€” per-phrase evidence of audible defects
 - `scripts/phrase_evidence.py` writes `phrase-evidence.json` (`ai-jam-sessions/phrase-evidence/v1`)
   for a reviewed mix. Each phrase gets plan facts (joins, switches between takes, air, shift
   differences, stretches, distance from a rendered-segment boundary) and four measurements at
@@ -93,7 +98,7 @@ piano's clock, and both passed by ear:
 The landing page is rewritten around the two performances, with a three.js view of the voice over
 the piano. The library's America the Beautiful is now Ward's own Materna melody.
 
-### Changed — the v2.8.0 treatment
+### Changed â€” the v2.8.0 treatment
 - README: "Listen first: two hymns, sung on the beat", the whole-song vocal route with the sound
   check and the listening review, and seven translations regenerated locally.
 - Handbook: the Vocals page is rewritten for the whole-song route. MCP tools lists all 56 tools,
@@ -103,7 +108,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
 - Three experiment scripts named a home-directory path to the Ollama binary. They now use
   `${OLLAMA_BIN:-ollama}`.
 
-### Changed — the pitch gate reads with two trackers
+### Changed â€” the pitch gate reads with two trackers
 - `vocal_clock.py pitch` now reads every note with FCPE, and pYIN re-reads only the notes FCPE
   puts off (FAIL, untrackable, unvoiced), each over its own window. A note fails only when both
   trackers put it off, as the timing gate already requires of its two instruments. The receipt
@@ -111,11 +116,11 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   `pyin_cents_mean`, `pyin_status` and `cross_check`.
 - On the two passed hymn performances: Amazing Grace 5 re-read, 1 rescued, 4 off on both (pYIN
   alone: 4 off); America 8 re-read, 4 rescued, 4 off on both (pYIN alone: 3). The gate takes
-  11–13 s a performance instead of about 3 minutes. `--tracker pyin` keeps the old instrument,
+  11â€“13 s a performance instead of about 3 minutes. `--tracker pyin` keeps the old instrument,
   and `--no-recheck` gives FCPE alone.
 
-### Changed — phrase scoring ranks pitch with FCPE
-- `vocal_clock.track_f0(tracker="fcpe")` adds torchfcpe (MIT). On a ±40 c synthetic vibrato it
+### Changed â€” phrase scoring ranks pitch with FCPE
+- `vocal_clock.track_f0(tracker="fcpe")` adds torchfcpe (MIT). On a Â±40 c synthetic vibrato it
   reads +0.3 c with the full swing (pYIN +1.1 c, SwiftF0 +5.7 c with the swing clipped). On 721 notes
   of real hymn takes its per-note median sits a median 2.7 c from pYIN's (p90 7.0 c), at 0.2 s a
   take against pYIN's ~3 minutes.
@@ -123,7 +128,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   not 45 minutes. Each tracker gets its own pitch cache. The pitch gate still defaults to pYIN:
   changing the gate's instrument is a separate change.
 
-### Changed — the landing page, rewritten around the two sung hymns
+### Changed â€” the landing page, rewritten around the two sung hymns
 - Amazing Grace and America the Beautiful are front and centre: every verse, sung by a synthetic
   voice over the project's own piano, each with a player. A three.js view shows the sung line over
   the piano bed, lighting notes as the recording reaches them, with the line being sung underneath
@@ -134,13 +139,13 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   the arrangements the beds were rendered from. A test fails if it drifts.
 - The older partial vocal clips, superseded by the full performances, are removed from the site.
 
-### Fixed — honks at phrase ends
+### Fixed â€” honks at phrase ends
 - Warp placement ends each run at its last note plus a 0.15 s release, and at every rest
   in the score. The Director's A/B put every remaining honk in the raw takes, at the
   boundary between two separately rendered phrase segments. The old placement played
   on through that rest to the next syllable and carried the noise in.
 
-### Added — warp placement
+### Added â€” warp placement
 - `vocal_clock.py place --local --warp` (and `sing_clock.py --warp`) places each run of
   syllables from one take as one continuous, time-warped piece (WSOLA). The old placement
   cut every syllable and moved it alone, so a syllable moved later than its neighbour had
@@ -148,7 +153,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   16-take phrase picks this removes 77 (Amazing Grace) and 166 (America) such joins.
   Timing is unchanged, and Amazing Grace's pitch fails drop from 5 to 1.
 
-### Added — the listening review
+### Added â€” the listening review
 - `scripts/review_marks.py page` builds a listening page for one or more picks. A
   reviewer plays the mix or the vocal alone and presses M wherever something sounds
   off, then picks a category and writes a note. Each mark records the reviewer's name
@@ -159,7 +164,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   take span to listen to. Marks from several reviewers are clustered and weighed by
   level, with separate weights for where something sounds off and what it is.
 
-### Added — the phrase-by-phrase pick
+### Added â€” the phrase-by-phrase pick
 - `vocal_clock.py repin --by-phrase` (and `sing_clock.py --by-phrase`) picks one take per phrase
   instead of one per word, so a phrase is never stitched from several renders: a join between
   takes, with their different tone and level, made the word-level pick sound jittery. Takes are
@@ -172,7 +177,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   ranks takes: it writes what is sung on clear audio, but can fill in a famous line on unclear
   audio, so it never passes or fails one.
 
-### Added — the timing gate's second instrument
+### Added â€” the timing gate's second instrument
 - `vocal_clock.py verify --aligner` (and `sing_clock.py --aligner`) cross-checks every syllable
   with the singing forced aligner (HubertFA via `onset_aligner.align_phrases`, phrase by phrase).
   The detector stays the gate's instrument; the two instruments' steady offset (13-16 ms) is
@@ -189,8 +194,8 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   schwa ("the", "a", "a-bove") had no vowel onset. Six hymn words outside the aligner's dictionary
   are spelled from in-dictionary parts (`EXTRA_WORDS`), "ev'ry" as two syllables.
 
-### Added — whole-song hymn arrangements for the sung exemplars
-- America the Beautiful to *Materna* (B♭, four verses, 3:16) and Amazing Grace to *New
+### Added â€” whole-song hymn arrangements for the sung exemplars
+- America the Beautiful to *Materna* (Bâ™­, four verses, 3:16) and Amazing Grace to *New
   Britain* (G, four verses, 2:45), each with a piano introduction and ending. Public-domain
   melodies and texts, checked against published sources and Hymnary.org's incipits; original
   block-chord settings, dedicated to the public domain. Kept out of the song library, which
@@ -204,7 +209,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
 
 ### Fixed
 - The library's `america-the-beautiful` now sings *Materna*: one verse of the exemplar's tune
-  and setting (B♭, 92 BPM, 19 bars), with corrected musical-language text and provenance. Its
+  and setting (Bâ™­, 92 BPM, 19 bars), with corrected musical-language text and provenance. Its
   earlier melody was not Ward's tune. The chord snapshot's America rows, the landing page's
   piano roll (now bars 2-6) and its caption follow; the landing page's older takes carry a
   correction note until the remake replaces them. The song stays outside the jam-actions-v1
@@ -215,12 +220,12 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   is not *Materna*, and Amazing Grace's sung tune leaves *New Britain* after its fourth note. The
   pitch gate checked them against the same wrong score.
 
-### Fixed — soulx_batch.py with relative paths
+### Fixed â€” soulx_batch.py with relative paths
 - `soulx_batch.py` resolves its path arguments before it changes into the SoulX-Singer
   checkout. A relative `--target` pointed at nothing after the change of directory; the first
   pod run stopped on it before rendering (it renders with absolute paths on the pod since).
 
-### Added — whole songs on the score clock
+### Added â€” whole songs on the score clock
 - Held syllables: a `_` token in the clock's lyrics holds the previous syllable onto the next
   note (a melisma, as in New Britain's "A-ma-zing _ grace"). The clock keeps one event per
   syllable and lists the extra notes in its `melisma`; the SoulX exporter sends them as
@@ -233,7 +238,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   (checked against `main` for both exemplars). Tests: `src/vocal/score-clock.test.ts`,
   `scripts/test_export_soulx_target.py` (new), `scripts/test_vocal_clock.py`.
 
-### Added — vocal takes rendered on a rented GPU
+### Added â€” vocal takes rendered on a rented GPU
 - `scripts/soulx_batch.py` loads SoulX-Singer once and renders N takes into the `take-NN`
   layout `sing_clock.py` reads, skipping takes already on disk. On the local RTX 5090 a 35 s
   phrase took 2.8 s once the model was loaded (5.3 s), against about 12 s per take when every
@@ -250,10 +255,10 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
 - A take receipt's `generated_frames` now counts SoulX's own 24 kHz output. It counted the
   frames after resampling to 48 kHz. Nothing read the field.
 
-### Changed — coverage gates
-- Lines 88.35% (15346/17368) → 94.67% (16444/17368). Statements 86.65% (17076/19706) → 92.99% (18326/19706). Functions 87.32% (2494/2856) → 95.16% (2718/2856). Branches 77.7% (9084/11690) → 82.89% (9690/11690). Measured 2026-10-06 with `SKIP_DSP_VERIFICATION=1`. The local vitest floor is statements 90, lines 92, functions 93, branches 80. Codecov patch and project statuses block at 90% lines, and the project status allows a 1% drop.
+### Changed â€” coverage gates
+- Lines 88.35% (15346/17368) â†’ 94.67% (16444/17368). Statements 86.65% (17076/19706) â†’ 92.99% (18326/19706). Functions 87.32% (2494/2856) â†’ 95.16% (2718/2856). Branches 77.7% (9084/11690) â†’ 82.89% (9690/11690). Measured 2026-10-06 with `SKIP_DSP_VERIFICATION=1`. The local vitest floor is statements 90, lines 92, functions 93, branches 80. Codecov patch and project statuses block at 90% lines, and the project status allows a 1% drop.
 
-### Added — the vocal sound check, stage 1: a timing footprint before the song
+### Added â€” the vocal sound check, stage 1: a timing footprint before the song
 - `scripts/soundcheck.py`: the same voice sings a 16-word calibration phrase several times at the
   song's tempo and median pitch, before the song is rendered. Vowel onsets are dated with the 40 ms
   gate's own instrument. It reports bias and scatter per consonant group (none, stop, fricative,
@@ -271,13 +276,13 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
 - Design and research grounding: `docs/vocal-soundcheck.md`. Tests: `scripts/test_soundcheck.py`
   (synthetic takes with known offsets and a fake aligner, so every reported number has an exact expected answer).
 
-### Fixed — a file where the journal directory should be is named as the cause
+### Fixed â€” a file where the journal directory should be is named as the cause
 - When the practice journal's path was a file, the directory check passed (`existsSync` is true
   for a file too) and the write failed instead, so the warning blamed a missing file: `ENOENT` on
   Windows, `ENOTDIR` elsewhere. It now says a file is in the way and to move or rename it, the
   same on every OS. The take still finishes and exits 0. Found by the CLI coverage tests in #66.
 
-### Fixed — pause and resume, the practice journal filter, and an empty song list
+### Fixed â€” pause and resume, the practice journal filter, and an empty song list
 - **Resume works after a pause.** `pause()` settles a player's `play()` promise, and `play_song`
   hung its teardown on that promise: a pause disconnected the audio and cleared the player, so
   the next resume answered "Nothing is paused." This held for library songs and both MIDI-file
@@ -293,7 +298,7 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   "Found 0 song(s):" heading over it.
 - Found by the coverage tests in #63, which pinned them unfixed.
 
-### Added — spectral balance, against pink noise or a reference render
+### Added â€” spectral balance, against pink noise or a reference render
 - `analyze_audio` gains a Balance section: each of seven bands' share of the energy (sub, bass,
   low-mid, mid, high-mid, presence, brilliance) with its deviation from pink noise, the spectral
   centroid, the 85% rolloff, and the tilt in dB per octave (pink noise 0, white noise +3).
@@ -311,10 +316,10 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   +3 dB/octave; pink noise (Paul Kellet's filter, a published design) reads flat in every band
   within 1 dB; and a low-passed re-render compares as darker in the top bands and the tilt.
 
-### Added — the integrity half of audio inspection: defects, loudness, and the loop seam
+### Added â€” the integrity half of audio inspection: defects, loudness, and the loop seam
 - `analyze_audio`'s Level section now reports the numbers a mixdown review actually needs:
   BS.1770-4 integrated loudness in LUFS (plus momentary max), the sample peak in dBFS with its
-  time, the RMS in dBFS, and a clipped-sample count with run lengths — replacing the bare
+  time, the RMS in dBFS, and a clipped-sample count with run lengths â€” replacing the bare
   linear peak/RMS line, whose clipping hint was a threshold guess. The K-weighting biquads are
   designed at the caller's sample rate with the DeMan (2024) formulas, so the 48 kHz special case
   lands on the constants the standard prints (pinned by test), and the implementation cross-checks
@@ -324,34 +329,34 @@ the piano. The library's America the Beautiful is now Ward's own Materna melody.
   articulation, both gates by default) and `detectBursts` finds noise bursts by spectral flatness
   plus a local energy jump, and isolated clicks by sample slope. Tuning was measured against the
   studio's ablation clips: clean melodies read flatness 0.004 against the burst clip's 0.83, and
-  a 6 dB energy bar missed the 40 ms noise burst's +5.6 dB in-frame — so the bar is 4 dB, decided
+  a 6 dB energy bar missed the 40 ms noise burst's +5.6 dB in-frame â€” so the bar is 4 dB, decided
   by the fixture, and both detectors ship caveats naming their own false-positive mode.
-- New MCP tool `check_loop_seam` (55th): judges where a loop's end wraps back to its start — the
-  single most common bug in game music — as the extrapolated waveform step (a phase-perfect loop
+- New MCP tool `check_loop_seam` (55th): judges where a loop's end wraps back to its start â€” the
+  single most common bug in game music â€” as the extrapolated waveform step (a phase-perfect loop
   reads clean even when the raw boundary sample jumps, because what matters is whether the wave
   continues into the head), burst-shaped energy at the wrapped join from the defects layer, and
   the RMS level shift across the seam. Verdicts are named after the fix: `click-risk`,
   `level-jump`.
 - Validation: the dropout and burst fixtures in `src/audio/defects.test.ts` port the studio's
-  ablation clip recipes sample-for-sample (200× flatness separability clean-vs-defect), and the
+  ablation clip recipes sample-for-sample (200Ã— flatness separability clean-vs-defect), and the
   detectors run against the real clips find the 150 ms dropout at 3.153 s and the 40 ms burst at
-  2.438 s — and correctly report that the burst clip's own encode clipped 53 samples.
+  2.438 s â€” and correctly report that the burst clip's own encode clipped 53 samples.
 
 ## [2.7.0] - 2026-09-29
 
-### Added — America the Beautiful, a public-domain folk exemplar
-- New library song `america-the-beautiful` (Samuel A. Ward, 1882, public domain). The arrangement was made in this repository with `midi-file`, in F major at 80 BPM, melody F4–C5, and its provenance block says `arrangement_license: "Public-Domain"`. It ships in the npm package. The library is 109 songs; 15 MIDI files ship and 94 stay fetch-only.
+### Added â€” America the Beautiful, a public-domain folk exemplar
+- New library song `america-the-beautiful` (Samuel A. Ward, 1882, public domain). The arrangement was made in this repository with `midi-file`, in F major at 80 BPM, melody F4â€“C5, and its provenance block says `arrangement_license: "Public-Domain"`. It ships in the npm package. The library is 109 songs; 15 MIDI files ship and 94 stay fetch-only.
 - It is the folk exemplar on the landing page, in the README, and in the handbook.
-- Score clock, piano-roll SVG, and a SoulX-Singer vocal route (four takes, word-level pick). Timing gate PASS (worst 5.6 ms). Pitch gate PASS (global offset −5.6 cents, scatter SD 19.9 cents), with three warnings left on the page: "O" and "beau" flat (~−32 cents), "cious" sharp (+40 cents). Order, one-voice, and fits-timeline stay FAIL without a Comfy Cloud transcript.
+- Score clock, piano-roll SVG, and a SoulX-Singer vocal route (four takes, word-level pick). Timing gate PASS (worst 5.6 ms). Pitch gate PASS (global offset âˆ’5.6 cents, scatter SD 19.9 cents), with three warnings left on the page: "O" and "beau" flat (~âˆ’32 cents), "cious" sharp (+40 cents). Order, one-voice, and fits-timeline stay FAIL without a Comfy Cloud transcript.
 - `play` and `play_song` accept a `soulx` singer backend (`--singer-backend` / `singerBackend`), optional melody track, and an optional reference clip. The default backend is still Kokoro.
 
-### Fixed — published datasets no longer carry arrangements whose licence could not be established
+### Fixed â€” published datasets no longer carry arrangements whose licence could not be established
 
 The song-library audit of 2026-09-09 re-derived every song's provenance from the MIDI bytes, but it left `datasets/**` untouched. Two published datasets kept records built from four songs whose files did not come from piano-midi.de and carry no established arrangement licence, while attributing them to Bernd Krueger under CC-BY-SA-3.0-DE. The full account is in `docs/findings/published-dataset-licence-audit.md`.
 
-- **`jam-actions-v0` public subset 0.6.0** ([`10.5281/zenodo.22961580`](https://doi.org/10.5281/zenodo.22961580)) — withdraws the 58 records from Chopin Op. 9 No. 2 and Op. 28 No. 4, Beethoven "Pathétique" II and Schumann "Träumerei" (midiworld.com and bitmidi.com files). 57 records remain, byte-identical to 0.5.0. The historical `evals/` artifacts, the 0.5.0 deposit receipt and the card-check note are no longer part of the package; they describe the 115-record composition and stay in git history.
-- **`jam-actions-acoustic-v0` 1.1.0** — withdraws the 36 "Träumerei" records. 72 records remain, byte-identical to 1.0.2.
-- **Library evidence gate** in `src/dataset/package-public.ts` — the packager now refuses any record whose song's library provenance does not name a redistributable arrangement licence, whose file title contradicts the catalogue, or whose `midi_sidecar.midi_sha256` differs from the evidenced file. It fails closed, and it refuses exactly the 58 withdrawn records when run against the 0.5.x package.
+- **`jam-actions-v0` public subset 0.6.0** ([`10.5281/zenodo.22961580`](https://doi.org/10.5281/zenodo.22961580)) â€” withdraws the 58 records from Chopin Op. 9 No. 2 and Op. 28 No. 4, Beethoven "PathÃ©tique" II and Schumann "TrÃ¤umerei" (midiworld.com and bitmidi.com files). 57 records remain, byte-identical to 0.5.0. The historical `evals/` artifacts, the 0.5.0 deposit receipt and the card-check note are no longer part of the package; they describe the 115-record composition and stay in git history.
+- **`jam-actions-acoustic-v0` 1.1.0** â€” withdraws the 36 "TrÃ¤umerei" records. 72 records remain, byte-identical to 1.0.2.
+- **Library evidence gate** in `src/dataset/package-public.ts` â€” the packager now refuses any record whose song's library provenance does not name a redistributable arrangement licence, whose file title contradicts the catalogue, or whose `midi_sidecar.midi_sha256` differs from the evidenced file. It fails closed, and it refuses exactly the 58 withdrawn records when run against the 0.5.x package.
 - **`src/dataset/published-evidence.test.ts`** re-runs the evidence check on every committed published package (v0-public, acoustic-v0, v1, v1-probe), so a later provenance change fails the build on the published sets themselves.
 - **The Zenodo publish workflow** runs that evidence test immediately before minting, and its release-gate step now restores the sealed Slice-21 trace sources from their tag (each pinned by sha256, read through the new `check-release-gate.ts --artifacts-root`), since 0.6.0 no longer ships them. The historical gate verdict reproduces unchanged.
 - The working corpus marks the 58 records `record_verdict: "excluded"` with the reason; `PROVENANCE-NOTE.md`, the README, the handbook and the dataset cards describe the correction.
@@ -359,7 +364,7 @@ The song-library audit of 2026-09-09 re-derived every song's provenance from the
 
 ## [2.6.1] - 2026-09-14
 
-### Changed — the RL handbook chapter now reports what the arc actually found
+### Changed â€” the RL handbook chapter now reports what the arc actually found
 - `Reinforcement learning on the substrate` was written after three training runs and said the
   training "works, is smaller than it looks, and does the opposite of what we expected." That is
   still true and is still on the page. What it did not have was the measurement that explains it.
@@ -368,9 +373,9 @@ The song-library audit of 2026-09-09 re-derived every song's provenance from the
   admissible ones, and its favourite is inadmissible on 64% of them. The distribution was not
   concentrated with a tail to move; it was degenerate. Six phases had been redistributing mass
   that was not there.
-- **Training made coverage worse**, 39% → 37% → 33%. Using the pretrained checkpoint instead of
+- **Training made coverage worse**, 39% â†’ 37% â†’ 33%. Using the pretrained checkpoint instead of
   the instruction-tuned one, dropping the chat wrapper, and prepending one ~750-character worked
-  example takes it to **92%** — +51 points [+38.7, +62.7], paired by item, no training and no
+  example takes it to **92%** â€” +51 points [+38.7, +62.7], paired by item, no training and no
   rented GPU. Repeated on a second sampling seed; the two runs land within a tenth of a point.
 - The page keeps every caveat rather than the headline: the per-sample pass rate of the base
   model is *lower*, this is re-weighting rather than new capability, a fifty-line heuristic still
@@ -378,7 +383,7 @@ The song-library audit of 2026-09-09 re-derived every song's provenance from the
 
 ## [2.6.0] - 2026-09-09
 
-### Fixed — the song library's provenance
+### Fixed â€” the song library's provenance
 - Every song's JSON now carries an evidence-backed `provenance` block: the URL it was downloaded
   from, the site's terms (URL and quote), the arranger as the MIDI's own text and copyright events
   name them, the file's SHA-256 and a title verdict. `scripts/provenance-audit.ts` regenerates it.
@@ -392,7 +397,7 @@ The song-library audit of 2026-09-09 re-derived every song's provenance from the
   `ai-jam-sessions library fetch --accept-source-terms` from their recorded source, under that
   source's terms, checked against the recorded SHA-256. Earlier versions shipped all 120 files.
 
-### Added — jam-actions-v1: the corpus that shows its work
+### Added â€” jam-actions-v1: the corpus that shows its work
 - `datasets/jam-actions-v1/` at 146 records (106 train / 40 test, split by song), nine task
   families over the eleven public-domain pieces whose arrangements carry a verified licence
   (`src/dataset/acoustic-v1/allowlist.ts` derives the set from the library's provenance blocks and a
@@ -426,12 +431,12 @@ The song-library audit of 2026-09-09 re-derived every song's provenance from the
 
 ## [2.5.0] - 2026-09-08
 
-### Added — the live ensemble: watching the band while the music plays
+### Added â€” the live ensemble: watching the band while the music plays
 
 v2.4.0 gave the model ears for finished recordings. This release lets it watch a performance while
 it is still going, and adds one more tool to do it.
 
-- `ensemble_now` — every instrument's held notes, how long each has been held, and the combined
+- `ensemble_now` â€” every instrument's held notes, how long each has been held, and the combined
   chord across the ensemble. In a duet the voices are reported separately, so a piano holding a
   triad and a synth carrying a line above it are two entries rather than one blur.
 
@@ -439,7 +444,7 @@ it is still going, and adds one more tool to do it.
 exactly what it sent to each engine, because it sent it. A chord is not a transcription problem;
 it is three note-ons. That channel has no model in it, no inference, no confidence score, and no
 latency worth naming. The obvious design would have pointed a polyphonic transcriber at the audio
-to answer a question we already had the answer to — slower, less accurate, and several hundred
+to answer a question we already had the answer to â€” slower, less accurate, and several hundred
 megabytes heavier.
 
 Beside it runs an acoustic channel for **verification, not discovery**: each engine fans its output
@@ -453,18 +458,18 @@ Measured cost is about **9 microseconds per audio callback** against a 42.67 ms 
 dropped samples. An instrument with no observer costs nothing, and an observer cannot break a
 performance: the tap fans out of the engine's output and never sits between it and your speakers.
 
-Latency is stated rather than implied — roughly 23 ms for pitch, 70 ms for a confirmed onset.
+Latency is stated rather than implied â€” roughly 23 ms for pitch, 70 ms for a confirmed onset.
 Onsets closer to the present than that are withheld rather than reported and later retracted.
 
 Limits, documented because they are actionable: the acoustic tracker follows one line at a time and
 will not name the notes of a chord; a layered engine's children are tapped individually and never
 as a mix; and an instrument with no tap is not a silent instrument.
 
-### Added — build your own datasets
+### Added â€” build your own datasets
 
 The machinery behind this repo's datasets is now a declarable contract rather than one hand-built
-experiment. Declare a task — a closed verdict set, the thresholds the answer depends on, the cases,
-and the unit you hold out by — and you get SFT formatting, per-class scoring, trivial baselines over
+experiment. Declare a task â€” a closed verdict set, the thresholds the answer depends on, the cases,
+and the unit you hold out by â€” and you get SFT formatting, per-class scoring, trivial baselines over
 your declared set, and a check that no holdout unit straddles the split.
 
 `experiments/_template/` is a worked example that runs, and its README carries the contract each
@@ -472,7 +477,7 @@ rule cost something to learn: ground truth is constructed rather than written do
 verified against what the tools measure, you split by the unit that leaks, and any result is
 reported beside its baselines and the base model.
 
-### Known limitation — the waveform hash is not portable across JS engines
+### Known limitation â€” the waveform hash is not portable across JS engines
 
 Each acoustic record carries `wav_sha256`, the hash of the audio its recipe produces, and the
 dataset card says re-rendering from the recipe reproduces the same bytes. On a different JavaScript
@@ -482,7 +487,7 @@ The renderer calls `Math.pow` and `Math.sin` once per sample. Neither is require
 correctly rounded, and V8's results changed between the versions in Node 22 and Node 24: of the
 27,869 distinct `Math.pow(2, x)` arguments this corpus evaluates, **253 (0.91%) return a different
 double**. Almost all of that disappears under 16-bit quantisation, but the `extra` perturbation of
-Für Elise lands on MIDI 63, where the semitone ratio itself differs by one unit in the last place,
+FÃ¼r Elise lands on MIDI 63, where the semitone ratio itself differs by one unit in the last place,
 and its two records hash differently.
 
 Found by running the new reproducibility gate on the full CI matrix, which is the first time it had
@@ -496,7 +501,7 @@ republish. Not done here; the corpus is unchanged and the limitation is document
 ### Fixed
 
 - **The acoustic corpus is now reproducible end to end.** Its reproducibility gate covered 109 of
-  115 published paths, and three of the six it missed were never emitted by the generator at all —
+  115 published paths, and three of the six it missed were never emitted by the generator at all â€”
   regenerating the corpus deleted `VERSION`, `CITATION.cff` and `LICENSE-DATASET.md` and produced a
   112-entry manifest where 115 are published. A full regeneration now reproduces every file and the
   checksum manifest byte for byte.
@@ -515,21 +520,21 @@ republish. Not done here; the corpus is unchanged and the limitation is document
 
 ## [2.4.0] - 2026-09-07
 
-### Added — the audio inspector: the model can measure sound, not just make it
+### Added â€” the audio inspector: the model can measure sound, not just make it
 
 Until now this server could render audio but never examine it. The model played, a human listened,
 and the model took their word for it. Four new tools close that gap, and they are built on the
 principle the repo already proved with its MIDI inspector: a model cannot reliably eyeball a
 picture, so give it deterministic queries instead.
 
-- `analyze_audio` — onsets, pitch contour and level from a WAV. Pitch in note names with cents,
+- `analyze_audio` â€” onsets, pitch contour and level from a WAV. Pitch in note names with cents,
   never raw frequencies.
-- `transcribe_audio` — a monophonic recording as notes, with each note's deviation from concert
+- `transcribe_audio` â€” a monophonic recording as notes, with each note's deviation from concert
   pitch.
-- `score_audio_take` — grade a performance against a library song **by ear**, then hand the result
+- `score_audio_take` â€” grade a performance against a library song **by ear**, then hand the result
   to the existing `view_scored_piano_roll` unchanged. Audio enters the scoring stack rather than
   sitting beside it.
-- `view_spectrogram` — a constant-Q spectrogram with a piano-keyboard axis, optionally overlaid
+- `view_spectrogram` â€” a constant-Q spectrogram with a piano-keyboard axis, optionally overlaid
   with the song's intended notes. Blind by default: it shows the sound alone and asks what you see
   before the overlay is available.
 
@@ -550,149 +555,149 @@ legibility, and no gate ever routes through a picture.
 
 ## [2.3.0] - 2026-09-05
 
-### Added — the score-clock vocal route (SoulX-Singer, local) — the vocal route
+### Added â€” the score-clock vocal route (SoulX-Singer, local) â€” the vocal route
 
 The Director-ratified way to put a sung line on a library song (2026-09-05). Route A below remains the live-play lead; this is how a mixed vocal is produced and proven.
 
-- **One clock.** `scripts/build-score-clock.mjs` derives `scores/<song>.score-clock.v1.json` from the song's MIDI melody track (`--track`, `--list-tracks`) and lyrics (`--lyrics`, one token per note, syllables joined by `-`), on the **session's own timeline** — measures start when the longer hand finishes, so the bars the player actually plays (3.2–4.0 s here) rather than the MIDI's 2.4 s or `bar.dur/3`. Sample-rounded at 48 kHz; `--check` is a drift guard. `src/vocal/score-clock.ts` (+ tests).
+- **One clock.** `scripts/build-score-clock.mjs` derives `scores/<song>.score-clock.v1.json` from the song's MIDI melody track (`--track`, `--list-tracks`) and lyrics (`--lyrics`, one token per note, syllables joined by `-`), on the **session's own timeline** â€” measures start when the longer hand finishes, so the bars the player actually plays (3.2â€“4.0 s here) rather than the MIDI's 2.4 s or `bar.dur/3`. Sample-rounded at 48 kHz; `--check` is a drift guard. `src/vocal/score-clock.ts` (+ tests).
 - **A deterministic bed.** `scripts/render-piano-bed.mjs` bounces the piano offline through an injected `OfflineAudioContext` (both engines accept `audioContext`) to exactly the clock's length; live playback sleeps beat by beat and is not on the clock.
-- **The singer.** [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) (Apache-2.0, score-conditioned, zero-shot timbre), run locally: `scripts/export_soulx_target.py` (clock → SoulX metadata; `--syllable-words` makes every syllable its own re-articulated word) and `scripts/soulx_take.py` (one take ≈ 5 s of GPU). Local patch for Windows in `scripts/patches/`.
-- **The instrument.** `scripts/vocal_clock.py`: `verify` dates every vowel onset on the artifact (400–3000 Hz band, −6 dB rise) and gates |onset − t_sec| ≤ 40 ms, word order, one voice, timeline fit, sample-exact length; `pitch` gates score MIDI vs pYIN F0 at the vowel nucleus (fail > 50 c, warn > 25 c, global offset > 20 c; SwiftF0 cross-check); `repin --candidate` picks, per word, the take whose syllables are internally on the clock and cuts only between words; `place --local` splices with 50 ms crossfades (cloud `place_exact` path kept); `mix --local` gain-stages from a meter with a headroom rule; `transcribe` (ElevenLabs scribe on Comfy Cloud) for order and one-voice. **Any FAIL and it is not a mix.** Receipts under `scores/receipts/`.
-- **Grounding.** `docs/vocal-singing-study-2026-09.md` — five Opus lanes: music models still cannot take MIDI (June ruling holds); ElevenLabs STS has no pitch contract (route withdrawn); SoulX-Singer refutes "only DiffSinger honors MIDI"; the pitch-gate thresholds carry their citations. Handbook: *Vocals — sing a song on the clock*.
-- **Measured on the way (see `docs/vocal-clock.md`):** the kickoff's piano table was 0.8 s early from m4 (an RH-only walk); Scribe word starts are ±100–700 ms on sung audio; SwiftF0 reads a ±40 c vibrato +20 c sharp; a voiced consonant is already at the next pitch 150 ms before its vowel; a sung word is legato inside ("A"→"ma" glides Bb3→Eb4 over 180 ms), so cuts happen only between words; feeding timing errors back into the next target does not converge (stochastic, not a bias); Seed Audio cannot sing a melody or hold a note, whatever the prompt.
+- **The singer.** [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) (Apache-2.0, score-conditioned, zero-shot timbre), run locally: `scripts/export_soulx_target.py` (clock â†’ SoulX metadata; `--syllable-words` makes every syllable its own re-articulated word) and `scripts/soulx_take.py` (one take â‰ˆ 5 s of GPU). Local patch for Windows in `scripts/patches/`.
+- **The instrument.** `scripts/vocal_clock.py`: `verify` dates every vowel onset on the artifact (400â€“3000 Hz band, âˆ’6 dB rise) and gates |onset âˆ’ t_sec| â‰¤ 40 ms, word order, one voice, timeline fit, sample-exact length; `pitch` gates score MIDI vs pYIN F0 at the vowel nucleus (fail > 50 c, warn > 25 c, global offset > 20 c; SwiftF0 cross-check); `repin --candidate` picks, per word, the take whose syllables are internally on the clock and cuts only between words; `place --local` splices with 50 ms crossfades (cloud `place_exact` path kept); `mix --local` gain-stages from a meter with a headroom rule; `transcribe` (ElevenLabs scribe on Comfy Cloud) for order and one-voice. **Any FAIL and it is not a mix.** Receipts under `scores/receipts/`.
+- **Grounding.** `docs/vocal-singing-study-2026-09.md` â€” five Opus lanes: music models still cannot take MIDI (June ruling holds); ElevenLabs STS has no pitch contract (route withdrawn); SoulX-Singer refutes "only DiffSinger honors MIDI"; the pitch-gate thresholds carry their citations. Handbook: *Vocals â€” sing a song on the clock*.
+- **Measured on the way (see `docs/vocal-clock.md`):** the kickoff's piano table was 0.8 s early from m4 (an RH-only walk); Scribe word starts are Â±100â€“700 ms on sung audio; SwiftF0 reads a Â±40 c vibrato +20 c sharp; a voiced consonant is already at the next pitch 150 ms before its vowel; a sung word is legato inside ("A"â†’"ma" glides Bb3â†’Eb4 over 180 ms), so cuts happen only between words; feeding timing errors back into the next target does not converge (stochastic, not a bias); Seed Audio cannot sing a melody or hold a note, whatever the prompt.
 
-### Added — score-locked sung lead (Route A)
+### Added â€” score-locked sung lead (Route A)
 
 - **`--lyrics` / `--lyrics-file` on `play`** (and `play_song.lyrics`) align English lyrics to the right-hand melody: vowel nucleus on the MIDI beat, onset consonants in the preceding gap, leftover duration on the nucleus, diphthong split on long notes, leftover notes as melisma. The additive vocal-synth engine renders that score; `synth`/`vocal`/`tract` engines are not used as the lead when lyrics are set (they become piano accompaniment).
 - First slice: `ai-jam-sessions play amazing-grace --lyrics "Amazing grace how sweet the sound" --measures 1-8`.
-- Sung melody is octave-placed into G3–E4 so F0 stays under front-vowel F1. Default voice is `kokoro-af-heart`; extra phrase vibrato is off. `--measures` with lyrics plays the range **once**, not a loop.
-- Live lead is mixed on the **same AudioContext as the piano**. The renderer is **Pink Trombone** (LF glottis + waveguide), not vocal-synth-engine's additive Kokoro tables — those are a vowel instrument and were the metallic shriek.
+- Sung melody is octave-placed into G3â€“E4 so F0 stays under front-vowel F1. Default voice is `kokoro-af-heart`; extra phrase vibrato is off. `--measures` with lyrics plays the range **once**, not a loop.
+- Live lead is mixed on the **same AudioContext as the piano**. The renderer is **Pink Trombone** (LF glottis + waveguide), not vocal-synth-engine's additive Kokoro tables â€” those are a vowel instrument and were the metallic shriek.
 - **Breath is context:** a tank that fills only after a brief pause (~0.45 s catch-breath, professional ~14 s phrase) and thins the tone as it empties (Klatt aspiration, Prame vibrato-rate rise, small F0 residual). Opening rests are inhales.
-- **Amazing Grace sings New Britain** (Eb: Bb–Eb–G…), not the piano arrangement's chord tops. `play amazing-grace` uses the first-verse lyric line without `--lyrics`.
+- **Amazing Grace sings New Britain** (Eb: Bbâ€“Ebâ€“Gâ€¦), not the piano arrangement's chord tops. `play amazing-grace` uses the first-verse lyric line without `--lyrics`.
 - **Lead path is fx-dub CAST/LOCK/PERFORM:** a locked Kokoro take is pitch-shifted onto the MIDI (`src/vocal/voice-changer.ts`). Set `JAM_KOKORO_LOCK_WAV`. Tract/additive are not the singer. Kokoro is local Apache TTS (not Comfy Cloud).
 - **`--out file.wav`** (with `--lyrics`) writes the score-locked lead offline (`--svs-backend dsp`, default). `--svs-backend diffsinger` refuses until `DIFFSINGER_ROOT` is a commercial-safe OpenVPI pin (Route B).
-- **`generate-song`** is the ACE-Step / DiffRhythm / YuE side door — it **refuses to run as a play engine** because those models cannot honor library MIDI (Route C).
-- Route D (DSP dry + SVC timbre) is a handoff only — not in this package (AGPL / F0-from-audio; see the vocology-knowledge Route D note in the private readouts repo).
+- **`generate-song`** is the ACE-Step / DiffRhythm / YuE side door â€” it **refuses to run as a play engine** because those models cannot honor library MIDI (Route C).
+- Route D (DSP dry + SVC timbre) is a handoff only â€” not in this package (AGPL / F0-from-audio; see the vocology-knowledge Route D note in the private readouts repo).
 
 ## [2.2.0] - 2026-08-20
 
-**The release where the instrument got real ears and a listening room.** Every prior release played through synthesized approximations; this one ships a sampled Concert Grand as the default piano and a blind listening room — the Composition Panel — where the composition engine's output is ranked by ear under real listening-test discipline. Around them: a full health pass, receipted public-domain re-sourcing of two library works, and a stranger-test hardening pass over the packed artifact.
+**The release where the instrument got real ears and a listening room.** Every prior release played through synthesized approximations; this one ships a sampled Concert Grand as the default piano and a blind listening room â€” the Composition Panel â€” where the composition engine's output is ranked by ear under real listening-test discipline. Around them: a full health pass, receipted public-domain re-sourcing of two library works, and a stranger-test hardening pass over the packed artifact.
 
-### Added — the sampled Concert Grand
+### Added â€” the sampled Concert Grand
 
-- **`sample` is a first-class server engine and the default when a pack is installed** (`samples/AccurateSalamander` or `AI_JAM_SAMPLES_DIR`); the npm tarball stays sample-free by design. The oscillator piano remains the zero-dependency fallback, now with velocity-shaped brightness (a 1.4–7.2 kHz velocity lowpass) and a gentler master compressor on both synthesis doors.
-- **The cockpit ships its own pruned pack** — 90 OGGs (30 roots at minor-third spacing × 3 velocity layers, ~8 MB) regenerable via a deterministic pruner script with a full provenance manifest (source archive sha256, encoder settings, per-file map). Loads on the first user gesture, plays through the synth's own output chain, falls back seamlessly, and reports its state via `window.__cockpit.samplerState()`. Only the Concert Grand preset routes to samples — the other nine voices keep their synth characters. Samples: Salamander Grand Piano by Alexander Holm, CC-BY 3.0, credited in-app and here.
+- **`sample` is a first-class server engine and the default when a pack is installed** (`samples/AccurateSalamander` or `AI_JAM_SAMPLES_DIR`); the npm tarball stays sample-free by design. The oscillator piano remains the zero-dependency fallback, now with velocity-shaped brightness (a 1.4â€“7.2 kHz velocity lowpass) and a gentler master compressor on both synthesis doors.
+- **The cockpit ships its own pruned pack** â€” 90 OGGs (30 roots at minor-third spacing Ã— 3 velocity layers, ~8 MB) regenerable via a deterministic pruner script with a full provenance manifest (source archive sha256, encoder settings, per-file map). Loads on the first user gesture, plays through the synth's own output chain, falls back seamlessly, and reports its state via `window.__cockpit.samplerState()`. Only the Concert Grand preset routes to samples â€” the other nine voices keep their synth characters. Samples: Salamander Grand Piano by Alexander Holm, CC-BY 3.0, credited in-app and here.
 
-### Added — the Composition Panel (cockpit)
+### Added â€” the Composition Panel (cockpit)
 
-- **By ear** — blind pairwise A/B auditions of the composition engine's voicings over real library melodies: reference/A/B clips offline-rendered through the *real* voice path and loudness-matched (attenuate-only, ≤0.5 dB RMS, offsets recorded per trial); seeded, shuffled trial lists with hidden floor catch-trials; Bradley-Terry rankings with bootstrap CIs; a MUSHRA-style >15% post-screen; PROVISIONAL until every pair meets its vote budget and UNINTERPRETABLE when the floor gate fails — first-class outcomes, not errors. Matched-playhead A/B switching with keyboard control; runs persist beside (never inside) the score and export as JSON.
-- **Local models** — the same ranking run by locally installed cross-family LLM judges (one seat per model family; the generator's whole lineage, embedding models, and cloud-routed tags never judge), with per-seat failure marked honestly and never substituted. **History** lists both run kinds; **Compare** reports Kendall τ-b and engine-rank match between a human run and an LLM run, naming a PROVISIONAL or UNINTERPRETABLE human side for what it is.
+- **By ear** â€” blind pairwise A/B auditions of the composition engine's voicings over real library melodies: reference/A/B clips offline-rendered through the *real* voice path and loudness-matched (attenuate-only, â‰¤0.5 dB RMS, offsets recorded per trial); seeded, shuffled trial lists with hidden floor catch-trials; Bradley-Terry rankings with bootstrap CIs; a MUSHRA-style >15% post-screen; PROVISIONAL until every pair meets its vote budget and UNINTERPRETABLE when the floor gate fails â€” first-class outcomes, not errors. Matched-playhead A/B switching with keyboard control; runs persist beside (never inside) the score and export as JSON.
+- **Local models** â€” the same ranking run by locally installed cross-family LLM judges (one seat per model family; the generator's whole lineage, embedding models, and cloud-routed tags never judge), with per-seat failure marked honestly and never substituted. **History** lists both run kinds; **Compare** reports Kendall Ï„-b and engine-rank match between a human run and an LLM run, naming a PROVISIONAL or UNINTERPRETABLE human side for what it is.
 - The panel's engine system honors the maker contract: the local model's voicing spec is repaired by the part-at-a-time refiner before it competes.
 
-### Added — the composition engine (`src/compose/`)
+### Added â€” the composition engine (`src/compose/`)
 
-- A deterministic voice-leading gate with a style-invariant hard floor plus named style presets (`common-practice`, `lead-sheet`, `film-ambient`), membership-by-construction voicing specs, a part-at-a-time refiner, best-of-n scoring, and the **`compose_panel`** MCP tool — a blind cross-family ranking panel with the discrimination-floor gate (directional signal only, never a quality score).
+- A deterministic voice-leading gate with a style-invariant hard floor plus named style presets (`common-practice`, `lead-sheet`, `film-ambient`), membership-by-construction voicing specs, a part-at-a-time refiner, best-of-n scoring, and the **`compose_panel`** MCP tool â€” a blind cross-family ranking panel with the discrimination-floor gate (directional signal only, never a quality score).
 
 ### Changed
 
 - **Long tool calls stream progress**: `compose_panel` emits MCP progress notifications from the first second (realization and per-judgment start events plus completions), so default 60-second clients survive multi-minute runs instead of timing out.
 - **Errors teach**: invalid tool inputs return the protocol's `-32602` with messages that name the field, the expected shape, and an example (`notes must be an array of MIDI numbers, e.g. [60, 64, 67]`); `verify_harmony`'s failure paths join the structured `{code, message, hint}` envelope its siblings use; provoked CLI failures print `Error [CODE]` + `Hint:` with non-zero exits.
-- **The tarball ships user docs, not the project's process history** — packed size 6.8 → 4.9 MB, held by a pack regression test.
-- **Satie Gymnopédie No. 1 and Debussy Arabesque No. 1 re-sourced from Mutopia public-domain bytes** with receipts (license page, archive sha256, typesetter credit) after the original arrangement provenance could not be verified; the frozen musical baselines were proven unchanged (120/120 songs, 12,982/12,982 implied-chord labels identical).
-- A full health pass closed 45 findings across four audit stages — dependency/security currency, proactive hardening, humanized user-facing strings, and a look-preserving visual amend of the cockpit (design tokens, 24 px hit targets, focus-ring clearance, truncation, a Panel responsive breakpoint, and the CC-BY credit made visible on desktop).
+- **The tarball ships user docs, not the project's process history** â€” packed size 6.8 â†’ 4.9 MB, held by a pack regression test.
+- **Satie GymnopÃ©die No. 1 and Debussy Arabesque No. 1 re-sourced from Mutopia public-domain bytes** with receipts (license page, archive sha256, typesetter credit) after the original arrangement provenance could not be verified; the frozen musical baselines were proven unchanged (120/120 songs, 12,982/12,982 implied-chord labels identical).
+- A full health pass closed 45 findings across four audit stages â€” dependency/security currency, proactive hardening, humanized user-facing strings, and a look-preserving visual amend of the cockpit (design tokens, 24 px hit targets, focus-ring clearance, truncation, a Panel responsive breakpoint, and the CC-BY credit made visible on desktop).
 
 ### Tests
 
-- 2,506 → **3,033 passing (1 skipped)** across the server, cockpit, compose engine, panel machinery, pack integrity, and eval harnesses.
+- 2,506 â†’ **3,033 passing (1 skipped)** across the server, cockpit, compose engine, panel machinery, pack integrity, and eval harnesses.
 
 ## [2.1.0] - 2026-07-22
 
-**The release where the analyst became a maker.** The finetune line proved the model can *analyze* music through grounded tools; this release ships the loop that lets it *make* music under the same discipline. A model proposes a reharmonization; the platform's own deterministic tools gate it — the chord engine must confirm every intended voicing, every melody note is labeled against the new harmony — and only a verified interpretation goes on to be saved, played, and seen. Generation verified by construction: no rubric, no self-grading, no forced-choice proxy.
+**The release where the analyst became a maker.** The finetune line proved the model can *analyze* music through grounded tools; this release ships the loop that lets it *make* music under the same discipline. A model proposes a reharmonization; the platform's own deterministic tools gate it â€” the chord engine must confirm every intended voicing, every melody note is labeled against the new harmony â€” and only a verified interpretation goes on to be saved, played, and seen. Generation verified by construction: no rubric, no self-grading, no forced-choice proxy.
 
-### Added — the maker loop (generate → verify → play → see)
+### Added â€” the maker loop (generate â†’ verify â†’ play â†’ see)
 
-- **`verifyHarmony`** (`src/maker/verify-harmony.ts`, exported from the package root) — deterministic verification of a proposed reharmonization against a melody, productionized from `scripts/maker-loop-demo.ts`. Four checks, one structured verdict: **chord fidelity** through the same `inferChord` that powers jam briefs (canonical pitch-class comparison, so `D#7` ≡ `Eb7`; hard gate), **melody consonance** (chord-tone / named-tension / chromatic labels with a configurable chromatic ceiling, default 0.2; hard gate), **bass voice-leading** (semitone moves, max leap, stepwise ratio; informational), and **key membership** (raised-7th-aware in minor keys; informational — borrowed tones are flagged, never failed). The verifier vocabulary is exactly what the chord engine can detect — the deterministic instrument's vocabulary is the measurement boundary, by design.
-- **`verify_harmony` MCP tool** — the maker loop's verification gate. Verify against a library song's melody (`songId` + `measures` range; the song's key auto-applies) or an inline melody. ✅ routes to `add_song` → `play_song` → `view_piano_roll`; ❌ routes back to revision. MCP tool count 46 → **47**.
-- **`maker_loop` prompt template** — the whole loop as a guided prompt: jam brief → propose → verify → save → play → see. Prompt templates 3 → **4**.
-- **Jam briefs now route through the gate** — `ai_jam_sessions` brief instructions direct every reinterpretation through `verify_harmony` before `add_song`, and end at `view_piano_roll` so the maker sees what it made.
+- **`verifyHarmony`** (`src/maker/verify-harmony.ts`, exported from the package root) â€” deterministic verification of a proposed reharmonization against a melody, productionized from `scripts/maker-loop-demo.ts`. Four checks, one structured verdict: **chord fidelity** through the same `inferChord` that powers jam briefs (canonical pitch-class comparison, so `D#7` â‰¡ `Eb7`; hard gate), **melody consonance** (chord-tone / named-tension / chromatic labels with a configurable chromatic ceiling, default 0.2; hard gate), **bass voice-leading** (semitone moves, max leap, stepwise ratio; informational), and **key membership** (raised-7th-aware in minor keys; informational â€” borrowed tones are flagged, never failed). The verifier vocabulary is exactly what the chord engine can detect â€” the deterministic instrument's vocabulary is the measurement boundary, by design.
+- **`verify_harmony` MCP tool** â€” the maker loop's verification gate. Verify against a library song's melody (`songId` + `measures` range; the song's key auto-applies) or an inline melody. âœ… routes to `add_song` â†’ `play_song` â†’ `view_piano_roll`; âŒ routes back to revision. MCP tool count 46 â†’ **47**.
+- **`maker_loop` prompt template** â€” the whole loop as a guided prompt: jam brief â†’ propose â†’ verify â†’ save â†’ play â†’ see. Prompt templates 3 â†’ **4**.
+- **Jam briefs now route through the gate** â€” `ai_jam_sessions` brief instructions direct every reinterpretation through `verify_harmony` before `add_song`, and end at `view_piano_roll` so the maker sees what it made.
 - `parseMeasureRange` exported from the songs module (shared by the jam brief and the new tool).
 
-### Added — the E2 continuation gate (eval harness + receipts, not in the npm package)
+### Added â€” the E2 continuation gate (eval harness + receipts, not in the npm package)
 
-- **`src/dataset/eval/model-continuation.ts`** — wires the locked, preregistered, never-used future-model slot of the E2 phrase-continuation eval (`FUTURE_MODEL_GROOVE_MARGIN = 0.15`): grooveOA(model, gold) minus grooveOA(shuffled, gold), with bar-number anchoring (Bar_1-relative and absolute-numbered continuations score identically), not_computable as a first-class result, and an aggregate that separates the all-pairs clear rate from computable-subset means. 12 unit tests pin the anchor identities (model ≡ gold → margin = headroom; model ≡ shuffled(gold) → margin = 0 exactly).
-- **`scripts/e2-continuation-gate.ts`** — the maker arc's $0 pre-training gate: pins the sealed 22-pair cohort by ID, ANDON-halts unless the shuffled control reproduces the sealed artifact (observed max |Δ| = 0), reports per-pair *headroom* (max attainable margin), and runs generators through the unchanged sealed E2 machinery (system prompt, tolerant parser, FM-4 retry, seeded sampling). Plus `scripts/e2-gate-summary.ts` for the receipted results table.
-- **Gate outcome (the $0 catch):** *nobody* clears the locked bar — not base qwen2.5:7b, not the ten frozen jam-ft adapters, not a Claude ceiling run composed from prompt-only briefs. Cause: 9/22 pairs have headroom < 0.15 (three at exactly 0), and the shuffled-bars control inherits the gold performance's rubato micro-timing, so the bar rewards verbatim performance cloning over musical continuation. Verdict per the preregistered decision matrix: **fix the task/bar before spending** — no training arc fires on this instrument. Full report: `docs/maker-arc-e2-gate-report.md`.
+- **`src/dataset/eval/model-continuation.ts`** â€” wires the locked, preregistered, never-used future-model slot of the E2 phrase-continuation eval (`FUTURE_MODEL_GROOVE_MARGIN = 0.15`): grooveOA(model, gold) minus grooveOA(shuffled, gold), with bar-number anchoring (Bar_1-relative and absolute-numbered continuations score identically), not_computable as a first-class result, and an aggregate that separates the all-pairs clear rate from computable-subset means. 12 unit tests pin the anchor identities (model â‰¡ gold â†’ margin = headroom; model â‰¡ shuffled(gold) â†’ margin = 0 exactly).
+- **`scripts/e2-continuation-gate.ts`** â€” the maker arc's $0 pre-training gate: pins the sealed 22-pair cohort by ID, ANDON-halts unless the shuffled control reproduces the sealed artifact (observed max |Î”| = 0), reports per-pair *headroom* (max attainable margin), and runs generators through the unchanged sealed E2 machinery (system prompt, tolerant parser, FM-4 retry, seeded sampling). Plus `scripts/e2-gate-summary.ts` for the receipted results table.
+- **Gate outcome (the $0 catch):** *nobody* clears the locked bar â€” not base qwen2.5:7b, not the ten frozen jam-ft adapters, not a Claude ceiling run composed from prompt-only briefs. Cause: 9/22 pairs have headroom < 0.15 (three at exactly 0), and the shuffled-bars control inherits the gold performance's rubato micro-timing, so the bar rewards verbatim performance cloning over musical continuation. Verdict per the preregistered decision matrix: **fix the task/bar before spending** â€” no training arc fires on this instrument. Full report: `docs/maker-arc-e2-gate-report.md`.
 - `OllamaBackend` accepts opt-in generation options (seed / temperature / num_predict) forwarded as the `/api/chat` `options` field; prior callers are byte-identical. `synthTimedEventsFromRemi` + `E2_SYSTEM_TEXT` exported for the gate.
 
 ### Fixed
 
-- **`inferChord` now understands "+"-joined simultaneous notes** ("C3+E3+G3:q" — the chord notation MIDI ingest emits). It previously tokenized on whitespace only, so the whole voicing arrived as one unparseable token and jam briefs for MIDI-ingested songs showed `N/A` in the implied-chord column. `verifyHarmony` had pre-expanded "+" to spaces as a workaround; that adapter is gone — the engine takes the notation natively.
-- **`computeContour` now follows the top tone of "+"-joined chords.** Chord tokens previously failed the single-note parse and were silently dropped, so a chord-heavy MIDI-ingested right hand always read `static` in the jam brief's melody outline. Each chord now contributes its highest note — the melody voice, the same rule the sing-along contour mode already uses — so those songs get real contours. (Deliberately not a naive token split: that would have read one chord's simultaneous notes as a melodic run.)
+- **`inferChord` now understands "+"-joined simultaneous notes** ("C3+E3+G3:q" â€” the chord notation MIDI ingest emits). It previously tokenized on whitespace only, so the whole voicing arrived as one unparseable token and jam briefs for MIDI-ingested songs showed `N/A` in the implied-chord column. `verifyHarmony` had pre-expanded "+" to spaces as a workaround; that adapter is gone â€” the engine takes the notation natively.
+- **`computeContour` now follows the top tone of "+"-joined chords.** Chord tokens previously failed the single-note parse and were silently dropped, so a chord-heavy MIDI-ingested right hand always read `static` in the jam brief's melody outline. Each chord now contributes its highest note â€” the melody voice, the same rule the sing-along contour mode already uses â€” so those songs get real contours. (Deliberately not a naive token split: that would have read one chord's simultaneous notes as a melodic run.)
 
 ## [2.0.0] - 2026-07-11
 
-**The release where the dataset proved its discipline — twice.** The headline is a breaking engines bump (Node 22), but the story is the fine-tuning arc the dataset was built to enable: a preregistered v0 run that returned an honest negative, a v1 data pass with execution-verified grounding traces that moved the primary metric +0.20 — and a frozen honesty rule that still withheld the victory claim at 12/16 paired wins against a ≥13/16 bar. Both receipted reports ship in `docs/`. Along the way, the v1 pipeline's execution gate caught a real defect in the published dataset's Bach records, now fixed in the working set with full errata.
+**The release where the dataset proved its discipline â€” twice.** The headline is a breaking engines bump (Node 22), but the story is the fine-tuning arc the dataset was built to enable: a preregistered v0 run that returned an honest negative, a v1 data pass with execution-verified grounding traces that moved the primary metric +0.20 â€” and a frozen honesty rule that still withheld the victory claim at 12/16 paired wins against a â‰¥13/16 bar. Both receipted reports ship in `docs/`. Along the way, the v1 pipeline's execution gate caught a real defect in the published dataset's Bach records, now fixed in the working set with full errata.
 
 ### BREAKING
 
-- **Node.js floor rises 20 → 22** (`node-web-audio-api` 2.0). `engines.node >=22.0.0`; Node 20 installs will refuse. No API changes — the MCP tool surface, CLI, and cockpit are unchanged.
+- **Node.js floor rises 20 â†’ 22** (`node-web-audio-api` 2.0). `engines.node >=22.0.0`; Node 20 installs will refuse. No API changes â€” the MCP tool surface, CLI, and cockpit are unchanged.
 
 ### Fixed
 
 - **Library: 12 song `key` fields corrected to content-detected keys** (PR #21), and `songs/**` edits now trigger CI (they previously drew no CI at all).
-- **Dataset working set — revision r001:** `bach-prelude-c-major-bwv846:m061-064` retargeted to `m061-062`; the record's window, tool-call args, and annotation anchors overshot the 62-measure reality of BWV 846 (prelude mm. 1–35 + fugue mm. 36–62). Found by the v1 fine-tune pipeline's new live-server execution gate; the sealed published package (v0.4.3) is untouched and its checksums + release gate keep passing. [Erratum 001](docs/jam-actions-v0-erratum-001-bach-m061-064.md).
-- **Dataset working set — revision r002:** all 16 Bach records' prose corrected to MIDI-derived ground truth (the old text narrated an imagined 64-measure prelude — wrong pedal spans, wrong chord letters, fugue miscast); every corrected claim is re-derived from the MIDI at revision time and red-tested. The corpus builder now carries an ANDON guard: any phrase window past a song's ingested length fails the build. [Erratum 002](docs/jam-actions-v0-erratum-002-bach-annotation-prose.md). Both revisions land in the next public dataset cut (v0.5.0).
+- **Dataset working set â€” revision r001:** `bach-prelude-c-major-bwv846:m061-064` retargeted to `m061-062`; the record's window, tool-call args, and annotation anchors overshot the 62-measure reality of BWV 846 (prelude mm. 1â€“35 + fugue mm. 36â€“62). Found by the v1 fine-tune pipeline's new live-server execution gate; the sealed published package (v0.4.3) is untouched and its checksums + release gate keep passing. [Erratum 001](docs/jam-actions-v0-erratum-001-bach-m061-064.md).
+- **Dataset working set â€” revision r002:** all 16 Bach records' prose corrected to MIDI-derived ground truth (the old text narrated an imagined 64-measure prelude â€” wrong pedal spans, wrong chord letters, fugue miscast); every corrected claim is re-derived from the MIDI at revision time and red-tested. The corpus builder now carries an ANDON guard: any phrase window past a song's ingested length fails the build. [Erratum 002](docs/jam-actions-v0-erratum-002-bach-annotation-prose.md). Both revisions land in the next public dataset cut (v0.5.0).
 
 ### Changed
 
 - Dependency wave: `@modelcontextprotocol/sdk` 0.109, `ajv` 8.20, `zod` 4.4.3, `tsx` 4.23; dev-infra majors TypeScript 6.0.3, Vitest 4.1.10, `@types/node` 26.
 - Release workflow: pnpm 10 in both Docker stages; publish job is rerun-safe.
-- `play_song` end-measure overshoot on library songs remains a hard error by design (review upheld the read-lenient/act-strict split vs `view_piano_roll`) — the defective dataset call that surfaced this is fixed at the source instead (r001).
+- `play_song` end-measure overshoot on library songs remains a hard error by design (review upheld the read-lenient/act-strict split vs `view_piano_roll`) â€” the defective dataset call that surfaced this is fixed at the source instead (r001).
 
-### Added — the fine-tuning story (docs + receipts, not in the npm package)
+### Added â€” the fine-tuning story (docs + receipts, not in the npm package)
 
-- **v0 arc** (`docs/finetune-arc-eval-report.md`): 5-seed Qwen2.5-7B LoRA on the 78 jam traces — *honest negative*, tool-grounded QA 0.661 → 0.601. Preregistered, sealed-baseline-scored, fully receipted.
-- **v1 arc** (`docs/finetune-arc-v1-eval-report.md`): 494-example data pass (user-turn paraphrases with frozen calls, 9-family execution-verified grounding traces, base-distribution self-rehearsal) — *directionally better, underpowered*: 0.661 → 0.863 (+0.202, perm p = 0.0043, all 5 seeds above baseline, unseen song +0.433), withheld from a victory claim by the preregistered 13/16 paired-wins bar (observed 12/16 + 1 tie). No adapter publishes; the discipline is the product. Preregistration + amendments: `experiments/finetune-arc-v1/P0-LOCK.md`.
+- **v0 arc** (`docs/finetune-arc-eval-report.md`): 5-seed Qwen2.5-7B LoRA on the 78 jam traces â€” *honest negative*, tool-grounded QA 0.661 â†’ 0.601. Preregistered, sealed-baseline-scored, fully receipted.
+- **v1 arc** (`docs/finetune-arc-v1-eval-report.md`): 494-example data pass (user-turn paraphrases with frozen calls, 9-family execution-verified grounding traces, base-distribution self-rehearsal) â€” *directionally better, underpowered*: 0.661 â†’ 0.863 (+0.202, perm p = 0.0043, all 5 seeds above baseline, unseen song +0.433), withheld from a victory claim by the preregistered 13/16 paired-wins bar (observed 12/16 + 1 tie). No adapter publishes; the discipline is the product. Preregistration + amendments: `experiments/finetune-arc-v1/P0-LOCK.md`.
 
 ## [1.5.0] - 2026-07-10
 
-**The release where it learned to teach.** The library is fully annotated (120/120 songs, was 24), the teaching loop is closed end-to-end (metronome → recording → scoring → marked-up score → practice loops), and the browser cockpit became a real composition tool — live on the web. Tests 1513 → 2506. Every feature decision below traces to a research-grounded, externally-verified design dispatch (`docs/feature-pass-v1.5-dispatch.md`, 86 citation-gated findings); every wave passed an adversarial verification lens before merging.
+**The release where it learned to teach.** The library is fully annotated (120/120 songs, was 24), the teaching loop is closed end-to-end (metronome â†’ recording â†’ scoring â†’ marked-up score â†’ practice loops), and the browser cockpit became a real composition tool â€” live on the web. Tests 1513 â†’ 2506. Every feature decision below traces to a research-grounded, externally-verified design dispatch (`docs/feature-pass-v1.5-dispatch.md`, 86 citation-gated findings); every wave passed an adversarial verification lens before merging.
 
-### Added — the teaching loop
-- **MetronomeEngine** — accented beat 1, synced to the session's effective tempo and time signature, with a configurable count-in (default 1 bar) and click-only-during-count-in mode.
-- **Live recording on both playback paths** — `play_song` gains `metronome`, `countIn`, and `record`; recordings carry a scoring-grade time contract (nominal song-time on the session path, so mid-take speed changes stay exact).
-- **`practice_loop` / `practice_status`** — the drill a real teacher assigns: loop a measure range slower, score every pass, ramp tempo (+5%) only after a *clean* pass, with task-focused per-measure diagnostics and micro-goals.
-- **`score_last_take`** — score the most recent recorded take with per-note verdicts (`noteVerdicts` on `PerformanceResult`, timing windows scaled as percent-of-beat with a 50 ms floor).
-- **`view_scored_piano_roll` / `renderScoredPianoRoll`** — the marked-up score: per-note verdicts in a colorblind-safe Okabe-Ito palette with shape redundancy (solid = correct, dashed = timing, ✕ = missed), plus a "Focus: mm. X, Y, Z" practice hint ranking the worst measures.
+### Added â€” the teaching loop
+- **MetronomeEngine** â€” accented beat 1, synced to the session's effective tempo and time signature, with a configurable count-in (default 1 bar) and click-only-during-count-in mode.
+- **Live recording on both playback paths** â€” `play_song` gains `metronome`, `countIn`, and `record`; recordings carry a scoring-grade time contract (nominal song-time on the session path, so mid-take speed changes stay exact).
+- **`practice_loop` / `practice_status`** â€” the drill a real teacher assigns: loop a measure range slower, score every pass, ramp tempo (+5%) only after a *clean* pass, with task-focused per-measure diagnostics and micro-goals.
+- **`score_last_take`** â€” score the most recent recorded take with per-note verdicts (`noteVerdicts` on `PerformanceResult`, timing windows scaled as percent-of-beat with a 50 ms floor).
+- **`view_scored_piano_roll` / `renderScoredPianoRoll`** â€” the marked-up score: per-note verdicts in a colorblind-safe Okabe-Ito palette with shape redundancy (solid = correct, dashed = timing, âœ• = missed), plus a "Focus: mm. X, Y, Z" practice hint ranking the worst measures.
 - **CLI**: `play --metronome/--count-in/--record` and the new `practice` command; the first `cli.test.ts` (the CLI had zero direct tests).
-- MCP tool count: 42 → **46**.
+- MCP tool count: 42 â†’ **46**.
 
-### Added — the cockpit became a composition tool (live at `/ai-jam-sessions/cockpit/`)
-- **Beat-based time model** — notes store musical time (beats), so the BPM control genuinely retimes playback (previously it changed nothing but the gridlines); lookahead scheduling on the audio clock; localStorage schema v3 with automatic migration of saved scores at their own saved tempo.
-- **Transport surface** — click-to-seek time-ruler (keyboard-accessible slider), drag-to-set **loop regions** with sample-exact wrapping, real pause (position + playhead preserved), auto-scroll following the playhead (reduced-motion aware).
-- **Record-arm capture** — QWERTY / on-screen keys / Web MIDI land in the score: 1-bar count-in, looper-model overdub across loop cycles (REPLACE as a visible toggle on the arm button), raw performance timing preserved beneath the quantized view, every pass one undoable unit peelable mid-record.
-- **Undo/redo** — a linear command stack over every edit including Clear and Import (their confirm() dialogs retired in favor of undo + toast), gesture-coalesced drags, id-preserving restore.
-- **Multi-select + clipboard** — Select/Draw tool toggle (momentary hold, layout-independent physical key), marquee + platform-standard modifier clicks, copy/cut/paste-at-playhead, Duplicate, group operations as single undoable commands.
-- **Touch + accessibility** — Pointer Events with capture and cancel-rollback on every gesture surface, Esc-cancels-drag, ≥24 px hit targets, tap-to-relocate Move mode (the WCAG 2.5.7 non-drag alternative), Shift+Arrow resize, velocity bars on notes, audible pitch preview on edits.
-- **Deployed to GitHub Pages** — the cockpit ships live from the Pages workflow with its own frozen-lockfile workspace.
+### Added â€” the cockpit became a composition tool (live at `/ai-jam-sessions/cockpit/`)
+- **Beat-based time model** â€” notes store musical time (beats), so the BPM control genuinely retimes playback (previously it changed nothing but the gridlines); lookahead scheduling on the audio clock; localStorage schema v3 with automatic migration of saved scores at their own saved tempo.
+- **Transport surface** â€” click-to-seek time-ruler (keyboard-accessible slider), drag-to-set **loop regions** with sample-exact wrapping, real pause (position + playhead preserved), auto-scroll following the playhead (reduced-motion aware).
+- **Record-arm capture** â€” QWERTY / on-screen keys / Web MIDI land in the score: 1-bar count-in, looper-model overdub across loop cycles (REPLACE as a visible toggle on the arm button), raw performance timing preserved beneath the quantized view, every pass one undoable unit peelable mid-record.
+- **Undo/redo** â€” a linear command stack over every edit including Clear and Import (their confirm() dialogs retired in favor of undo + toast), gesture-coalesced drags, id-preserving restore.
+- **Multi-select + clipboard** â€” Select/Draw tool toggle (momentary hold, layout-independent physical key), marquee + platform-standard modifier clicks, copy/cut/paste-at-playhead, Duplicate, group operations as single undoable commands.
+- **Touch + accessibility** â€” Pointer Events with capture and cancel-rollback on every gesture surface, Esc-cancels-drag, â‰¥24 px hit targets, tap-to-relocate Move mode (the WCAG 2.5.7 non-drag alternative), Shift+Arrow resize, velocity bars on notes, audible pitch preview on edits.
+- **Deployed to GitHub Pages** â€” the cockpit ships live from the Pages workflow with its own frozen-lockfile workspace.
 
-### Added — the library and its analysis harness
-- **120/120 songs annotated** (was 24/120) — four staged harvest waves + a legacy uplift, each annotation grounded in deterministic per-song analysis and gated ≥80 on the repo's own exemplar rubric, then adversarially fact-checked (measure numbers, chord windows, structural counts verified against the actual MIDI). First-draft failure rate fell 55.6% → 7.4% → 3.7% → 0% across the waves as the discipline compounded.
-- **Analysis harness** (`scripts/annotate-batch.ts` + three new lenses): windowed pitch-class chord detection (triads + sevenths, confidence-gated per texture/genre, rootless shells hedged as implied), transposition-aware repetition candidates (interval n-grams, evidence-graded), section detection (self-similarity novelty → suggested practice segments), and **content-based key detection** — which exposed unreliable `key` metadata across the library and now grounds every harmony claim in what the notes actually say.
-- **Library data audit** — six fragment source files replaced with identity-verified full transcriptions (three were loops of *unrelated* songs at origin, including a literal `mario2.mid`); provenance recorded per song; a corrupt 512-BPM source tempo that silently dropped a song from the registry fixed.
+### Added â€” the library and its analysis harness
+- **120/120 songs annotated** (was 24/120) â€” four staged harvest waves + a legacy uplift, each annotation grounded in deterministic per-song analysis and gated â‰¥80 on the repo's own exemplar rubric, then adversarially fact-checked (measure numbers, chord windows, structural counts verified against the actual MIDI). First-draft failure rate fell 55.6% â†’ 7.4% â†’ 3.7% â†’ 0% across the waves as the discipline compounded.
+- **Analysis harness** (`scripts/annotate-batch.ts` + three new lenses): windowed pitch-class chord detection (triads + sevenths, confidence-gated per texture/genre, rootless shells hedged as implied), transposition-aware repetition candidates (interval n-grams, evidence-graded), section detection (self-similarity novelty â†’ suggested practice segments), and **content-based key detection** â€” which exposed unreliable `key` metadata across the library and now grounds every harmony claim in what the notes actually say.
+- **Library data audit** â€” six fragment source files replaced with identity-verified full transcriptions (three were loops of *unrelated* songs at origin, including a literal `mario2.mid`); provenance recorded per song; a corrupt 512-BPM source tempo that silently dropped a song from the registry fixed.
 
 ### Added
-- `pnpm-workspace.yaml` with esbuild build-script approval — fresh clones on pnpm 10/11 can now run `pnpm verify` without interactive `approve-builds`.
-- `datasets/jam-actions-v0/PROVENANCE-NOTE.md` — documents the working-corpus/published-subset boundary, the two excluded unverified-provenance works (Satie Gymnopédie No. 1, Debussy Arabesque No. 1), and the MIT-code / CC-BY-SA-3.0-DE-dataset license boundary.
-- **Hugging Face mirror published** — the jam-actions-v0 dataset is live at [`mcp-tool-shop/jam-actions-v0`](https://huggingface.co/datasets/mcp-tool-shop/jam-actions-v0) (the long-deferred token-scope issue resolved).
-- Health pass (dogfood swarm stages A–D): bug/security fixes, proactive hardening, humanization (responsive layouts, structured errors, reconnect feedback), and the Claude Design brand identity (real logo, banner, og-card, learning-loop diagram).
-- `src/stdio-supervisor.ts` — quarantines native-audio fd-1 writes so MCP stdio framing survives headless environments.
+- `pnpm-workspace.yaml` with esbuild build-script approval â€” fresh clones on pnpm 10/11 can now run `pnpm verify` without interactive `approve-builds`.
+- `datasets/jam-actions-v0/PROVENANCE-NOTE.md` â€” documents the working-corpus/published-subset boundary, the two excluded unverified-provenance works (Satie GymnopÃ©die No. 1, Debussy Arabesque No. 1), and the MIT-code / CC-BY-SA-3.0-DE-dataset license boundary.
+- **Hugging Face mirror published** â€” the jam-actions-v0 dataset is live at [`mcp-tool-shop/jam-actions-v0`](https://huggingface.co/datasets/mcp-tool-shop/jam-actions-v0) (the long-deferred token-scope issue resolved).
+- Health pass (dogfood swarm stages Aâ€“D): bug/security fixes, proactive hardening, humanization (responsive layouts, structured errors, reconnect feedback), and the Claude Design brand identity (real logo, banner, og-card, learning-loop diagram).
+- `src/stdio-supervisor.ts` â€” quarantines native-audio fd-1 writes so MCP stdio framing survives headless environments.
 
 ### Changed
 - **CI runs pnpm 10 across all workflows** (main matrix, dep-audit, cockpit, release, dataset publish); `pnpm/action-setup` pinned to the peeled v6.0.9 commit; the legacy `package.json` `pnpm.overrides` field removed (overrides live in `pnpm-workspace.yaml`, their single home).
 - `engines.node` raised to `>=20` (health pass).
 - The dataset checksum verifier's manifest-completeness check counts a prompt/continuation pair as two records (the shipped data was always correct; the checker's sum was wrong and blocked publish pre-flights).
-- `hoochie-coochie-man` difficulty `beginner` → `intermediate` (its replacement source is a full 51-measure 12/8 band transcription).
+- `hoochie-coochie-man` difficulty `beginner` â†’ `intermediate` (its replacement source is a full 51-measure 12/8 band transcription).
 
 ### Fixed
 - Public-surface accuracy pass (dogfood swarm Stage A): dead unscoped `ai-jam-sessions` install commands replaced with `@mcptoolshop/ai-jam-sessions` on the handbook (getting-started, beginners) and the landing-page config card + npm link; dataset composer list corrected to the actual 6 composers on README/CHANGELOG/landing/handbook; the handbook's provenance table rebuilt from the shipped records (it listed three works that have never been in the subset); README Status un-stuck from v1.4.1; cockpit access story and Sample Piano availability made honest; SECURITY.md network/credential claims scoped to distinguish the default MCP/CLI paths from the opt-in dataset/eval tooling; codecov badge removed (no coverage data has ever been uploaded behind it).
@@ -703,7 +708,7 @@ The Director-ratified way to put a sung line on a library song (2026-09-05). Rou
 **npm-recovery release.** Restores the package to npm under the `@mcptoolshop/ai-jam-sessions` scope after the v1.4.0 unscoped publish was unpublished a month ago. The v1.4.2 publish attempt under the unscoped name hit npm's E409 packument-save race (the known "first-publish-of-recently-unpublished-name" failure mode); rather than wait out the cooldown, this release migrates to the scoped name that previously hosted v1.3.0 (per the v1.3.1 changelog entry). The scope is now fresh territory on npm (404 at lookup time), so this publish completes cleanly.
 
 ### Changed
-- **Package renamed** from `ai-jam-sessions` (unscoped) back to `@mcptoolshop/ai-jam-sessions` (scoped). The bin entries (`ai-jam-sessions`, `ai-jam-sessions-mcp`) are unchanged — users install with `npm install -g @mcptoolshop/ai-jam-sessions` and run `ai-jam-sessions <command>`.
+- **Package renamed** from `ai-jam-sessions` (unscoped) back to `@mcptoolshop/ai-jam-sessions` (scoped). The bin entries (`ai-jam-sessions`, `ai-jam-sessions-mcp`) are unchanged â€” users install with `npm install -g @mcptoolshop/ai-jam-sessions` and run `ai-jam-sessions <command>`.
 
 ### Notes
 - No functional changes vs v1.4.2. Same MCP server, same 41 tools, same dataset publication state (Zenodo DOI `10.5281/zenodo.20279919` published in v1.4.2).
@@ -715,10 +720,10 @@ The Director-ratified way to put a sung line on a library song (2026-09-05). Rou
 **Publication event.** `jam-actions-v0` v0.4.3 is now publicly published on Zenodo with DOI [`10.5281/zenodo.20279919`](https://doi.org/10.5281/zenodo.20279919). This is the canonical citation handle going forward. The dataset content is unchanged from v1.4.1; this release captures the publication state.
 
 ### Added
-- **Zenodo DOI minted** — `10.5281/zenodo.20279919`. Record at https://zenodo.org/records/20279919. Two archive files attached (`.tar.gz` + `.zip`, both with SHA-256 sums recorded in `publication-receipt.json`).
-- **`.github/workflows/publish-jam-actions-v0.yml`** — operator-mediated publication workflow. Manual trigger only (`workflow_dispatch`). Three modes: `draft-only` (safe), `publish-zenodo-only`, `publish`. Irreversible actions gated by `confirm_irreversible=yes-mint-doi` input. Tokens (`ZEN_TOKEN`, `HF_TOKEN`) come from GitHub Secrets — never echoed, never written to files.
-- **`.github/workflows/push-jam-actions-v0-hf.yml`** — HF-only recovery workflow for partial publish runs. Used when Zenodo half succeeded but HF push needs re-trying.
-- **`datasets/jam-actions-v0-public/publication-receipt.json`** — machine-readable record of the publication state: Zenodo DOI, archive SHA-256s, HF status (deferred), provenance, doctrine compliance. NO tokens, NO secrets.
+- **Zenodo DOI minted** â€” `10.5281/zenodo.20279919`. Record at https://zenodo.org/records/20279919. Two archive files attached (`.tar.gz` + `.zip`, both with SHA-256 sums recorded in `publication-receipt.json`).
+- **`.github/workflows/publish-jam-actions-v0.yml`** â€” operator-mediated publication workflow. Manual trigger only (`workflow_dispatch`). Three modes: `draft-only` (safe), `publish-zenodo-only`, `publish`. Irreversible actions gated by `confirm_irreversible=yes-mint-doi` input. Tokens (`ZEN_TOKEN`, `HF_TOKEN`) come from GitHub Secrets â€” never echoed, never written to files.
+- **`.github/workflows/push-jam-actions-v0-hf.yml`** â€” HF-only recovery workflow for partial publish runs. Used when Zenodo half succeeded but HF push needs re-trying.
+- **`datasets/jam-actions-v0-public/publication-receipt.json`** â€” machine-readable record of the publication state: Zenodo DOI, archive SHA-256s, HF status (deferred), provenance, doctrine compliance. NO tokens, NO secrets.
 - **DOI added to `CITATION.cff`** with Bernd Krueger as second author (matching the share-alike chain). Also adds `identifiers` and `url` fields per CFF 1.2.0 spec.
 - **DOI badge in main README hero** (Zenodo's standard SVG badge).
 - **Citation line in main README's Training Dataset section** plus DOI row in the dataset stats table.
@@ -729,51 +734,51 @@ The Director-ratified way to put a sung line on a library song (2026-09-05). Rou
 
 ### Doctrine compliance
 - Publication was operator-mediated end-to-end. The Phase B 7-line gate format from the Slice 25 kickoff was presented before any irreversible action.
-- No tokens entered Claude's context, no tokens appeared in any log, file, or chat message — tokens lived in GitHub Secrets only.
+- No tokens entered Claude's context, no tokens appeared in any log, file, or chat message â€” tokens lived in GitHub Secrets only.
 - Pre-flight verifiers (checksums + release-gate CLI) ran inside the workflow before any irreversible API call.
 
 ## [1.4.1] - 2026-05-19
 
-This is a publication-readiness release — no new MCP server functionality. It integrates the **jam-actions-v0** training dataset (built across 24 named slices) into the repo's marketed surface, ahead of public Zenodo + HuggingFace publication.
+This is a publication-readiness release â€” no new MCP server functionality. It integrates the **jam-actions-v0** training dataset (built across 24 named slices) into the repo's marketed surface, ahead of public Zenodo + HuggingFace publication.
 
 ### Added
-- **`jam-actions-v0` dataset (public subset)** — 115 records across 8 classical piano works by 6 composers (Bach, Beethoven, Chopin, Debussy, Mozart, Schumann; an earlier version of this entry misattributed the works to a list including Schubert, Mendelssohn, and Tchaikovsky — corrected 2026-07-09), pairing 4-measure phrase windows with annotated teaching targets and multi-turn MCP tool-use traces. CC-BY-SA-3.0-DE. Version `0.4.3`. Lives at `datasets/jam-actions-v0-public/`.
-- **7-axis release gate** for the dataset (axes 1–6 blocking, axis 7 reporting). Axes 2 and 6 admit a `ceiling_saturated_pass` bucket so trivial-ceiling records do not dilute harder strata. Slice 22 baseline PASSES; Slice 19 baseline still FAILS (kept as a regression diagnostic).
+- **`jam-actions-v0` dataset (public subset)** â€” 115 records across 8 classical piano works by 6 composers (Bach, Beethoven, Chopin, Debussy, Mozart, Schumann; an earlier version of this entry misattributed the works to a list including Schubert, Mendelssohn, and Tchaikovsky â€” corrected 2026-07-09), pairing 4-measure phrase windows with annotated teaching targets and multi-turn MCP tool-use traces. CC-BY-SA-3.0-DE. Version `0.4.3`. Lives at `datasets/jam-actions-v0-public/`.
+- **7-axis release gate** for the dataset (axes 1â€“6 blocking, axis 7 reporting). Axes 2 and 6 admit a `ceiling_saturated_pass` bucket so trivial-ceiling records do not dilute harder strata. Slice 22 baseline PASSES; Slice 19 baseline still FAILS (kept as a regression diagnostic).
 - **9-tool MIDI inspector surface** for grounded tool-use over symbolic music: `get_events_in_measure`, `get_events_in_hand`, `count_distinct_pitch_classes`, `count_notes_with_pitch_class`, `count_beat_1_onsets`, `get_pitch_at`, `get_hand_balance`, `find_highest_pitch`, `find_lowest_pitch`.
-- **Cold-start reproducibility** — `.gitattributes` pins LF for `*.sha256` and `datasets/jam-actions-v0-public/**` so Windows / macOS / Linux / WSL contributors get reproducible checksums. `parseChecksumsManifest` strips trailing `\r` as defense in depth. `scripts/check-release-gate.ts` rejects unknown / multiple positional args.
-- **Publication metadata** — `zenodo-metadata.json` (13 fields, ISO 639-3 language code), `CITATION.cff`, `RELEASE_NOTES.md`, `ATTRIBUTION.md` with HITL annotation provenance, `hf-dataset-card-check.md` (post-polish: 0 unresolved WARN), polished HF dataset card YAML frontmatter (`license`, `language`, `task_categories`, `tags`, `configs`, `pretty_name`, `pretty_description`, `multilinguality`, `source_datasets`, `annotations_creators`, `language_creators`).
-- **Archives** — `.tar.gz` and `.zip` publication archives (built by Slice 24).
-- **README marketing surface** — new `## Training Dataset` section, hero badge, "What is this?" teaser, Status section update.
-- **Landing-page integration** — new `training-dataset` features section + `dataset-quick-start` code-cards section on the public landing page; 7th feature card on the "What makes it tick" panel; meta-description and hero-description acknowledging the dataset.
-- **Handbook page** — `site/src/content/docs/handbook/training-dataset.md` (sidebar order 6) covering the 24-slice build arc, 7-axis release gate, 9-tool inspector surface, provenance audit, and cold-start reproducibility.
-- **GitHub topics** — `dataset`, `tool-use`, `huggingface-dataset`, `symbolic-music` (12 → 16 topics).
+- **Cold-start reproducibility** â€” `.gitattributes` pins LF for `*.sha256` and `datasets/jam-actions-v0-public/**` so Windows / macOS / Linux / WSL contributors get reproducible checksums. `parseChecksumsManifest` strips trailing `\r` as defense in depth. `scripts/check-release-gate.ts` rejects unknown / multiple positional args.
+- **Publication metadata** â€” `zenodo-metadata.json` (13 fields, ISO 639-3 language code), `CITATION.cff`, `RELEASE_NOTES.md`, `ATTRIBUTION.md` with HITL annotation provenance, `hf-dataset-card-check.md` (post-polish: 0 unresolved WARN), polished HF dataset card YAML frontmatter (`license`, `language`, `task_categories`, `tags`, `configs`, `pretty_name`, `pretty_description`, `multilinguality`, `source_datasets`, `annotations_creators`, `language_creators`).
+- **Archives** â€” `.tar.gz` and `.zip` publication archives (built by Slice 24).
+- **README marketing surface** â€” new `## Training Dataset` section, hero badge, "What is this?" teaser, Status section update.
+- **Landing-page integration** â€” new `training-dataset` features section + `dataset-quick-start` code-cards section on the public landing page; 7th feature card on the "What makes it tick" panel; meta-description and hero-description acknowledging the dataset.
+- **Handbook page** â€” `site/src/content/docs/handbook/training-dataset.md` (sidebar order 6) covering the 24-slice build arc, 7-axis release gate, 9-tool inspector surface, provenance audit, and cold-start reproducibility.
+- **GitHub topics** â€” `dataset`, `tool-use`, `huggingface-dataset`, `symbolic-music` (12 â†’ 16 topics).
 - 1513 vitest tests covering the MCP server + dataset packagers + eval harnesses + release-gate validator (all passing).
 
 ### Changed
 - **Repo description** updated to surface the dataset alongside the MCP server.
-- **`pretty_name`** in the HF dataset card now reads `"AI Jam Sessions — Tool-Use Traces v0 (Public Subset)"`.
+- **`pretty_name`** in the HF dataset card now reads `"AI Jam Sessions â€” Tool-Use Traces v0 (Public Subset)"`.
 
 ### Provenance and exclusions
-- Two compositions present in the full source corpus — Satie Gymnopédie No. 1 and Debussy Arabesque No. 1 — are NOT in the public subset because their piano-midi.de URL provenance could not be verified during Slice 2.5 audit. The honest call was to ship what could be defended.
+- Two compositions present in the full source corpus â€” Satie GymnopÃ©die No. 1 and Debussy Arabesque No. 1 â€” are NOT in the public subset because their piano-midi.de URL provenance could not be verified during Slice 2.5 audit. The honest call was to ship what could be defended.
 - The MIDI arrangements are by Bernd Krueger (piano-midi.de), licensed CC-BY-SA-3.0-DE. The annotations, traces, and eval artifacts are by the AI Jam Sessions team, released under the same license to preserve the share-alike chain end-to-end.
 
 ## [1.4.0] - 2026-04-05
 
 ### Added
-- **7 new MCP tools**: `server_info`, `validate_song_entry`, `transpose_song`, `list_sections`, `add_section`, `preview_teaching_cues`, `mute_hand` (34 → 41 tools)
+- **7 new MCP tools**: `server_info`, `validate_song_entry`, `transpose_song`, `list_sections`, `add_section`, `preview_teaching_cues`, `mute_hand` (34 â†’ 41 tools)
 - **3 MCP prompt templates**: `annotate_song`, `practice_plan`, `performance_review`
-- Song transposition — shift any song up or down by semitones with key signature update
-- Section markers — structural navigation (Intro, Verse, Chorus, Bridge) on songs
-- Per-hand mute/solo — isolate left or right hand during practice sessions
-- Teaching cue preview — see all teaching notes and key moments before playing
-- Session state persistence — last completed session survives server restarts
+- Song transposition â€” shift any song up or down by semitones with key signature update
+- Section markers â€” structural navigation (Intro, Verse, Chorus, Bridge) on songs
+- Per-hand mute/solo â€” isolate left or right hand during practice sessions
+- Teaching cue preview â€” see all teaching notes and key moments before playing
+- Session state persistence â€” last completed session survives server restarts
 - `import_midi` now documents output format in tool description
 - `play_song` supports `syncMode` parameter (concurrent vs before) for voice timing
 - `initializeFromLibrary` returns structured `InitReport` with error details
 - 76 new MIDI ingest tests, 14 transposition tests, 3 mute tests, 5 library edge case tests
 
 ### Changed
-- Humanized all MCP error messages — conversational tone replaces robotic responses
+- Humanized all MCP error messages â€” conversational tone replaces robotic responses
 - Defensive coding improvements across all sound engines (graceful degradation, operator warnings)
 
 ## [1.3.1] - 2026-04-05
@@ -782,12 +787,12 @@ This is a publication-readiness release — no new MCP server functionality. It 
 - **Package renamed** from `@mcptoolshop/ai-jam-sessions` to `ai-jam-sessions` (unscoped on npm)
 
 ### Added
-- 190 new tests (392 → 582): songs loader, jam brief, library, playback controls, registry filters, MIDI parser edge cases, vmpk mock, vocal carriers
+- 190 new tests (392 â†’ 582): songs loader, jam brief, library, playback controls, registry filters, MIDI parser edge cases, vmpk mock, vocal carriers
 - Measure range validation in `list_measures` and `sing_along` MCP tools (now returns error instead of empty results)
 - Handbook updated with all 34 MCP tools including Score category (`score_performance`, `score_annotation`, `compare_songs`, `annotation_progress`)
 
 ### Fixed
-- Handbook tool count (31 → 34) and missing v1.1.0/v1.2.0 tool documentation
+- Handbook tool count (31 â†’ 34) and missing v1.1.0/v1.2.0 tool documentation
 - Landing page feature list updated to reflect 34 tools
 
 ## [1.2.0] - 2026-04-02
@@ -800,7 +805,7 @@ This is a publication-readiness release — no new MCP server functionality. It 
 - Docker container now runs as non-root user
 
 ### Added
-- Per-hand scoring breakdown (`breakdownByHand()`) — identifies weaker hand with actionable feedback
+- Per-hand scoring breakdown (`breakdownByHand()`) â€” identifies weaker hand with actionable feedback
 - Journal now captures performance scores (grade, pitch accuracy, timing, completeness)
 - Composer filter on `list_songs` MCP tool
 - Key signature and composer search filters on song registry
@@ -820,7 +825,7 @@ This is a publication-readiness release — no new MCP server functionality. It 
 - Vocal synth preset resolution from wrong working directory
 - Math.max/min spread stack overflow on large MIDI files
 - Duplicate npm publish workflow (removed publish.yml, release.yml handles both)
-- Stale tool counts across 6 doc files (31/35 → 34)
+- Stale tool counts across 6 doc files (31/35 â†’ 34)
 - Docker image missing vocal carrier samples
 
 ### Changed
@@ -833,17 +838,17 @@ This is a publication-readiness release — no new MCP server functionality. It 
 ## [1.1.0] - 2026-03-19
 
 ### Added
-- `score_performance` MCP tool — MIDI play-along assessment with pitch accuracy, timing, and completeness scoring
-- `score_annotation` MCP tool — annotation quality scoring across 5 dimensions (completeness, depth, specificity, teaching value, musical vocabulary)
-- `compare_songs` MCP tool — cross-genre pattern recognition via cosine similarity of pitch class distributions, interval profiles, key relationships, and structural forms
-- `annotation_progress` MCP tool — track annotation quality and progress across the entire song library
-- Vocal carrier WAV files (11 formant-synthesized tones, C2–C7) now ship with npm package
-- Annotation persistence — `annotate_song` now saves to user directory (`~/.ai-jam-sessions/songs/`) so annotations survive package updates
+- `score_performance` MCP tool â€” MIDI play-along assessment with pitch accuracy, timing, and completeness scoring
+- `score_annotation` MCP tool â€” annotation quality scoring across 5 dimensions (completeness, depth, specificity, teaching value, musical vocabulary)
+- `compare_songs` MCP tool â€” cross-genre pattern recognition via cosine similarity of pitch class distributions, interval profiles, key relationships, and structural forms
+- `annotation_progress` MCP tool â€” track annotation quality and progress across the entire song library
+- Vocal carrier WAV files (11 formant-synthesized tones, C2â€“C7) now ship with npm package
+- Annotation persistence â€” `annotate_song` now saves to user directory (`~/.ai-jam-sessions/songs/`) so annotations survive package updates
 
 ### Fixed
-- Vocal engine NOTE_OFFSETS bug — removed bogus `es: 3` and `bs: 11` duplicates that mapped to wrong MIDI pitches
+- Vocal engine NOTE_OFFSETS bug â€” removed bogus `es: 3` and `bs: 11` duplicates that mapped to wrong MIDI pitches
 - Vocal sample engine and vocal synth engine now load correctly at runtime
-- Annotation scorer bar-reference pattern now matches plural forms ("Bars 1–8")
+- Annotation scorer bar-reference pattern now matches plural forms ("Bars 1â€“8")
 - Annotation scorer chord/note patterns now match prose references ("C major", "E-D#-E")
 
 ## [1.0.0] - 2026-02-27
@@ -860,7 +865,7 @@ This is a publication-readiness release — no new MCP server functionality. It 
 ### Changed
 - Top-level CLI error handler now uses structured error output
 - MCP server fatal error handler no longer exposes raw stack traces
-- Promoted to v1.0.0 — all Shipcheck hard gates pass
+- Promoted to v1.0.0 â€” all Shipcheck hard gates pass
 
 ## [0.3.1] - 2026-02-27
 
@@ -878,10 +883,10 @@ This is a publication-readiness release — no new MCP server functionality. It 
 
 ## 0.2.0
 
-- Rewrite all 12 genre exemplar annotations with deep musicalLanguage — historical context, bar-by-bar structural analysis, 5 key moments, 5 teaching goals, 5 style tips (including vocal guidance) per song
+- Rewrite all 12 genre exemplar annotations with deep musicalLanguage â€” historical context, bar-by-bar structural analysis, 5 key moments, 5 teaching goals, 5 style tips (including vocal guidance) per song
 - Browser cockpit: dual-mode piano roll (instrument/vocal), 20 voice presets (15 Kokoro + 4 tract + choir/synth-vox), 10 instrument voices, note inspector with per-note vowel/breathiness editing
 - 7 tuning systems (equal, just major/minor, Pythagorean, meantone, Werckmeister III, custom) with adjustable A4 reference and interval tester
-- LLM-facing score API (`window.__cockpit`) — exportScore, importScore, addNote, play, stop, panic, setMode, getScore
+- LLM-facing score API (`window.__cockpit`) â€” exportScore, importScore, addNote, play, stop, panic, setMode, getScore
 - Formant vocal synthesis engine with 20 browser-side presets and 5 vowel shapes per voice
 - Score import/export panel for full JSON round-tripping
 - Rewrite README and docs landing page to reflect all features
@@ -890,9 +895,9 @@ This is a publication-readiness release — no new MCP server functionality. It 
 ## 0.1.4
 
 - Add vocal-synth-engine integration (additive synthesis with 15 Kokoro voice presets)
-- New `createVocalSynthEngine()` — drop-in VmpkConnector alongside sample-based and Pink Trombone engines
-- New `listVocalSynthPresets()` — discover available voice presets
-- New `createLayeredEngine()` — fan-out connector that plays multiple engines simultaneously
+- New `createVocalSynthEngine()` â€” drop-in VmpkConnector alongside sample-based and Pink Trombone engines
+- New `listVocalSynthPresets()` â€” discover available voice presets
+- New `createLayeredEngine()` â€” fan-out connector that plays multiple engines simultaneously
 - CLI: `--engine synth`, `--engine piano+synth`, `--engine vocal+synth` modes
 - `cmdSing` now supports `--engine` flag (piano, synth, piano+synth)
 
