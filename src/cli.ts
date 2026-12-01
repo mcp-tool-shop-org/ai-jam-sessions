@@ -22,6 +22,7 @@ import {
   GENRES,
   DIFFICULTIES,
   initializeFromLibrary,
+  isUnfetchedLibrarySong,
   getLibraryProgress,
 } from "./songs/index.js";
 import type { SongEntry, Genre, Difficulty } from "./songs/types.js";
@@ -112,6 +113,15 @@ async function openInBrowser(filePath: string): Promise<void> {
 
 /** Standard "song not found" error (P9-006 JamError grammar). */
 function songNotFoundError(songId: string, extra?: string): JamError {
+  // A library song whose MIDI is withheld from the package is not a typo:
+  // name the fetch step instead of sending the user back to `list`.
+  if (isUnfetchedLibrarySong(songId)) {
+    return new JamError({
+      code: "INPUT_INVALID_SONG",
+      message: `Song "${songId}" is in the library, but its MIDI file is not on disk (it is not shipped with the package).`,
+      hint: `Run \`ai-jam-sessions library fetch --id ${songId} --accept-source-terms\` to download it from its recorded source.`,
+    });
+  }
   const hint = extra
     ? `Run \`ai-jam-sessions list\` to see available songs. ${extra}`
     : "Run `ai-jam-sessions list` to see available songs.";

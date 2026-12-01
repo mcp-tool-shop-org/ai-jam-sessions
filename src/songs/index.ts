@@ -80,6 +80,8 @@ export {
   getLibraryProgress,
   ingestSong,
   initializeFromLibrary,
+  isUnfetchedLibrarySong,
+  unfetchedSongMessage,
 } from "./library.js";
 export type { LibraryEntry, GenreProgress, LibraryProgress, InitReport } from "./library.js";
 

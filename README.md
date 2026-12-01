@@ -12,7 +12,8 @@
 
 <p align="center">
   An MCP server that teaches AI to play piano and guitar — and sing.<br/>
-  109 annotated songs across 12 genres. Six sound engines. Interactive guitar tablature.<br/>
+  109 annotated songs across 12 genres: 15 play out of the box, 94 more after a one-time fetch.<br/>
+  Six sound engines. Interactive guitar tablature.<br/>
   A browser cockpit with vocal synthesizer. A practice journal that remembers everything.
 </p>
 
@@ -20,7 +21,7 @@
   <a href="https://github.com/mcp-tool-shop-org/ai-jam-sessions/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/ai-jam-sessions/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://codecov.io/gh/mcp-tool-shop-org/ai-jam-sessions"><img src="https://codecov.io/gh/mcp-tool-shop-org/ai-jam-sessions/graph/badge.svg" alt="Coverage"></a>
   <a href="https://www.npmjs.com/package/@mcptoolshop/ai-jam-sessions"><img src="https://img.shields.io/npm/v/@mcptoolshop/ai-jam-sessions" alt="npm"></a>
-  <a href="https://github.com/mcp-tool-shop-org/ai-jam-sessions"><img src="https://img.shields.io/badge/songs-109_across_12_genres-blue" alt="Songs"></a>
+  <a href="https://github.com/mcp-tool-shop-org/ai-jam-sessions"><img src="https://img.shields.io/badge/songs-109_%2815_shipped%2C_94_fetched%29-blue" alt="Songs"></a>
   <a href="https://github.com/mcp-tool-shop-org/ai-jam-sessions"><img src="https://img.shields.io/badge/annotated-109%2F109-green" alt="Ready"></a>
   <a href="datasets/jam-actions-v0-public/README.md"><img src="https://img.shields.io/badge/dataset-jam--actions--v0%20(57_records)-8b5cf6" alt="Training dataset"></a>
   <a href="https://doi.org/10.5281/zenodo.20279918"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.20279918.svg" alt="DOI"></a>
@@ -201,6 +202,8 @@ cd apps/cockpit && npm install && npm run dev   # Vite dev server, opens in your
 </p>
 
 ## The Song Library
+
+**Out of the box you get 15 songs in 3 genres** (classical, ragtime and folk): the ones whose MIDI the package may redistribute. The other 94, which fill out all 12 genres, load after you run `ai-jam-sessions library fetch --accept-source-terms` once (see "What ships, and what you fetch" below). Until then, asking for one of them tells you to run that command.
 
 109 annotated songs across 12 genres, built from real MIDI files. Each genre has one deeply annotated exemplar — with historical context, bar-by-bar harmonic analysis, key moments, teaching goals, and performance tips (including vocal guidance). These exemplars serve as templates: the AI studies one, then annotates the rest. The folk exemplar is **America the Beautiful** (Samuel A. Ward, 1882, public domain): an F-major hymn arranged in this repository, melody F4–C5.
 
@@ -405,7 +408,7 @@ container.
 }
 ```
 
-The image ships the 14 redistributable MIDI files; `library fetch --accept-source-terms` run once
+The image ships the 15 redistributable MIDI files; `library fetch --accept-source-terms` run once
 inside the container puts the other 94 in the volume. `docker compose up` does the same with a
 named volume, and `--profile ollama` adds an Ollama sidecar. Details, the CLI inside the image and
 what is deliberately not in it: [docs/docker.md](docs/docker.md). Running the fine-tuned graders

@@ -1059,6 +1059,12 @@ describe("cli.ts — commands through runCli", () => {
     expect(unfetchedLine).toContain("ready (MIDI not fetched)");
     const unfetchedOverview = await run(["library"], { libraryDir: join(scratch, "unfetched-lib") });
     expect(unfetchedOverview.out).toContain("Not fetched: 1 ready song(s) have no MIDI on disk — run 'ai-jam-sessions library fetch'");
+    // Asking for an unfetched song names the fetch step; it is not a typo.
+    const unfetchedInfo = await run(["info", "coverage-unfetched"], { libraryDir: join(scratch, "unfetched-lib") });
+    expect(unfetchedInfo.code).not.toBe(0);
+    expect(unfetchedInfo.err).toContain(`Error [INPUT_INVALID_SONG]: Song "coverage-unfetched" is in the library, but its MIDI file is not on disk`);
+    expect(unfetchedInfo.err).toContain("ai-jam-sessions library fetch --id coverage-unfetched --accept-source-terms");
+    expect(unfetchedInfo.err).not.toContain("Song not found");
 
     const noSourceDir = join(scratch, "nosource-lib", "folk");
     mkdirSync(noSourceDir, { recursive: true });

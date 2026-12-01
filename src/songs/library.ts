@@ -196,6 +196,33 @@ export function ingestSong(entry: LibraryEntry): SongEntry {
   return midiToSongEntry(midiBuffer, entry.config);
 }
 
+// ─── Unfetched songs ─────────────────────────────────────────────────────────
+
+/** Ids of ready library songs whose MIDI was absent at the last initialize. */
+const unfetchedReadyIds = new Set<string>();
+
+/**
+ * True when the id is a ready library song whose MIDI is not on disk: the file
+ * is withheld from the package and has to be fetched before the song loads.
+ */
+export function isUnfetchedLibrarySong(id: string): boolean {
+  return unfetchedReadyIds.has(id);
+}
+
+/**
+ * The message for a song id that is in the library but cannot be loaded because
+ * its MIDI is not on disk. Returns null for any other id, so callers keep their
+ * plain "not found" wording for a mistyped or unknown song.
+ */
+export function unfetchedSongMessage(id: string): string | null {
+  if (!isUnfetchedLibrarySong(id)) return null;
+  return (
+    `"${id}" is in the library, but its MIDI file is not on disk: it is not shipped with the package. ` +
+    `Run \`ai-jam-sessions library fetch --id ${id} --accept-source-terms\` in a terminal to download it ` +
+    `from its recorded source (a running MCP server needs a restart to load it).`
+  );
+}
+
 // ─── Initialize ──────────────────────────────────────────────────────────────
 
 /**
@@ -205,6 +232,7 @@ export function ingestSong(entry: LibraryEntry): SongEntry {
  */
 export function initializeFromLibrary(libraryDir: string, userDir?: string): InitReport {
   clearRegistry();
+  unfetchedReadyIds.clear();
 
   const report: InitReport = {
     loaded: 0,
@@ -220,6 +248,9 @@ export function initializeFromLibrary(libraryDir: string, userDir?: string): Ini
     report.total = entries.length;
     const ready = entries.filter(e => e.config.status === "ready" && existsSync(e.midiPath));
     report.notReady = entries.length - ready.length;
+    for (const e of entries) {
+      if (e.config.status === "ready" && !existsSync(e.midiPath)) unfetchedReadyIds.add(e.config.id);
+    }
 
     for (const entry of ready) {
       try {

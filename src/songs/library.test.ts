@@ -13,6 +13,8 @@ import {
   getLibraryProgress,
   ingestSong,
   initializeFromLibrary,
+  isUnfetchedLibrarySong,
+  unfetchedSongMessage,
   resolveLibraryMidiPath,
   type LibraryEntry,
   type InitReport,
@@ -306,6 +308,36 @@ describe("initializeFromLibrary", () => {
     const report = initializeFromLibrary(tmp);
     expect(getAllSongs()).toHaveLength(0);
     expect(report.notReady).toBe(1);
+  });
+
+  it("names the fetch step for a ready song without MIDI, and for no other id", () => {
+    writeConfig(tmp, "classical", makeConfig({ id: "no-midi", status: "ready" }));
+    writeConfig(tmp, "classical", makeConfig({ id: "has-midi", status: "ready" }));
+    writeMidi(tmp, "classical", "has-midi");
+    writeConfig(tmp, "classical", makeConfig({ id: "raw-only", status: "raw" }));
+    initializeFromLibrary(tmp);
+
+    expect(isUnfetchedLibrarySong("no-midi")).toBe(true);
+    const message = unfetchedSongMessage("no-midi");
+    expect(message).toContain(`"no-midi" is in the library`);
+    expect(message).toContain("ai-jam-sessions library fetch --id no-midi --accept-source-terms");
+
+    // A loaded song, a song that is not ready, and an unknown id keep the plain wording.
+    for (const id of ["has-midi", "raw-only", "no-such-song"]) {
+      expect(isUnfetchedLibrarySong(id)).toBe(false);
+      expect(unfetchedSongMessage(id)).toBeNull();
+    }
+  });
+
+  it("forgets unfetched ids when the library is initialized again", () => {
+    writeConfig(tmp, "classical", makeConfig({ id: "no-midi", status: "ready" }));
+    initializeFromLibrary(tmp);
+    expect(isUnfetchedLibrarySong("no-midi")).toBe(true);
+
+    writeMidi(tmp, "classical", "no-midi");
+    initializeFromLibrary(tmp);
+    expect(isUnfetchedLibrarySong("no-midi")).toBe(false);
+    expect(getAllSongs().map((s) => s.id)).toContain("no-midi");
   });
 
   it("loads a ready song whose .mid lives under stateHome when the package copy is absent", () => {
