@@ -1,17 +1,14 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2026-11-25 from commit 9677684 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 9d60dbf by Atlas 1.28.0.
 
 ## What this is
 
-14 parts, mostly JSON data (1554 files) and Markdown (357); code in TypeScript (627), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 10 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
+14 parts, mostly JSON data (1555 files) and Markdown (357); code in TypeScript (627), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 10 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
 
-## What changed since 2026-11-25 (0339ba3)
+## What changed since 2026-11-25 (9677684)
 
-- experiments/rollout-arc/p4/runs/summary-*.json is now written by experiments/rollout-arc/p4/scripts/score-curriculum.mts.
-- site/public/america-the-beautiful-m*-*.svg is now written by scripts/render-landing-pianoroll.ts.
-- datasets/jam-actions-v0/records/* is now read by experiments/jam-actions-v0-lora/generate_train_jsonl.py.
-- No file changed.
+Nothing structural changed since 2026-11-25; 1 file added and 24 changed content.
 
 ## What comes in
 
@@ -238,7 +235,7 @@ Beside the path, src/mcp-server.ts also calls src/stdio-supervisor.ts and src/st
 
 - 5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.
 - 2 imports could not be resolved: `scripts/cast-kokoro-lock.mjs` imports a path built at run time; `scripts/cast-kokoro-lock.mjs` probes `kokoro-js`, which is not declared.
-- 59 writes and 127 reads use paths built at run time and are not named here.
+- 59 writes and 128 reads use paths built at run time and are not named here.
 - 29 writes go to places this repository does not track, so they are not listed as generated.
 - 117 writes and 408 reads go to a path their caller passes, not to this repository.
 - 1 write and 19 reads go to the directory the command is run in, not to this repository.
