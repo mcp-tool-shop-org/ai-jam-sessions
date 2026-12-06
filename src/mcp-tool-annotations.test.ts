@@ -117,4 +117,9 @@ describe("MCP tool annotations — every tool declares all four boolean hints", 
     expect(byName.get("add_section")?.idempotentHint).toBe(false);
     expect(byName.get("add_song")?.idempotentHint).toBe(true);
   });
+
+  it("hintsForTool throws loudly when asked for an unregistered tool name", async () => {
+    const { hintsForTool } = await import("./mcp-server.js");
+    expect(() => hintsForTool("__unregistered_probe__")).toThrow(/no behavioural hints declared/);
+  });
 });

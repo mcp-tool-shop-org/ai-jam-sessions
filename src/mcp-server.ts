@@ -446,9 +446,7 @@ const TOOL_HINTS: Record<string, ToolHints> = {
   score_audio_take:  { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, // reads a local WAV, sets lastScoredTake
 };
 
-let registeredToolCount = 0;
-const registerTool = (name: string, description: string, schema: object, cb: (...args: any[]) => any) => {
-  registeredToolCount++;
+export function hintsForTool(name: string): ToolHints {
   const annotations = TOOL_HINTS[name];
   if (!annotations) {
     throw new Error(
@@ -456,10 +454,16 @@ const registerTool = (name: string, description: string, schema: object, cb: (..
       `(readOnlyHint/destructiveHint/idempotentHint/openWorldHint) after auditing the handler.`,
     );
   }
+  return { ...annotations };
+}
+
+let registeredToolCount = 0;
+const registerTool = (name: string, description: string, schema: object, cb: (...args: any[]) => any) => {
+  registeredToolCount++;
   return (server.registerTool as any)(name, {
     description,
     inputSchema: schema,
-    annotations: { ...annotations },
+    annotations: hintsForTool(name),
   }, cb);
 };
 
