@@ -323,43 +323,143 @@ export const server = new McpServer({
 //
 // F-5d549299: call the 2025-06-18 registerTool config form (not deprecated
 // server.tool()). Descriptions stay byte-identical at each call site.
-// Annotations are applied here for the clearly read-only list/info/view/
-// status class; mutating or ambiguous tools get no annotation rather than
-// a guessed hint.
-const READONLY_IDEMPOTENT_TOOLS = new Set([
-  "list_songs",
-  "song_info",
-  "list_measures",
-  "list_sections",
-  "annotation_progress",
-  "registry_stats",
-  "server_info",
-  "list_keyboards",
-  "get_keyboard_config",
-  "list_guitar_voices",
-  "list_guitar_tunings",
-  "get_guitar_config",
-  "playback_status",
-  "practice_status",
-  "read_practice_journal",
-  "detect_chord",
-  "validate_song_entry",
-  "compare_songs",
-  "suggest_song",
-  "preview_teaching_cues",
-  "teaching_note",
-  "view_piano_roll",
-]);
+//
+// Every registered tool declares ALL FOUR behavioural hints explicitly
+// (readOnlyHint / destructiveHint / idempotentHint / openWorldHint) rather
+// than leaving the mutating/ambiguous ones unannotated. TOOL_HINTS below is the
+// single authoritative audit of what each handler actually does, cross-checked
+// against the handler bodies AND their helpers for: exec/spawn/child processes,
+// filesystem writes/deletes, mutation of shared server state other tools read
+// back (lastScoredTake / lastCompletedSession / lastRecording / the live
+// playback engines), audio or MIDI device output, and network I/O. registerTool
+// THROWS if a tool has no entry, so a new server.registerTool() can't ship
+// without a deliberate hint audit.
+//
+// Conventions (applied uniformly; MCP tool-annotations semantics):
+//   readOnlyHint   true  = handler does NONE of: subprocess/exec, filesystem
+//                          write/delete, mutate shared server state other tools
+//                          observe, audio/MIDI device output, or network I/O.
+//                          Reading local files and returning a computed
+//                          text/image result stays read-only.
+//   destructiveHint true  = handler may DELETE or CLEAR existing persisted user
+//                          state (deletion semantics). Additive writes, in-place
+//                          set/update of a value, appends, and "latest result"
+//                          pointers are NOT destructive. (Meaningful only when
+//                          readOnlyHint is false.)
+//   idempotentHint  true  = repeating the identical call leaves the same end
+//                          state — safe to retry, no accumulation. (Meaningful
+//                          only when readOnlyHint is false; set true on
+//                          read-only tools by convention.)
+//   openWorldHint   true  = handler reaches an entity outside this process: the
+//                          audio output device, a MIDI device / VMPK, a soulx
+//                          child process, or a network service (Ollama /
+//                          Anthropic). Pure computation, in-memory state, and
+//                          LOCAL filesystem reads/writes are a closed world.
+interface ToolHints {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+}
+
+// The shape shared by every pure query/report/render-to-string tool:
+// read-only, closed-world, idempotent, non-destructive. Spelled out once so the
+// 32 read-only entries below stay readable and identical.
+const RO: ToolHints = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+const TOOL_HINTS: Record<string, ToolHints> = {
+  // ── Read-only queries / reports / renders (no writes, no playback) ────────
+  list_songs: RO,
+  song_info: RO,
+  registry_stats: RO,
+  teaching_note: RO,
+  suggest_song: RO,
+  list_measures: RO,
+  preview_teaching_cues: RO,
+  practice_setup: RO,
+  sing_along: RO,            // singable text (+ a CLI-command string); never plays here
+  practice_status: RO,
+  ai_jam_sessions: RO,       // deterministic jam brief; the LLM path starts at auto_reharmonize
+  verify_harmony: RO,        // deterministic verifier; no network
+  detect_chord: RO,
+  view_piano_roll: RO,       // renders SVG to an INLINE string; no temp file (unlike the scored/spectrogram/tab views)
+  analyze_audio: RO,         // reads a local WAV + DSP
+  transcribe_audio: RO,      // reads a local WAV + DSP
+  check_loop_seam: RO,       // reads a local WAV + DSP
+  compare_balance: RO,       // reads two local WAVs + DSP
+  ensemble_now: RO,          // reads the in-memory live-ensemble snapshot; getSharedAudioContext is a pure getter
+  list_keyboards: RO,
+  get_keyboard_config: RO,
+  list_guitar_voices: RO,
+  list_guitar_tunings: RO,
+  get_guitar_config: RO,
+  playback_status: RO,
+  read_practice_journal: RO,
+  score_annotation: RO,
+  annotation_progress: RO,
+  compare_songs: RO,
+  list_sections: RO,
+  server_info: RO,
+  validate_song_entry: RO,   // validates provided JSON only; never registers or saves
+
+  // ── Playback / live control: audio + MIDI device, soulx child processes ───
+  play_song:      { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  stop_playback:  { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: true },
+  practice_loop:  { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  pause_playback: { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: true },
+  set_speed:      { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: true },
+  mute_hand:      { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: true },
+
+  // ── Local-LLM / network makers (Ollama / Anthropic); nondeterministic ─────
+  auto_reharmonize: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  compose_panel:    { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+
+  // ── Library writers (saveSong / registry); closed-world local filesystem ──
+  add_song:       { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // refuses a duplicate id
+  import_midi:    { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // reads a local .mid, refuses a duplicate id
+  transpose_song: { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // new id, refuses a duplicate
+  add_section:    { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }, // appends a section each call (no dedup)
+  annotate_song:  { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // sets the annotation + saves
+
+  // ── Practice journal (append-only) ────────────────────────────────────────
+  save_practice_note: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }, // appends an entry each call
+
+  // ── Voice tuning: tune = merge/set a value, reset = delete the tuning file ─
+  tune_keyboard:  { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  tune_guitar:    { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  reset_keyboard: { readOnlyHint: false, destructiveHint: true,  idempotentHint: true, openWorldHint: false }, // unlinks the tuning file
+  reset_guitar:   { readOnlyHint: false, destructiveHint: true,  idempotentHint: true, openWorldHint: false }, // unlinks the tuning file
+
+  // ── Renders that WRITE a temp file (so NOT read-only) ─────────────────────
+  view_scored_piano_roll: { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // fixed-name temp SVG
+  view_spectrogram:       { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }, // unique-name temp PNG each call
+  view_guitar_tab:        { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // fixed-name temp HTML
+
+  // ── Scorers that set the shared lastScoredTake pointer (so NOT read-only) ─
+  score_performance: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, // reads a local .mid, sets lastScoredTake
+  score_last_take:   { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, // re-scores lastRecording, sets lastScoredTake
+  score_audio_take:  { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, // reads a local WAV, sets lastScoredTake
+};
+
 let registeredToolCount = 0;
 const registerTool = (name: string, description: string, schema: object, cb: (...args: any[]) => any) => {
   registeredToolCount++;
-  const annotations = READONLY_IDEMPOTENT_TOOLS.has(name)
-    ? { readOnlyHint: true, idempotentHint: true }
-    : undefined;
+  const annotations = TOOL_HINTS[name];
+  if (!annotations) {
+    throw new Error(
+      `registerTool("${name}"): no behavioural hints declared. Add a TOOL_HINTS entry ` +
+      `(readOnlyHint/destructiveHint/idempotentHint/openWorldHint) after auditing the handler.`,
+    );
+  }
   return (server.registerTool as any)(name, {
     description,
     inputSchema: schema,
-    ...(annotations ? { annotations } : {}),
+    annotations: { ...annotations },
   }, cb);
 };
 
