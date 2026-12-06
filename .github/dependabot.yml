@@ -10,6 +10,16 @@ updates:
         patterns:
           - "*"
 
+    # node-web-audio-api 2.3.0 dynamically links libpipewire-0.3.so.0, which is
+    # absent on the Ubuntu 24.04 GitHub-hosted runners this repo's CI uses, so
+    # the native addon fails to load and every job that imports the audio engine
+    # breaks. package.json pins the dependency at ~2.2.0 for exactly this reason;
+    # hold the 2.2.x line until the runner image ships libpipewire (or the
+    # package stops hard-linking it), then re-evaluate before allowing >= 2.3.0.
+    ignore:
+      - dependency-name: "node-web-audio-api"
+        versions: [">= 2.3.0"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
