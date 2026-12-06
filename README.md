@@ -26,6 +26,8 @@
   <a href="https://doi.org/10.5281/zenodo.20279918"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.20279918.svg" alt="DOI"></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/ai-jam-sessions)](https://m8ven.ai/mcp/mcp-tool-shop-org/ai-jam-sessions?s=readme)
+
 ---
 
 ## Listen first: three hymns, sung on the beat
