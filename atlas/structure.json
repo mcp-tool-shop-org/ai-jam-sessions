@@ -9,32 +9,40 @@
       "externals": 0,
       "files": [
         {
-          "hash": "6107d2856b7c7405739a11e79d75694aee6ebef8554121d0b9d558cfe3faf8e9",
+          "hash": "b6827b43248a44ed9cbbc26c31d58ececbed11abaf9ac06542eb1a14bca2b4a2",
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "8ffe6e158fc8b416d509bcdfe2419b42a2fbfed7263dde6e778a45acbbeedaa1",
+          "hash": "4e64f3cddabc3a97cfd53a07129af62a76c51218fed571e4ee4906d216bf0f1a",
+          "path": ".github/requirements-hf.txt"
+        },
+        {
+          "hash": "3355c9b27bdbf8293d22a5e7de38cade530e4d034a299badc42c6a7cb8957869",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "eef21bf597ddc90c5ab7926fa8d917696aff136460288b689ef47296a0c3b98c",
+          "hash": "a896a2a9df47166eb3e99e799bf164f55b0389f1a9985fc7a20ec772011a4d26",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "68d12fb4b9faaeec66f32a4be483328a3e21d07183c63b797e53590f9f575fea",
+          "hash": "251c1c52afa96eac226b64448aeed04758ac96908cebce93aab80df10d649575",
           "path": ".github/workflows/publish-jam-actions-v0.yml"
         },
         {
-          "hash": "5a8e54710406b586cb64099ba2b4e70ada021a0b7fd752b80b2a7d9e0f996220",
+          "hash": "e98eba65394bd8c56d4c9da14f03acadbe8d22d88d334b8475fde0da30090e4b",
           "path": ".github/workflows/push-adapters-hf.yml"
         },
         {
-          "hash": "a5db54eec20d667fd616a0d5a705295323fc0b5fe0e865624e59851f09c13897",
+          "hash": "e5e397643c93a0168d313a6e0200d7e00dd9fd17423c901e4f34333de29849b5",
           "path": ".github/workflows/push-jam-actions-v0-hf.yml"
         },
         {
-          "hash": "77fbfa9d07c829ea123be8f088c23a09150d07540ebd99c90a30518f7dadfe21",
+          "hash": "2f286f135ca2ea9a304cafef441c8b0188b57eacd3fbe55095915ed32bfa6908",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "fdb46d6f8b3059ce143f5aed86439f4b3b10831cf295f4385a12de1c7d5af9e0",
+          "path": ".github/workflows/scorecard.yml"
         },
         {
           "hash": "46f64bab211e952d99af6d7bfe151a5877306f49f17e6e5b071762d0356fa559",
@@ -64,11 +72,11 @@
           "path": "apps/cockpit/index.html"
         },
         {
-          "hash": "4cc07909d0c44cb3164a9d9cadb06610d277b217dd0129b79861f034694a4973",
+          "hash": "6ef4f02d464e7c0aea4924971a6dbec5a2a900651234ffb80a9d74f6bad8d53a",
           "path": "apps/cockpit/package.json"
         },
         {
-          "hash": "e103a018a801e0a9e9a2528b666066754ea7030ec6f1feea7d7b05737c88694c",
+          "hash": "195f55ba63a84a6064fa23781ce7c388eb8b6eb27e20a4adfd65715930577b12",
           "path": "apps/cockpit/pnpm-lock.yaml"
         },
         {
@@ -6473,7 +6481,7 @@
           "path": "experiments/acoustic-sft/runs/seed13/run-config.json"
         },
         {
-          "hash": "5c0829aa084afa8dfbb75f9a8a65a258232b944c8399ce753308c27c477a7413",
+          "hash": "a265c5f4cbfd90b8e8198ad4181a8f6f31b0bf174c496500989d6214fd2ebcb1",
           "path": "experiments/acoustic-sft/scripts/pod-bootstrap.sh"
         },
         {
@@ -8491,7 +8499,7 @@
           "path": "experiments/finetune-arc-b2/scripts/p6-stats-b2.ts"
         },
         {
-          "hash": "ca6b84dfbfd04162fc420c3c364984a9f23b16728bf6c7c879bfa1e3d068883d",
+          "hash": "7c17e360cba3c77f5ab8b7c76a94b5c63c1f57f1c5e46fd4a5023c9671023c45",
           "path": "experiments/finetune-arc-b2/scripts/pod_run_b2.sh"
         },
         {
@@ -8736,18 +8744,6 @@
         {
           "hash": "f08af17c7fabf6236886f82faa0015021e39bb093382fc0dd6e8134cd49695eb",
           "path": "experiments/finetune-arc-v1/evals/p6-stats-v1.json"
-        },
-        {
-          "hash": "5ca38032abf06dac1b60b797959e64488cdde104f317163c391c93a5bd80426f",
-          "path": "experiments/finetune-arc-v1/scripts/__pycache__/p3_select_v1.cpython-312.pyc"
-        },
-        {
-          "hash": "94744135fbcdba4228ce7d79b7210cc2f5fe559871f5ec2acbf452776b56e6fc",
-          "path": "experiments/finetune-arc-v1/scripts/__pycache__/render-check-v1.cpython-312.pyc"
-        },
-        {
-          "hash": "8efcb0cf53ed76d869b4b63aca677c09586eb4f5cda4afa00cc44b0b42cde654",
-          "path": "experiments/finetune-arc-v1/scripts/__pycache__/train_finetune_arc_v1.cpython-312.pyc"
         },
         {
           "hash": "7def93813066fe9447ac641d2bf25f8f04af81736f806528081bd9cb76b61d72",
@@ -9012,7 +9008,7 @@
           "path": "experiments/finetune-arc-v1/scripts/paraphrase-bank.ts"
         },
         {
-          "hash": "16dd2d3ab1bdda6f5ac1f26b825da7e0ea9bc4ebea6084f90c2cee5cce17bf9f",
+          "hash": "cd40dfb6727b0c07f376ca192508790094dedcacafd77b9863e357b0912ce7b3",
           "path": "experiments/finetune-arc-v1/scripts/pod_run_v1.sh"
         },
         {
@@ -9323,7 +9319,7 @@
           "path": "experiments/finetune-arc/scripts/build-sft-data.ts"
         },
         {
-          "hash": "0ba752af936353e79ef3e32fec0ef5d7c8d2d6e3539b10f165bbc784a23be7df",
+          "hash": "b111f0c41515b7f9d273f78cfc3c46396370a2e14fd7aa06ce1acbb92dcfc2a6",
           "path": "experiments/finetune-arc/scripts/finish_main.sh"
         },
         {
@@ -9386,7 +9382,7 @@
           "path": "experiments/finetune-arc/scripts/p6-stats.ts"
         },
         {
-          "hash": "255fe9f5aa42cb7baaf8700af0e13f67477fb3e73bfc26192132acb9975dc97b",
+          "hash": "3859bb3bc7ec05084da68e8b03f40a0846b485cee2109fdf5550b31aa34469bf",
           "path": "experiments/finetune-arc/scripts/pod_run.sh"
         },
         {
@@ -9394,7 +9390,7 @@
           "path": "experiments/finetune-arc/scripts/pod_run_extra.sh"
         },
         {
-          "hash": "245c2e68c7a3cb6581820795c4a88ad3d93634048980950b464b45314ace9fba",
+          "hash": "ea929de791f47974f751c8b9df930e4660bc1958f3ef051ff76045194aab909a",
           "path": "experiments/finetune-arc/scripts/pod_run_v2.sh"
         },
         {
@@ -9758,6 +9754,10 @@
         {
           "hash": "6b06d45ff9820e7facbb7392d1d05990a31470f3941263d7e58ac2be658aa4ae",
           "path": "experiments/maker-arc/phase-c-experiments/qwen2.5_7b_decompose_vocab-expanded.json"
+        },
+        {
+          "hash": "7b3287f32ed74a1f94ebb400267e61f311fbc8c0cdb39f3f58107409fa85014a",
+          "path": "experiments/requirements-sft.lock.txt"
         },
         {
           "hash": "5fd7cf9541500025064359f9c1db6a571fc604abb4b3e628a7f3055e5be157c6",
@@ -10132,11 +10132,11 @@
           "path": "experiments/rollout-arc/p2/scripts/groups-probe.sh"
         },
         {
-          "hash": "bd693a84cafab3fc4ff305d41de817e896e2b528c50022ea93f09a1f40b247cc",
+          "hash": "93156901ccb950fd056409454c5326f523ce5edc024e5689774b2f7f9183e932",
           "path": "experiments/rollout-arc/p2/scripts/pod_levels_g8.sh"
         },
         {
-          "hash": "781c951dc2aee1b7ebe9669a65976e75d598f20c93d0785394e009536f55b767",
+          "hash": "76731a3c9da9dfca4c6356e5d3ec121866e061271748dd3e651839650af51197",
           "path": "experiments/rollout-arc/p2/scripts/pod_run_p2.sh"
         },
         {
@@ -10307,7 +10307,7 @@
           "path": "experiments/rollout-arc/p2/trainer/prefix_rollout.py"
         },
         {
-          "hash": "94a4dda04f93974adac23e9c1bf30f055756421b8d098b262493e15bc788626f",
+          "hash": "a43d8261f69b5d359a2055aa610d681bc1c713e00ae7a0531ede7c8d09185e07",
           "path": "experiments/rollout-arc/p2/trainer/requirements.lock.txt"
         },
         {
@@ -11693,7 +11693,7 @@
           "path": "experiments/rollout-arc/p4/scripts/gate_eval_local.sh"
         },
         {
-          "hash": "b5f0550868eb912c6d2a754b57de47888dbe45c72c6e3ce4f10619b9d21cf0ac",
+          "hash": "61693da54c525c7a786f31dfec33d79fe07e2286f5e1c097a55e8eae7b6e4950",
           "path": "experiments/rollout-arc/p4/scripts/gate_train_local.sh"
         },
         {
@@ -11818,7 +11818,7 @@
           "path": "experiments/rollout-arc/p4/scripts/pil_eval_local.sh"
         },
         {
-          "hash": "a837de403e0419eee0dde631fcedbc00f4ee7854da7bc7dddd1d72140c26824d",
+          "hash": "16f59a2d5c86c116510409ddad039630772ff875727994a930fec35b274c1c24",
           "path": "experiments/rollout-arc/p4/scripts/pil_train_local.sh"
         },
         {
@@ -11848,18 +11848,18 @@
           "path": "experiments/rollout-arc/p4/scripts/pod-ledger.py"
         },
         {
-          "hash": "39aad99259cb3c5babffc3617c62fe22a0a86bb3264f0490fc13e3241396e8ce",
+          "hash": "7e89dd87dc691a703f8d018a4f9a362d703daa15dfce1880e5398578683638a1",
           "names": [
             "experiments/rollout-arc/p2/trainer/train.py"
           ],
           "path": "experiments/rollout-arc/p4/scripts/pod_smoke_p4.sh"
         },
         {
-          "hash": "980824d28554e5737a55f1fd9fdce662f0dd90fd031b2f6d4fcdfb4484ca41df",
+          "hash": "5e4992efd45856b06de747c236e2f79dab40aadbc60198be54ffd0db822e9739",
           "path": "experiments/rollout-arc/p4/scripts/pod_train_b0.sh"
         },
         {
-          "hash": "0ec778d4a0a3da6d765ab5ae0d00adaca6d0cbce8cb0ae02592ea4a54f6d6823",
+          "hash": "16a3dcf2d43c725767380215e6caf515721259aedcf8b74c51ae4466e257e48b",
           "path": "experiments/rollout-arc/p4/scripts/pod_train_p4.sh"
         },
         {
@@ -12818,11 +12818,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "039fad80c6ba55608d0a28dcb64fe98d50830d53e145d9e119d745d5f1a6c928",
+          "hash": "0c4410f68caffa68a9d3c10386de9dc84a6150ae65321a9369dd43c10e6f2b42",
           "path": "plugin/.claude-plugin/marketplace.json"
         },
         {
-          "hash": "b941a52ea4cffe5e0ae76f611304cf544b946e3f489274ca24fbc309f4bb266d",
+          "hash": "219e709651b2e4ac76344778d17174610b9db6627f3472920dd240870b478016",
           "path": "plugin/.claude-plugin/plugin.json"
         },
         {
@@ -12901,7 +12901,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "0a9eab2554c0bc5cc580c48869894920fd7d48d1fd1afcc9174e691e0f71052f",
+          "hash": "b105d184d6cbd841d72a2c1b5b22d55133f0d9bb999242bc74ec0d062dd210ad",
           "path": "CHANGELOG.md"
         },
         {
@@ -12913,7 +12913,7 @@
           "path": "CONTRIBUTORS.md"
         },
         {
-          "hash": "41ac88364b0b69edfdd97d0d370840d6ba4f19d354bccd9fdd258cbb25d89512",
+          "hash": "b50b8170cc9bed86100fc9f1d561bdf4d695a0a88a9b3fdc3492e6c6bd3ef023",
           "path": "Dockerfile"
         },
         {
@@ -12941,7 +12941,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "81c5e4a1feb96f17998ee3ba2a0ad8a8b30f829d65faefa47410db9352e39f69",
+          "hash": "c1abf610abcf80115025877e6d5c2001f32c07a095a31ca6525a575845464268",
           "path": "README.md"
         },
         {
@@ -12993,15 +12993,15 @@
           "path": "logo.svg"
         },
         {
-          "hash": "43e38c5a3edcc48e504d9a351ba876a1bf651c81e4da0058ad8ae743bd4c304c",
+          "hash": "d6597da21734769f01168d01808c9ef47e98ebf9bb53f2bbffb3a66d6b083640",
           "path": "package.json"
         },
         {
-          "hash": "4603cb63557fe8414583f045ae240e6e6a8ba377f2d2cb119ed29d3b1d941de8",
+          "hash": "d127756b2cb58c823340d583099cd98836b1736889047fcefd2d2e559d9bfb53",
           "path": "pnpm-lock.yaml"
         },
         {
-          "hash": "864717868feecfe7cc4f08d43a7bd315dbad0c70c5a45ec93cc162d9931fcb75",
+          "hash": "955a0b5f204d3fe50216221c39e5b194c488419e5d0e77803c24ffceb31f7622",
           "path": "pnpm-workspace.yaml"
         },
         {
@@ -15820,11 +15820,11 @@
           "path": "scripts/pod/soulx-audio-utils.patch"
         },
         {
-          "hash": "ebd484aa2eaec13f1ef062ec67f05f11cfa6e795129ce5bcb2cf0752f67b0177",
+          "hash": "dc0f0a71e78d7cf9acc3426372651836821b5f117b03f1b0f9aed8eaf0927b7f",
           "path": "scripts/pod/soulx-requirements.txt"
         },
         {
-          "hash": "73c9687e5909c2f2f2c62630fb19b9bc8805f77a1142a0c45ec455d5a029363c",
+          "hash": "5b1ae477d51ff009885309a9146d6393cdbc91ee72a27fc8449c6b004e5537d7",
           "path": "scripts/pod/soulx-setup.sh"
         },
         {
@@ -16804,11 +16804,11 @@
             "test_batch_paths_are_resolved_before_it_changes_directory",
             "test_finish_take_makes_the_clocks_stereo_take_and_a_receipt",
             "test_finish_take_refuses_a_missing_render",
-            "test_the_pods_packages_are_all_pinned_and_torch_is_the_cuda_12_8_build",
+            "test_the_pods_packages_are_all_pinned_and_torch_is_the_cuda_12_9_build",
             "test_the_setup_script_pins_what_it_installs",
             "write_generated"
           ],
-          "hash": "a8381ef5c65327fe648b7e4a3d38f4a07ea70ac90a0645a2e175146144366ae3",
+          "hash": "a234faa77cc9d996552c30eed665414ff365dcc53cf89e30db1579ccad3d2fd0",
           "importsFiles": [
             "scripts/sing_clock.py",
             "scripts/soulx_batch.py",
@@ -31087,6 +31087,7 @@
           "entryRule": 1,
           "exports": [
             "attachShutdownHandlers",
+            "hintsForTool",
             "prepareMcpServer",
             "setLiveEnsemble",
             "shutdownMcpServer",
@@ -31104,201 +31105,206 @@
               "line": 279
             },
             {
-              "in": "stopActive",
-              "kind": "catch",
-              "line": 1268
+              "in": "hintsForTool",
+              "kind": "throw",
+              "line": 452
             },
             {
               "in": "stopActive",
               "kind": "catch",
-              "line": 1276
+              "line": 1372
+            },
+            {
+              "in": "stopActive",
+              "kind": "catch",
+              "line": 1380
             },
             {
               "kind": "catch",
-              "line": 1406
+              "line": 1510
             },
             {
               "kind": "catch",
-              "line": 1420
+              "line": 1524
             },
             {
               "kind": "catch",
-              "line": 1513
+              "line": 1617
             },
             {
               "in": "unsubscribeEnsemble",
               "kind": "catch",
-              "line": 1531
+              "line": 1635
             },
             {
               "kind": "catch",
-              "line": 1773
+              "line": 1877
             },
             {
               "kind": "catch",
-              "line": 1784
+              "line": 1888
             },
             {
               "kind": "catch",
-              "line": 1984
+              "line": 2088
             },
             {
               "kind": "catch",
-              "line": 1998
+              "line": 2102
             },
             {
               "kind": "throw",
-              "line": 2387
+              "line": 2491
             },
             {
               "kind": "throw",
-              "line": 2395
+              "line": 2499
             },
             {
               "kind": "catch",
-              "line": 2401
+              "line": 2505
             },
             {
               "kind": "catch",
-              "line": 2427
+              "line": 2531
             },
             {
               "kind": "throw",
-              "line": 2440
+              "line": 2544
             },
             {
               "kind": "throw",
-              "line": 2444
+              "line": 2548
             },
             {
               "kind": "catch",
-              "line": 2448
+              "line": 2552
             },
             {
               "kind": "catch",
-              "line": 2527
+              "line": 2631
             },
             {
               "kind": "catch",
-              "line": 2555
+              "line": 2659
             },
             {
               "kind": "catch",
-              "line": 2560
+              "line": 2664
             },
             {
               "kind": "catch",
-              "line": 2654
+              "line": 2758
             },
             {
               "kind": "catch",
-              "line": 2679
+              "line": 2783
             },
             {
               "kind": "catch",
-              "line": 2714
+              "line": 2818
             },
             {
               "kind": "catch",
-              "line": 2719
+              "line": 2823
             },
             {
               "kind": "catch",
-              "line": 2787
+              "line": 2891
             },
             {
               "kind": "catch",
-              "line": 2808
+              "line": 2912
             },
             {
               "kind": "catch",
-              "line": 2913
+              "line": 3017
             },
             {
               "kind": "catch",
-              "line": 3010
+              "line": 3114
             },
             {
               "in": "loadAudioFile",
               "kind": "catch",
-              "line": 3080
+              "line": 3184
             },
             {
               "kind": "catch",
-              "line": 3523
+              "line": 3627
             },
             {
               "kind": "catch",
-              "line": 3573
+              "line": 3677
             },
             {
               "kind": "catch",
-              "line": 3653
+              "line": 3757
             },
             {
               "kind": "catch",
-              "line": 3818
+              "line": 3922
             },
             {
               "kind": "catch",
-              "line": 3912
+              "line": 4016
             },
             {
               "kind": "catch",
-              "line": 3997
+              "line": 4101
             },
             {
               "kind": "catch",
-              "line": 4116
+              "line": 4220
             },
             {
               "kind": "catch",
-              "line": 4201
+              "line": 4305
             },
             {
               "kind": "catch",
-              "line": 4342
+              "line": 4446
             },
             {
               "kind": "catch",
-              "line": 4442
+              "line": 4546
             },
             {
               "kind": "catch",
-              "line": 4464
+              "line": 4568
             },
             {
               "kind": "catch",
-              "line": 4537
+              "line": 4641
             },
             {
               "kind": "catch",
-              "line": 4842
+              "line": 4946
             },
             {
               "kind": "catch",
-              "line": 4914
+              "line": 5018
             },
             {
               "kind": "catch",
-              "line": 4943
+              "line": 5047
             },
             {
               "kind": "catch",
-              "line": 4998
+              "line": 5102
             },
             {
               "in": "persistSessionState",
               "kind": "catch",
-              "line": 5077
+              "line": 5181
             },
             {
               "in": "loadSessionState",
               "kind": "catch",
-              "line": 5107
+              "line": 5211
             }
           ],
-          "hash": "3241257de4389bd9cb5a2c2a9254247902b96f8c377713086e14decaf8f19560",
+          "hash": "d32e9d650c8a810c703ea5695d8227ba7177d3f7f7c3fa75fa6905fb51077edc",
           "importNames": [
             {
               "form": "import",
@@ -31437,7 +31443,7 @@
             {
               "calls": [
                 {
-                  "line": 1113,
+                  "line": 1217,
                   "name": "getRecording",
                   "target": null
                 }
@@ -31450,13 +31456,13 @@
             {
               "calls": [
                 {
-                  "line": 1113,
+                  "line": 1217,
                   "name": "getRecording",
                   "target": null,
                   "via": "captureLastRecording"
                 },
                 {
-                  "line": 1263,
+                  "line": 1367,
                   "name": "abortAllSoulxRenders",
                   "target": {
                     "file": "src/vocal/soulx-singer.ts"
@@ -31471,14 +31477,14 @@
             {
               "calls": [
                 {
-                  "line": 3065,
+                  "line": 3169,
                   "name": "checkAudioInputCaps",
                   "target": {
                     "file": "src/audio-limits.ts"
                   }
                 },
                 {
-                  "line": 3079,
+                  "line": 3183,
                   "name": "decodeWav",
                   "target": {
                     "file": "src/audio/index.ts"
@@ -31493,7 +31499,7 @@
             {
               "calls": [
                 {
-                  "line": 3100,
+                  "line": 3204,
                   "name": "toFixed",
                   "target": null,
                   "via": "signed"
@@ -31507,7 +31513,7 @@
             {
               "calls": [
                 {
-                  "line": 3699,
+                  "line": 3803,
                   "name": "getSharedAudioContext",
                   "target": {
                     "file": "src/audio-shared.ts"
@@ -31522,7 +31528,7 @@
             {
               "calls": [
                 {
-                  "line": 5038,
+                  "line": 5142,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31537,7 +31543,7 @@
             {
               "calls": [
                 {
-                  "line": 5042,
+                  "line": 5146,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31552,7 +31558,7 @@
             {
               "calls": [
                 {
-                  "line": 5042,
+                  "line": 5146,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31560,7 +31566,7 @@
                   "via": "getServerStateFile"
                 },
                 {
-                  "line": 5075,
+                  "line": 5179,
                   "name": "stateHome",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31575,7 +31581,7 @@
             {
               "calls": [
                 {
-                  "line": 5042,
+                  "line": 5146,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31591,7 +31597,7 @@
             {
               "calls": [
                 {
-                  "line": 5038,
+                  "line": 5142,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31599,14 +31605,14 @@
                   "via": "getUserSongsDir"
                 },
                 {
-                  "line": 5132,
+                  "line": 5236,
                   "name": "initializeFromLibrary",
                   "target": {
                     "file": "src/songs/index.ts"
                   }
                 },
                 {
-                  "line": 5042,
+                  "line": 5146,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31622,12 +31628,12 @@
             {
               "calls": [
                 {
-                  "line": 5324,
+                  "line": 5428,
                   "name": "once",
                   "target": null
                 },
                 {
-                  "line": 5331,
+                  "line": 5435,
                   "name": "on",
                   "target": null
                 }
@@ -31640,7 +31646,7 @@
             {
               "calls": [
                 {
-                  "line": 5360,
+                  "line": 5464,
                   "name": "shouldSuperviseStdio",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
@@ -31648,14 +31654,14 @@
                 },
                 {
                   "branch": "shouldSuperviseStdio()",
-                  "line": 5361,
+                  "line": 5465,
                   "name": "runStdioSupervisor",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
                   }
                 },
                 {
-                  "line": 5038,
+                  "line": 5142,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31663,7 +31669,7 @@
                   "via": "getUserSongsDir"
                 },
                 {
-                  "line": 5132,
+                  "line": 5236,
                   "name": "initializeFromLibrary",
                   "target": {
                     "file": "src/songs/index.ts"
@@ -31671,7 +31677,7 @@
                   "via": "prepareMcpServer"
                 },
                 {
-                  "line": 5042,
+                  "line": 5146,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -31679,20 +31685,20 @@
                   "via": "getServerStateFile"
                 },
                 {
-                  "line": 5370,
+                  "line": 5474,
                   "name": "openRpcOutputStream",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
                   }
                 },
                 {
-                  "line": 5324,
+                  "line": 5428,
                   "name": "once",
                   "target": null,
                   "via": "attachShutdownHandlers"
                 },
                 {
-                  "line": 5331,
+                  "line": 5435,
                   "name": "on",
                   "target": null,
                   "via": "attachShutdownHandlers"
@@ -31704,6 +31710,74 @@
               "name": "main"
             }
           ]
+        },
+        {
+          "hash": "973d2e587c44222b78d52233d0258a91db02a57c79c6c06a9598d0c63fea2586",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "afterAll"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "Client"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "InMemoryTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/inMemory.js",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/mcp-server.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "src/mcp-tool-annotations.test.ts",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -32009,6 +32083,103 @@
             }
           ],
           "path": "src/pack-contents.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "2b8f0797c39b85926c812f3182273c984a8cc62e68a02db44e9962a9c316e478",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 10,
+              "names": [
+                {
+                  "name": "writeMidi"
+                },
+                {
+                  "name": "MidiData",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/midi-file",
+              "specifier": "midi-file",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/note-parser.ts",
+            "src/chord-detect.ts",
+            "src/songs/transpose.ts",
+            "src/midi/parser.ts",
+            "src/playback/timing.ts",
+            "src/vocal/arrangement.ts",
+            "src/maker/abc-syntax.ts",
+            "src/sfz-parser.ts",
+            "src/cli.ts",
+            "src/errors.ts",
+            "src/songs/types.ts",
+            "src/types.ts",
+            "src/midi/types.ts"
+          ],
+          "importsFiles": [
+            "src/chord-detect.ts",
+            "src/cli.ts",
+            "src/errors.ts",
+            "src/maker/abc-syntax.ts",
+            "src/midi/parser.ts",
+            "src/midi/types.ts",
+            "src/note-parser.ts",
+            "src/playback/timing.ts",
+            "src/sfz-parser.ts",
+            "src/songs/transpose.ts",
+            "src/songs/types.ts",
+            "src/types.ts",
+            "src/vocal/arrangement.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/midi-file"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "src/parsers.fuzz.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -38741,7 +38912,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 218,
+      "testedBy": 220,
       "unresolvedSites": 0
     }
   ],
@@ -39146,7 +39317,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 430
+          "files": 432
         }
       ],
       "readers": [
@@ -43038,7 +43209,7 @@
           "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 532,
+      "runsCount": 534,
       "runsCut": true,
       "secrets": [],
       "sends": {
@@ -43055,7 +43226,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 239,
+          "files": 241,
           "job": "ci",
           "runner": "vitest",
           "step": "Test",
@@ -43066,7 +43237,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 239,
+          "files": 241,
           "job": "ci",
           "runner": "vitest",
           "step": "Test with coverage",
@@ -43076,7 +43247,7 @@
         },
         {
           "config": "vitest.config.ts",
-          "files": 239,
+          "files": 241,
           "job": "pnpm10-install",
           "runner": "vitest",
           "step": "Test",
@@ -43179,6 +43350,26 @@
       ],
       "elsewhere": [],
       "file": ".github/workflows/pages.yml",
+      "gated": [
+        {
+          "jobs": [
+            "build",
+            "deploy"
+          ],
+          "pushes": false,
+          "sends": [
+            "deploysPages"
+          ],
+          "stages": [],
+          "when": {
+            "branches": [
+              "main"
+            ],
+            "byHand": true,
+            "event": "push"
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
@@ -43295,7 +43486,7 @@
       "runsCount": 4,
       "secrets": [],
       "sends": {
-        "deploysPages": true,
+        "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
@@ -43306,6 +43497,17 @@
       },
       "stages": [],
       "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request",
+          "paths": [
+            ".github/workflows/pages.yml",
+            "apps/cockpit/**",
+            "site/**"
+          ]
+        },
         {
           "branches": [
             "main"
@@ -43487,6 +43689,7 @@
           "dir": "",
           "job": "publish",
           "programs": [
+            "git",
             "pip"
           ],
           "step": "Install huggingface_hub"
@@ -43594,6 +43797,10 @@
       ],
       "landings": [],
       "mentions": [
+        {
+          "job": "publish",
+          "path": ".github/requirements-hf.txt"
+        },
         {
           "job": "publish",
           "path": "datasets/jam-actions-v0-public/VERSION"
@@ -43779,7 +43986,7 @@
                   "range": ">=3.12.0 <3.13.0-0"
                 }
               ],
-              "step": "4",
+              "step": "5",
               "uses": "actions/setup-python",
               "version": "3.12"
             }
@@ -43787,7 +43994,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "push",
+          "path": ".github/requirements-hf.txt"
+        }
+      ],
       "name": "Push jam-actions adapters to HuggingFace",
       "permissions": [
         "contents:read"
@@ -43819,6 +44031,7 @@
         }
       ],
       "uses": [
+        "actions/checkout",
         "actions/setup-python"
       ],
       "usesWorkflowToken": true
@@ -43869,6 +44082,7 @@
           "dir": "",
           "job": "push",
           "programs": [
+            "git",
             "pip"
           ],
           "step": "Install huggingface_hub"
@@ -43931,6 +44145,10 @@
         {
           "job": "push",
           "path": ".gitattributes"
+        },
+        {
+          "job": "push",
+          "path": ".github/requirements-hf.txt"
         }
       ],
       "name": "Push jam-actions dataset to HuggingFace",
@@ -44000,10 +44218,25 @@
           "dir": "",
           "job": "publish-npm",
           "programs": [
+            "cd",
+            "echo",
             "ls",
-            "pnpm"
+            "mkdir",
+            "node",
+            "pnpm",
+            "sha256sum"
           ],
-          "step": "Verify tarball contents"
+          "step": "Pack tarball and compute checksums"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "cp",
+            "echo",
+            "ls"
+          ],
+          "step": "Stage Sigstore bundle alongside tarball"
         },
         {
           "dir": "",
@@ -44018,6 +44251,19 @@
         },
         {
           "dir": "",
+          "job": "create-draft-release",
+          "programs": [
+            "1",
+            "echo",
+            "gh",
+            "mktemp",
+            "node",
+            "rm"
+          ],
+          "step": "Create draft GitHub Release with signed assets"
+        },
+        {
+          "dir": "",
           "job": "publish-docker",
           "programs": [
             "echo",
@@ -44028,6 +44274,23 @@
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "create-draft-release",
+            "publish-npm"
+          ],
+          "pushes": false,
+          "sends": [
+            "releases"
+          ],
+          "stages": [],
+          "when": {
+            "event": "push",
+            "tags": true
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
@@ -44048,13 +44311,29 @@
             {
               "ranges": [
                 {
-                  "from": "24",
-                  "range": ">=24.0.0 <25.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "2",
               "uses": "actions/setup-node",
-              "version": "24"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "create-draft-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         },
@@ -44087,13 +44366,19 @@
       ],
       "mentions": [
         {
+          "job": "create-draft-release",
+          "path": "CHANGELOG.md"
+        },
+        {
           "job": "publish-npm",
           "path": "package.json"
         }
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
+        "contents:write",
         "id-token:write",
         "packages:write"
       ],
@@ -44122,7 +44407,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 430
+          "files": 432
         }
       ],
       "readers": [
@@ -46624,7 +46909,7 @@
           "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 467,
+      "runsCount": 469,
       "runsCut": true,
       "secrets": [
         "GITHUB_TOKEN"
@@ -46653,7 +46938,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 239,
+          "files": 241,
           "job": "publish-npm",
           "runner": "vitest",
           "step": "5",
@@ -46663,6 +46948,12 @@
         }
       ],
       "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        },
         {
           "event": "release",
           "types": [
@@ -46674,13 +46965,85 @@
         }
       ],
       "uses": [
+        "actions/attest-build-provenance",
         "actions/checkout",
+        "actions/download-artifact",
         "actions/setup-node",
+        "actions/upload-artifact",
         "docker/build-push-action",
         "docker/login-action",
         "pnpm/action-setup"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "41 19 * * 6",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -47014,8 +47377,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "9d60dbf44328e07e4e77a157b634a56b5dffbae4",
-    "tracked": 3102
+    "commit": "7190c3301f3d8ebd8366484da2be746e0516df56",
+    "tracked": 3104
   },
   "landings": [
     {
@@ -47041,6 +47404,28 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/publish-jam-actions-v0.yml",
+          "confidence": "config"
+        },
+        {
+          "by": ".github/workflows/push-adapters-hf.yml",
+          "confidence": "config"
+        },
+        {
+          "by": ".github/workflows/push-jam-actions-v0-hf.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": ".github/requirements-hf.txt",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
         {
           "by": "docs/findings/derived-content-inventory.json",
           "call": "literal",
@@ -59918,7 +60303,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.10.1"
+      "version": "2.10.2"
     },
     {
       "name": "site",
@@ -59937,7 +60322,7 @@
       "manifest": "apps/cockpit/package.json",
       "name": "typescript",
       "purl": "pkg:npm/typescript",
-      "range": "^5.7.0",
+      "range": "^5.9.3",
       "version": "5.9.3",
       "versionFrom": "apps/cockpit/pnpm-lock.yaml"
     },
@@ -59947,8 +60332,8 @@
       "manifest": "apps/cockpit/package.json",
       "name": "vite",
       "purl": "pkg:npm/vite",
-      "range": "^6.3.0",
-      "version": "6.4.3",
+      "range": "^6.4.6",
+      "version": "6.4.6",
       "versionFrom": "apps/cockpit/pnpm-lock.yaml"
     },
     {
@@ -59957,8 +60342,8 @@
       "manifest": "apps/cockpit/package.json",
       "name": "vitest",
       "purl": "pkg:npm/vitest",
-      "range": "^3.2.4",
-      "version": "3.2.7",
+      "range": "^4.1.12",
+      "version": "4.1.12",
       "versionFrom": "apps/cockpit/pnpm-lock.yaml"
     },
     {
@@ -59967,8 +60352,8 @@
       "manifest": "package.json",
       "name": "@anthropic-ai/sdk",
       "purl": "pkg:npm/%40anthropic-ai/sdk",
-      "range": "^1.3.0",
-      "version": "1.15.0",
+      "range": "^1.16.0",
+      "version": "1.17.0",
       "versionFrom": "pnpm-lock.yaml"
     },
     {
@@ -60017,7 +60402,7 @@
       "manifest": "package.json",
       "name": "node-web-audio-api",
       "purl": "pkg:npm/node-web-audio-api",
-      "range": "^2.2.0",
+      "range": "~2.2.0",
       "version": "2.2.0",
       "versionFrom": "pnpm-lock.yaml"
     },
@@ -60077,6 +60462,16 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "pnpm-lock.yaml"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "tsx",
       "purl": "pkg:npm/tsx",
       "range": "^4.23.15",
@@ -60091,6 +60486,16 @@
       "purl": "pkg:npm/typescript",
       "range": "^7.0.2",
       "version": "7.0.2",
+      "versionFrom": "pnpm-lock.yaml"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "vite",
+      "purl": "pkg:npm/vite",
+      "range": "^8.4.1",
+      "version": "8.4.1",
       "versionFrom": "pnpm-lock.yaml"
     },
     {
@@ -60175,12 +60580,12 @@
       "name": "@mcptoolshop/ai-jam-sessions",
       "purl": "pkg:npm/%40mcptoolshop/ai-jam-sessions",
       "repository": "https://github.com/mcp-tool-shop-org/ai-jam-sessions",
-      "version": "2.10.1"
+      "version": "2.10.2"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 256,
+  "testFiles": 258,
   "testsNotRun": [
     "scripts/detector/test_detector.py",
     "scripts/test_aligner_fill.py",

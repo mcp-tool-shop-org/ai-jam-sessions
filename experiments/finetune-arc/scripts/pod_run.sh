@@ -20,9 +20,10 @@ python -V
 
 # Pinned install; if the exact pins are unresolvable on this image, fall back
 # to latest and let the run receipts carry the true pin (pin-by-receipt).
-pip install -q "transformers==4.57.1" "peft==0.17.0" "accelerate==1.10.1" \
-    jsonschema sentencepiece protobuf 2>/dev/null \
-  || pip install -q transformers peft accelerate jsonschema sentencepiece protobuf
+SFT_LOCK="${SFT_LOCK:-$ARC/requirements-sft.lock.txt}"
+pip install -q --require-hashes \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  -r "$SFT_LOCK"
 pip list --format=freeze | grep -Ei "^(torch|transformers|peft|accelerate|tokenizers|jsonschema)" \
   | tee "$ART/pip-pins.txt"
 
@@ -47,7 +48,11 @@ if [ ! -d /workspace/llama.cpp ]; then
 fi
 cd /workspace/llama.cpp
 git rev-parse HEAD | tee "$ART/llamacpp-commit.txt"
-pip install -q -r requirements/requirements-convert_hf_to_gguf.txt
+pip install -q --no-deps --require-hashes -r /dev/stdin <<'EOF'
+gguf==0.19.0 \
+    --hash=sha256:70bcd10edfe697fb2dad6e40af2234b9d8ece9a41a99761405121ebda1c3c1cd \
+    --hash=sha256:dbadcd6cc7ccd44256f2229fe7c2dff5e8aa5cf0612ab987fd2b1a57e428923f
+EOF
 if [ ! -x build/bin/llama-quantize ]; then
   cmake -B build -DGGML_CUDA=OFF -DLLAMA_CURL=OFF >/dev/null
   cmake --build build --target llama-quantize -j"$(nproc)" >/dev/null

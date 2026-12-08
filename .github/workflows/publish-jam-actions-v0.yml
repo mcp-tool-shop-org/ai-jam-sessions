@@ -135,6 +135,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Resolve dataset package
         id: version
@@ -538,7 +539,15 @@ jobs:
           github.event.inputs.mode == 'publish'
           && github.event.inputs.confirm_irreversible == 'yes-mint-doi'
           && steps.version.outputs.dir == 'datasets/jam-actions-v0-public'
-        run: pip install --quiet huggingface_hub
+        run: |
+          set -euo pipefail
+          if [ -f .github/requirements-hf.txt ]; then
+            REQ=.github/requirements-hf.txt
+          else
+            git show origin/main:.github/requirements-hf.txt > /tmp/requirements-hf.txt
+            REQ=/tmp/requirements-hf.txt
+          fi
+          pip install --quiet --require-hashes -r "$REQ"
 
       - name: Push dataset to HuggingFace
         id: hf_push

@@ -25,8 +25,26 @@ import torch, sys
 sys.exit(0 if (torch.cuda.is_available() and "+cpu" not in torch.__version__) else 1)
 EOF
 if [ "${NEED_TORCH:-0}" = "1" ]; then
-  pip install -q --no-deps --force-reinstall "torch==2.8.0" \
-    --index-url https://download.pytorch.org/whl/cu128
+  pip install -q --no-deps --force-reinstall --require-hashes \
+    --index-url https://download.pytorch.org/whl/cu129 -r /dev/stdin <<'EOF'
+torch==2.13.0+cu129 \
+    --hash=sha256:18cfc14da9a0f3e00788ca0ebf43c4a0a7d357110cedfb21f13a3f59b780c464 \
+    --hash=sha256:3953bf62bb7c5a063dcccb30e962b0e0eb08b225c82bae771c67840a0fb08fc7 \
+    --hash=sha256:4ee86fc2f4af36642751b95fecc7ba4ad18283f010c5a841208ecd850c22d48a \
+    --hash=sha256:545c1ecc90e0fb13a94a51ea9e82d03aaf416fa78fc8efe43be64cf93e7bc0fa \
+    --hash=sha256:5c124d56643dafa7776675d848a73ef9c08d9e891d75c936c828006f3ef10c7e \
+    --hash=sha256:6e3bcf183e3096db45bf539dc21f820963074986ece7a56550714f12863c76af \
+    --hash=sha256:73566636b27bd0bf5cac5da75e3bde9fef285386ff3a79d2ac27d955af9214f7 \
+    --hash=sha256:79627bbd70c6b40486462f9d6569c7e90a8ce6117a7426cb65cfd3273add705b \
+    --hash=sha256:8995dd0bfc86650fcfdd3430e58f65bbb580fb6891f6a82f3c364424af6fcd7e \
+    --hash=sha256:90de615e553480302ac884a6d1af54f80b9edaa571ae8bf24821e0329c3e135a \
+    --hash=sha256:bd504a95f0e2b9bbea9c95bbe33e9c66c26ef8f33c555f13608e8817013db770 \
+    --hash=sha256:cdb22a05563538d44a7e29d1d3cab5d37ffec103f76e949cc44722e462058a40 \
+    --hash=sha256:df28741fcd89e3da7cce2d48cbe5299d6732d510ac20f5d422d0b85edf18c327 \
+    --hash=sha256:ec3869db4457c51c1e89b17d43361499d7c5e19422c2eb3865a2337a008aa884 \
+    --hash=sha256:f47dd63ad198aee205ddb90393e574d19b4bb83185f75e71d63ed7634cb47bad \
+    --hash=sha256:f99236a28481941374b4379af7b71cd6954ffcf5a4c16e3267e2a94e26d42f79
+EOF
 fi
 python - <<'EOF'
 import torch

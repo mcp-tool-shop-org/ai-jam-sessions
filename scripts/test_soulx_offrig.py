@@ -96,13 +96,13 @@ def test_a_take_without_its_receipt_is_refused(tmp_path):
     assert "no readable take.receipt.json" in sing_clock.stale_take(tdir, "sha-a")
 
 
-def test_the_pods_packages_are_all_pinned_and_torch_is_the_cuda_12_8_build():
+def test_the_pods_packages_are_all_pinned_and_torch_is_the_cuda_12_9_build():
     lines = [ln.strip() for ln in open(os.path.join(POD, "soulx-requirements.txt"), encoding="utf-8")]
     pins = [ln for ln in lines if ln and not ln.startswith("#")]
     assert pins and all(re.fullmatch(r"[A-Za-z0-9_.\-]+==[A-Za-z0-9_.+\-]+", p) for p in pins), "exact pins only"
     names = [p.split("==")[0].lower() for p in pins]
     assert len(names) == len(set(names)), "one pin per package"
-    assert "torch==2.11.0+cu128" in pins and "torchaudio==2.11.0+cu128" in pins
+    assert "torch==2.13.0+cu129" in pins and "torchaudio==2.11.0+cu129" in pins
     assert not {"colorama", "pyreadline3"} & set(names), "Windows-only packages stay off the pod"
 
 
@@ -111,7 +111,7 @@ def test_the_setup_script_pins_what_it_installs():
     assert "\r" not in text, "LF only: bash on the pod reads a CR as part of the command"
     for name, pattern in [("SOULX_COMMIT", r"[0-9a-f]{40}"), ("HF_REVISION", r"[0-9a-f]{40}"),
                           ("MODEL_SHA256", r"[0-9a-f]{64}"), ("UV_VERSION", r"\d+\.\d+\.\d+"),
-                          ("PYTHON_VERSION", r"3\.10\.\d+")]:
+                          ("PYTHON_VERSION", r"3\.11\.\d+")]:
         assert re.search(rf"^{name}={pattern}$", text, re.M), f"{name} is pinned"
     assert "sha256sum --check --quiet" in text, "the weights are checked by hash, not trusted by name"
     assert "set -euo pipefail" in text
