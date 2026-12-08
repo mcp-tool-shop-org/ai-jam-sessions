@@ -141,8 +141,12 @@ PY
 # the log stops growing and the stall detector still fires.
 say "stage0b node"
 if ! command -v node >/dev/null 2>&1; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y -qq nodejs
+  NODE_VER="22.23.5"
+  NODE_SHA256="cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8"
+  curl -fsSL -o "/tmp/node-v${NODE_VER}-linux-x64.tar.xz" "https://nodejs.org/dist/v${NODE_VER}/node-v${NODE_VER}-linux-x64.tar.xz"
+  echo "${NODE_SHA256}  /tmp/node-v${NODE_VER}-linux-x64.tar.xz" | sha256sum -c -
+  tar -xJf "/tmp/node-v${NODE_VER}-linux-x64.tar.xz" -C /usr/local --strip-components=1 --no-same-owner
+  rm -f "/tmp/node-v${NODE_VER}-linux-x64.tar.xz"
 fi
 node --version | tee "$ART/node-version.txt"
 
@@ -172,7 +176,8 @@ say "stage0d python deps (this is the ~3 GB torch download; progress is the live
 # image's is deliberate: the Stage C receipt was produced against 2.11.0+cu128,
 # and PIN_PER_STEP is worth a 3 GB download.
 pip install --break-system-packages \
-  --extra-index-url https://download.pytorch.org/whl/cu128 \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  --require-hashes \
   -r "$TRAINER/requirements.lock.txt"
 
 # The image ships torchvision/torchaudio compiled against ITS torch (2.8.0). We
@@ -198,7 +203,8 @@ assert (torch.ones(4, device="cuda") * 2).sum().item() == 8.0
 PY
 
 say "stage0e node deps + build"
-corepack enable >/dev/null 2>&1 || npm i -g pnpm
+corepack enable
+corepack prepare pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32 --activate
 pnpm install --frozen-lockfile
 pnpm build
 test -f "$REPO/dist/mcp-server.js" || { echo "FAIL: dist/mcp-server.js missing after build"; exit 1; }

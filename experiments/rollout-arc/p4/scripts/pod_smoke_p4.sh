@@ -72,11 +72,16 @@ python3 -c "import torch;print('torch',torch.__version__,'cuda',torch.cuda.is_av
 # that never ran and only died later at the bridge health check.
 say "stage0b node"
 if ! command -v node >/dev/null 2>&1; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y -qq nodejs
+  NODE_VER="22.23.5"
+  NODE_SHA256="cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8"
+  curl -fsSL -o "/tmp/node-v${NODE_VER}-linux-x64.tar.xz" "https://nodejs.org/dist/v${NODE_VER}/node-v${NODE_VER}-linux-x64.tar.xz"
+  echo "${NODE_SHA256}  /tmp/node-v${NODE_VER}-linux-x64.tar.xz" | sha256sum -c -
+  tar -xJf "/tmp/node-v${NODE_VER}-linux-x64.tar.xz" -C /usr/local --strip-components=1 --no-same-owner
+  rm -f "/tmp/node-v${NODE_VER}-linux-x64.tar.xz"
 fi
 node --version | tee "$ART/node-version.txt"
-corepack enable || npm i -g pnpm
+corepack enable
+corepack prepare pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32 --activate
 pnpm --version | tee "$ART/pnpm-version.txt"
 
 say "stage0b clone ${P4_REPO_URL:?set P4_REPO_URL} at ${P4_COMMIT:?set P4_COMMIT}"
@@ -103,7 +108,8 @@ say "stage0c python deps (the ~3 GB torch download; progress is the liveness sig
 # as a missing index. Installing the PINNED torch rather than the image's 2.8.0
 # is deliberate — the local Stage C pass was produced against 2.11.0+cu128.
 pip install --break-system-packages \
-  --extra-index-url https://download.pytorch.org/whl/cu128 \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  --require-hashes \
   -r "$TRAINER/requirements.lock.txt"
 # The image ships torchvision/torchaudio COMPILED AGAINST torch 2.8.0+cu129. We
 # install torch 2.11.0+cu128 over the top, and pip reports the mismatch only as a

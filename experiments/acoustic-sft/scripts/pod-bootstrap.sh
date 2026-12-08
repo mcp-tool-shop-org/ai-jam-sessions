@@ -47,7 +47,10 @@ say "Dependencies"
 # torch lives in THAT interpreter and re-resolving a 16 GB CUDA build inside a
 # venv on a billing host is the wrong trade. The pod is disposable; installing
 # beside its torch is the point.
-pip install --quiet --no-input --break-system-packages   "transformers>=4.44" "peft>=0.13" "accelerate>=0.34"
+SFT_LOCK="${SFT_LOCK:-$(cd "$(dirname "$0")/../.." && pwd)/requirements-sft.lock.txt}"
+pip install --quiet --no-input --break-system-packages --require-hashes \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  -r "$SFT_LOCK"
 python3 - <<'PY'
 import importlib.metadata as md
 for p in ("torch", "transformers", "peft", "accelerate"):

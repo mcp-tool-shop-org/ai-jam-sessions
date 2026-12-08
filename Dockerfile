@@ -11,14 +11,16 @@
 # CLI:    docker run --rm --entrypoint node ai-jam-sessions dist/cli.js list
 # Play:   docker run --rm --device /dev/snd --entrypoint node ai-jam-sessions dist/cli.js play song.mid
 
-FROM node:22-slim AS builder
+FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS builder
 
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # pnpm 10 to match CI and the lockfile writer — pnpm 9 fails frozen installs
 # against a pnpm-10-written lockfile (settings checksum mismatch).
-RUN npm i -g pnpm@10 && pnpm install --frozen-lockfile
+RUN corepack enable \
+    && corepack prepare pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32 --activate \
+    && pnpm install --frozen-lockfile
 
 COPY tsconfig.json ./
 COPY src/ src/
@@ -26,7 +28,7 @@ COPY src/ src/
 RUN pnpm build
 
 # --- Production stage ---
-FROM node:22-slim
+FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
 # node-web-audio-api needs ALSA for audio output
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -41,7 +43,9 @@ LABEL org.opencontainers.image.license="MIT"
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN npm i -g pnpm@10 && pnpm install --frozen-lockfile --prod
+RUN corepack enable \
+    && corepack prepare pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32 --activate \
+    && pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist/ dist/
 COPY songs/library/ songs/library/

@@ -1,13 +1,37 @@
+# Release — publish @mcptoolshop/ai-jam-sessions to npm via OIDC Trusted
+# Publishing, stage an Immutable-Release-safe DRAFT GitHub Release with packed
+# tarball + SHA256SUMS + Sigstore SLSA provenance bundle, and push the Docker
+# image to GHCR.
+#
+# Immutable-release flow (org-wide Immutable Releases = All repositories):
+#   1. Tag push `vX.Y.Z` triggers build, test, pack, Sigstore attestation,
+#      npm OIDC publish, atomic `gh release create --draft` (all assets attached
+#      before publish — NEVER `gh release upload` on an already-published
+#      release), and GHCR Docker push.
+#   2. Maintainer verifies the npm package + draft assets and publishes via
+#      `gh release edit vX.Y.Z --draft=false`, sealing the immutable release.
+#   3. Manual GitHub Releases (`release: published`) and `workflow_dispatch`
+#      remain supported and never mutate an existing GitHub Release.
 name: Release
 
 on:
+  push:
+    tags:
+      - 'v*'
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional existing vX.Y.Z tag to publish (defaults to current ref)'
+        required: false
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.release.tag_name || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name || inputs.tag || github.ref }}
   cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   publish-npm:
@@ -16,14 +40,22 @@ jobs:
     # fired this workflow on 2026-07-11 and pushed a stray ghcr tag). Those
     # tags never start with 'v'; app release tags always do. Non-app releases
     # must not republish npm or move the Docker :latest tag.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+      || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
+      attestations: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -31,27 +63,59 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          # Node 24 bundles npm >= 11.5, which speaks OIDC Trusted Publishing
-          # natively — no fragile in-place npm upgrade (the first v1.5.0
-          # publish attempt died on exactly that: a clobbered toolcache npm 10
-          # missing its sigstore module).
-          node-version: 24
+          # Exact Node 26.14.0 bundles npm 11.x with native OIDC Trusted
+          # Publishing support (no in-place npm upgrade). Keep cache disabled
+          # alongside id-token: write so a poisoned cache cannot sit beside OIDC.
+          node-version: "26.14.0"
           registry-url: https://registry.npmjs.org
-          cache: pnpm
+          package-manager-cache: false
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
 
-      - name: Verify tarball contents
-        run: pnpm pack && ls -la *.tgz
+      - name: Pack tarball and compute checksums
+        id: pack
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist-tarballs
+          pnpm pack --pack-destination dist-tarballs
+          (cd dist-tarballs && sha256sum *.tgz > SHA256SUMS.txt)
+          ls -la dist-tarballs
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Attest packed tarball with Sigstore SLSA provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-tarballs/*.tgz
+
+      - name: Stage Sigstore bundle alongside tarball
+        env:
+          PKG_VERSION: ${{ steps.pack.outputs.version }}
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUNDLE_PATH}" ] || [ ! -f "${BUNDLE_PATH}" ]; then
+            echo "::error::actions/attest-build-provenance did not emit bundle-path ('${BUNDLE_PATH}')"
+            exit 1
+          fi
+          cp "${BUNDLE_PATH}" "dist-tarballs/ai-jam-sessions-${PKG_VERSION}.sigstore.json"
+          ls -la dist-tarballs
+
+      - name: Upload signed release assets for draft release job
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist-tarballs/
+          if-no-files-found: error
+          retention-days: 5
 
       # OIDC Trusted Publishing (configured on npmjs.com 2026-07-10:
       # owner=mcp-tool-shop-org, repo=ai-jam-sessions, workflow=release.yml).
       # Auth is the workflow's OIDC identity — intentionally NO NODE_AUTH_TOKEN.
-      # Node 24's bundled npm (>= 11.5) handles the OIDC exchange natively.
-      # (Adopted from PR #12, applied directly after it conflicted with the
-      # pnpm-10 CI work.)
       # Rerun-safe: a workflow_dispatch retry after a partial release (e.g.
       # npm published but Docker failed) skips the already-live version
       # instead of dying on E409, so downstream jobs still run.
@@ -66,19 +130,92 @@ jobs:
             npm publish --provenance --access public
           fi
 
+  create-draft-release:
+    # Immutable-Releases-safe draft creation on tag push: attaches the packed
+    # tarball, SHA256SUMS.txt, and Sigstore bundle atomically in `gh release
+    # create --draft`. Never runs `gh release upload` on an existing release.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: publish-npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download signed release assets
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: release-assets
+          path: dist-tarballs
+
+      - name: Create draft GitHub Release with signed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::error::A GitHub Release for ${TAG} already exists; refusing to mutate an existing or immutable release."
+            exit 1
+          fi
+
+          PKG_VERSION="${TAG#v}"
+          NOTES_FILE="$(mktemp)"
+          node -e '
+            const fs = require("node:fs");
+            const ver = process.argv[1];
+            const out = process.argv[2];
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const headerPrefix = `## [${ver}]`;
+            const start = lines.findIndex((l) => l.startsWith(headerPrefix));
+            let body = "";
+            if (start !== -1) {
+              let end = lines.length;
+              for (let i = start + 1; i < lines.length; i += 1) {
+                if (lines[i].startsWith("## [")) {
+                  end = i;
+                  break;
+                }
+              }
+              body = lines.slice(start + 1, end).join("\n").trim();
+            }
+            const finalNotes = body || `AI Jam Sessions v${ver} — see CHANGELOG.md for release notes.`;
+            fs.writeFileSync(out, finalNotes + "\n", "utf8");
+          ' "${PKG_VERSION}" "${NOTES_FILE}"
+
+          gh release create "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --draft \
+            --verify-tag \
+            --title "${TAG}" \
+            --notes-file "${NOTES_FILE}" \
+            dist-tarballs/*
+          rm -f "${NOTES_FILE}"
+
   publish-docker:
     # Same app-tags-only guard as publish-npm (needs alone would not skip
     # this job if publish-npm is skipped by its condition on some runners —
     # explicit beats inherited here).
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+      || startsWith(github.event.release.tag_name, 'v')
     needs: publish-npm
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -86,7 +223,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Strip a leading "v" so release-triggered runs (tag_name=v1.4.3) and
+      # Strip a leading "v" so tag-push / release-triggered runs (v1.4.3) and
       # workflow_dispatch runs (falls back to package.json's bare 1.4.3)
       # always produce the same Docker tag for the same version.
       - name: Determine Docker tag
@@ -95,7 +232,8 @@ jobs:
         # body — git tag names may legally contain shell metacharacters, and
         # this step runs after ghcr.io login with packages:write granted.
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || (github.event_name == 'push' && github.ref_name || '') }}
         run: |
           set -euo pipefail
           if [ -n "$RELEASE_TAG" ]; then
@@ -108,9 +246,9 @@ jobs:
           else
             echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
           fi
-          # :latest only on a published GitHub Release, never on a retry
-          # workflow_dispatch of an older ref (F-9c0a63bc).
-          if [ "${{ github.event_name }}" = "release" ]; then
+          # :latest only on a tag push or published GitHub Release, never on a
+          # retry workflow_dispatch of an older ref (F-9c0a63bc).
+          if [ "$EVENT_NAME" = "release" ] || [ "$EVENT_NAME" = "push" ]; then
             echo "latest=true" >> "$GITHUB_OUTPUT"
           else
             echo "latest=false" >> "$GITHUB_OUTPUT"

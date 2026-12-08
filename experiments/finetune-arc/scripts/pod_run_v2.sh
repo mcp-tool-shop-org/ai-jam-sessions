@@ -26,10 +26,15 @@ mkdir -p "$RUNS" "$ART" "$ARC/merged"
 
 echo "=== [v2-stage0] environment (fail fast, before any training) ==="
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-pip install -q "transformers==4.57.1" "peft==0.17.0" "accelerate==1.10.1" \
-    jsonschema sentencepiece protobuf 2>/dev/null \
-  || pip install -q transformers peft accelerate jsonschema sentencepiece protobuf
-pip install -q --no-deps gguf
+SFT_LOCK="${SFT_LOCK:-$ARC/requirements-sft.lock.txt}"
+pip install -q --require-hashes \
+  --extra-index-url https://download.pytorch.org/whl/cu129 \
+  -r "$SFT_LOCK"
+pip install -q --no-deps --require-hashes -r /dev/stdin <<'EOF'
+gguf==0.19.0 \
+    --hash=sha256:70bcd10edfe697fb2dad6e40af2234b9d8ece9a41a99761405121ebda1c3c1cd \
+    --hash=sha256:dbadcd6cc7ccd44256f2229fe7c2dff5e8aa5cf0612ab987fd2b1a57e428923f
+EOF
 apt-get update -qq >/dev/null && apt-get install -y -qq cmake >/dev/null
 if [ ! -d /workspace/llama.cpp ]; then
   git clone -q --depth 1 https://github.com/ggml-org/llama.cpp /workspace/llama.cpp

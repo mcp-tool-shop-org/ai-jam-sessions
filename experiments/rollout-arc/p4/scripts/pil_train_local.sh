@@ -27,7 +27,8 @@ cd "$TRAINER"
 # The bridge must already be serving the FROZEN 32-item fixture. A 14-song library pool is
 # what voided the first paid smoke run; --require-pool makes that a startup failure, and
 # this is the cheap second check that it is the pool we think it is.
-POOL=$(curl -fsS http://127.0.0.1:8766/health | python -c "import json,sys; h=json.load(sys.stdin); print(h['pool_size'], h['pool_source'], h['style'], h['voices'])" 2>/dev/null)
+HEALTH=$(curl -fsS http://127.0.0.1:8766/health 2>/dev/null || true)
+POOL=$(printf '%s' "$HEALTH" | python -c "import json,sys; h=json.load(sys.stdin); print(h['pool_size'], h['pool_source'], h['style'], h['voices'])" 2>/dev/null)
 echo "[gate] bridge pool: $POOL"
 case "$POOL" in
   "32 fixture common-practice 2") echo "[gate] bridge OK" ;;
