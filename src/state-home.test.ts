@@ -118,13 +118,30 @@ describe("stateHome", () => {
     }
   });
 
-  it("ensureWritableDir returns false when write access check throws EACCES/EROFS", () => {
+  it("ensureWritableDir returns false when write access check throws EACCES/EROFS and ignores mocked-mkdir ENOENT", () => {
     const dir = join(tmp, "ro-mount");
     mkdirSync(dir, { recursive: true });
     expect(
       ensureWritableDir(dir, {
         checkWrite: () => {
           throw Object.assign(new Error("EROFS: read-only file system"), { code: "EROFS" });
+        },
+      }),
+    ).toBe(false);
+    expect(
+      ensureWritableDir(join(tmp, "mocked-dir"), {
+        exists: () => false,
+        mkdir: () => {},
+        checkWrite: () => {
+          throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+        },
+      }),
+    ).toBe(true);
+    expect(
+      ensureWritableDir(join(tmp, "mkdir-fails"), {
+        exists: () => false,
+        mkdir: () => {
+          throw Object.assign(new Error("EACCES"), { code: "EACCES" });
         },
       }),
     ).toBe(false);

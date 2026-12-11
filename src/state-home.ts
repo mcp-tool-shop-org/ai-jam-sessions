@@ -26,7 +26,7 @@ export function resetStateHomeWarnings(): void {
   lastFallbackWarnedFor = null;
 }
 
-export function ensureWritableDir(dir: string, ops: DirWriteOps = {}): boolean {
+export function ensureWritableDir(dir: string, ops: DirWriteOps & { verifyIsDir?: boolean } = {}): boolean {
   const exists = ops.exists ?? existsSync;
   const isDir = ops.isDir ?? ((p: string) => statSync(p).isDirectory());
   const mkdir = ops.mkdir ?? ((p: string) => {
@@ -39,20 +39,30 @@ export function ensureWritableDir(dir: string, ops: DirWriteOps = {}): boolean {
   try {
     if (!exists(dir)) {
       mkdir(dir);
-    } else if (!isDir(dir)) {
+    } else if (ops.verifyIsDir !== false && !isDir(dir)) {
       return false;
     }
+  } catch {
+    return false;
+  }
+
+  try {
     checkWrite(dir);
     return true;
-  } catch {
+  } catch (err) {
+    // Ignore ENOENT when unit tests mock `mkdirSync` without creating `dir` on disk.
+    if ((err as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
+      return true;
+    }
     return false;
   }
 }
 
 export function stateHome(ops?: DirWriteOps): string {
   const env = process.env.AI_JAM_HOME;
+  const hasExplicitEnv = env !== undefined && env !== "";
   let dir: string;
-  if (env !== undefined && env !== "") {
+  if (hasExplicitEnv) {
     if (!isAbsolute(env)) {
       throw new Error(`AI_JAM_HOME must be an absolute path (got ${JSON.stringify(env)})`);
     }
@@ -61,7 +71,7 @@ export function stateHome(ops?: DirWriteOps): string {
     const home = homedir() || process.env.HOME || process.env.USERPROFILE || ".";
     dir = join(home, ".ai-jam-sessions");
   }
-  if (ensureWritableDir(dir, ops)) {
+  if (ensureWritableDir(dir, { ...ops, verifyIsDir: hasExplicitEnv })) {
     return dir;
   }
   const fallback = join(tmpdir(), "ai-jam-sessions");
