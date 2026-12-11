@@ -5,7 +5,7 @@ const phon = vi.hoisted(() => ({
   syllabify: vi.fn(),
 }));
 
-vi.mock("vocal-synth-engine/src/phonemize/index.js", () => phon);
+vi.mock("@mcptoolshop/vocal-synth-engine/phonemize", () => phon);
 
 import { loadEngineG2P } from "./g2p.js";
 

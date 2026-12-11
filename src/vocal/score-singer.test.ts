@@ -210,7 +210,7 @@ describe("peakNormalize", () => {
 describe("listScoreSingerPresets", () => {
   it("returns the installed preset directories that have a voicepreset", async () => {
     const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
-    const dir = join(process.cwd(), "node_modules", "vocal-synth-engine", "presets");
+    const dir = join(process.cwd(), "node_modules", "@mcptoolshop", "vocal-synth-engine", "presets");
     const expected = fs.readdirSync(dir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && fs.existsSync(join(dir, d.name, "voicepreset.json")))
       .map((d) => d.name)
@@ -223,7 +223,7 @@ describe("listScoreSingerPresets", () => {
   it("throws the install message when no preset directory exists", () => {
     fsGate.hidePresets = true;
     expect(() => listScoreSingerPresets()).toThrow(
-      "vocal-synth-engine presets not found. Install: npm install github:mcp-tool-shop-org/vocal-synth-engine",
+      "vocal-synth-engine presets not found. Install: npm install @mcptoolshop/vocal-synth-engine",
     );
   });
 });

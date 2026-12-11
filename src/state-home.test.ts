@@ -1,14 +1,19 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   stateHome,
+  ensureWritableDir,
+  resetStateHomeWarnings,
   journalDir,
   userSongsDir,
   serverStatePath,
   guitarVoicesDir,
+  pianoVoicesDir,
   fetchedLibraryDir,
+  cacheDir,
+  soulxCacheDir,
 } from "./state-home.js";
 import { appendJournalEntry, getJournalDir } from "./journal.js";
 import { saveSong } from "./songs/loader.js";
@@ -23,6 +28,7 @@ describe("stateHome", () => {
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), "ajs-state-home-"));
     delete process.env.AI_JAM_HOME;
+    resetStateHomeWarnings();
   });
 
   afterEach(() => {
@@ -47,7 +53,7 @@ describe("stateHome", () => {
     expect(() => stateHome()).toThrow(/absolute path/);
   });
 
-  it("puts journal, server state and user songs under AI_JAM_HOME", () => {
+  it("puts journal, server state, voices, caches and user songs under AI_JAM_HOME", () => {
     const home = join(tmp, "volume");
     process.env.AI_JAM_HOME = home;
 
@@ -56,7 +62,10 @@ describe("stateHome", () => {
     expect(userSongsDir()).toBe(join(home, "songs"));
     expect(serverStatePath()).toBe(join(home, "server-state.json"));
     expect(guitarVoicesDir()).toBe(join(home, "guitars"));
+    expect(pianoVoicesDir()).toBe(join(home, "voices"));
     expect(fetchedLibraryDir()).toBe(join(home, "songs", "library"));
+    expect(cacheDir()).toBe(join(home, "cache"));
+    expect(soulxCacheDir()).toBe(join(home, "cache", "soulx"));
 
     const written = appendJournalEntry("state-home journal proof\n");
     expect(written.startsWith(join(home, "journal"))).toBe(true);
@@ -88,5 +97,53 @@ describe("stateHome", () => {
     const saved = saveSong(song, userSongsDir());
     expect(saved).toBe(join(home, "songs", "state-home-song.json"));
     expect(existsSync(saved)).toBe(true);
+  });
+
+  it("degrades gracefully to an ephemeral tmpdir fallback when AI_JAM_HOME is unwritable or blocked", () => {
+    const blockingFile = join(tmp, "not-a-directory");
+    writeFileSync(blockingFile, "file", "utf8");
+    process.env.AI_JAM_HOME = blockingFile;
+
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const expectedFallback = join(tmpdir(), "ai-jam-sessions");
+      expect(stateHome()).toBe(expectedFallback);
+      // Repeated calls for the same unwritable target emit the stderr warning once.
+      expect(stateHome()).toBe(expectedFallback);
+      expect(errSpy).toHaveBeenCalledTimes(1);
+      expect(String(errSpy.mock.calls[0]?.[0])).toContain("not writable");
+      expect(existsSync(expectedFallback)).toBe(true);
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  it("ensureWritableDir returns false when write access check throws EACCES/EROFS and ignores mocked-mkdir ENOENT", () => {
+    const dir = join(tmp, "ro-mount");
+    mkdirSync(dir, { recursive: true });
+    expect(
+      ensureWritableDir(dir, {
+        checkWrite: () => {
+          throw Object.assign(new Error("EROFS: read-only file system"), { code: "EROFS" });
+        },
+      }),
+    ).toBe(false);
+    expect(
+      ensureWritableDir(join(tmp, "mocked-dir"), {
+        exists: () => false,
+        mkdir: () => {},
+        checkWrite: () => {
+          throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+        },
+      }),
+    ).toBe(true);
+    expect(
+      ensureWritableDir(join(tmp, "mkdir-fails"), {
+        exists: () => false,
+        mkdir: () => {
+          throw Object.assign(new Error("EACCES"), { code: "EACCES" });
+        },
+      }),
+    ).toBe(false);
   });
 });

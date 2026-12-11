@@ -1,17 +1,15 @@
 # --- Measured CI cost (dogfood-swarm SKILL item 8) --------------------------
-# 33 billable min per push across 7 jobs (10.2 min actual wall time),
-# measured 2026-09-09 from run 34380057331. Most expensive jobs:
+# 24 billable min per push across 6 jobs (down from 33 min across 7 jobs after
+# retiring the duplicate pnpm10-install job in v2.10.4, since both ci(22) and
+# ci(24) already install and test under pnpm 10). Baseline measured 2026-09-09
+# from run 34380057331:
 #    11 min  ci (22)  (10.2 min wall)
 #     9 min  ci (24)  (8.4 min wall)
-#     9 min  Modern pnpm cold-start (pnpm 10, Node 22)  (8.6 min wall)
 #     1 min  Docker image (library + journal volume)  (33 s wall)
 # GitHub bills per JOB, rounded UP to the minute, x2 Windows / x10 macOS, so
 # billable minutes exceed wall time — many short jobs cost more than one long
-# one. This number is measured, never estimated; re-measure after any change:
+# one. Re-measure after any change:
 #   gh api repos/mcp-tool-shop-org/ai-jam-sessions/actions/runs/<id>/jobs
-# STALE as of 2026-09-12: the pnpm10-install job gained a `pnpm build` step
-# (~25 s) so tests can reach dist/mcp-server.js. Re-measure on the next push
-# with the command above before quoting 33 min again.
 # ---------------------------------------------------------------------------
 name: CI
 
@@ -224,51 +222,9 @@ jobs:
           disable_search: true
           files: ./junit.xml
 
-  # The main matrix installs via pnpm 10 (bumped from 9 on 2026-07-09 when
-  # overrides moved to pnpm-workspace.yaml — pnpm 9 can't read them there and
-  # fails frozen installs with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH). This job
-  # keeps the cold-start + dependency-cache path covered on the same pnpm 10;
-  # pnpm-workspace.yaml's keys were verified (coordinator, 2026-07) to install
-  # cleanly under pnpm 11 too, so the next major bump is pre-validated.
-  pnpm10-install:
-    name: Modern pnpm cold-start (pnpm 10, Node 22)
-    timeout-minutes: 20
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      # Build BEFORE test. src/dataset/{search,synth}-v0/env.test.ts and
-      # mcp-executor.test.ts drive the real server through McpExecutor, which
-      # requires dist/mcp-server.js and throws "run pnpm build first" without
-      # it. dist/ exists on a dev rig but not on a fresh runner, so the suite
-      # was green locally and red here — the local-green-lies trap. In the ci
-      # job this is NEW work, ~25 s, because this job never built at all. That
-      # is the honest cost of covering the cold-start path with the same suite.
-      - name: Build
-        run: pnpm build
-
-      - name: Test
-        run: pnpm test
-
   # Paths-gated with the workflow: Dockerfile, .dockerignore, docker-compose.yml,
   # src/**, and this file. Builds the image (no push). Asserts the shipped
-  # library is 14 loaded / 94 unfetched, then proves a journal entry written
+  # library is 15 loaded / 94 unfetched, then proves a journal entry written
   # with AI_JAM_HOME on a named volume is readable from a second container.
   # No network fetch. Measured 2026-09-09 from run 34380057331:
   #     1 min  Docker image (library + journal volume)  (33 s wall)
@@ -333,8 +289,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Audit dependencies
-        run: pnpm audit --prod --audit-level critical
+      - name: Audit root dependencies (high + critical)
+        run: pnpm audit --audit-level high
+
+      - name: Audit cockpit dependencies (high + critical)
+        run: pnpm --dir apps/cockpit audit --audit-level high
+
+      - name: Audit site dependencies (high + critical)
+        run: npm --prefix site audit --audit-level high
 
   plugin-validate:
     name: Validate plugin manifests
@@ -345,41 +307,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check plugin.json / marketplace.json version parity with package.json
-        run: |
-          node -e '
-            const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const plugin = JSON.parse(fs.readFileSync("plugin/.claude-plugin/plugin.json", "utf8"));
-            const marketplace = JSON.parse(fs.readFileSync("plugin/.claude-plugin/marketplace.json", "utf8"));
-            const mpVersion = marketplace.plugins && marketplace.plugins[0] && marketplace.plugins[0].version;
-            const errors = [];
-            if (plugin.version !== pkg.version) {
-              errors.push("plugin.json version (" + plugin.version + ") != package.json version (" + pkg.version + ")");
-            }
-            if (mpVersion !== pkg.version) {
-              errors.push("marketplace.json plugins[0].version (" + mpVersion + ") != package.json version (" + pkg.version + ")");
-            }
-            if (errors.length) {
-              console.error("Plugin manifest drift detected:");
-              for (const e of errors) console.error(" - " + e);
-              process.exit(1);
-            }
-            console.log("Plugin manifests match package.json version " + pkg.version);
-          '
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
 
-  # apps/cockpit is a standalone Vite/TS app, deliberately NOT a pnpm
+      - name: Check plugin.json / marketplace.json version parity with package.json
+        run: node --experimental-strip-types scripts/verify-plugin-manifests.ts
+
+  # apps/cockpit is a standalone Vite/TS app, deliberately NOT a root pnpm
   # workspace member (pnpm-workspace.yaml's `packages` list is just "." —
-  # see that file's own comment) and has no pnpm-lock.yaml of its own (only
-  # a legacy package-lock.json) — so this job installs/typechecks/builds it
-  # in isolation rather than folding it into the root `ci` job's
-  # `pnpm install --frozen-lockfile` (which only ever touches the root
-  # lockfile). No dependency caching here: with no pnpm-lock.yaml to hash,
-  # actions/setup-node's `cache: pnpm` has nothing reliable to key off for
-  # this directory, and the install here is small/fast enough that it isn't
-  # worth the risk of a cache-resolution edge case failing the job.
+  # see that file's own comment) with its own apps/cockpit/pnpm-lock.yaml —
+  # so this job installs, typechecks, tests, and builds it in isolation
+  # rather than folding it into the root `ci` job's `pnpm install`.
   cockpit:
-    name: Cockpit app (typecheck + build)
+    name: Cockpit app (typecheck + test + build)
     timeout-minutes: 15
     runs-on: ubuntu-latest
     defaults:
@@ -403,6 +344,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
 
       - name: Build
         run: pnpm build
