@@ -61,23 +61,20 @@ export interface VocalSynthTelemetry {
  * in node_modules, or a local presets/ dir if present.
  */
 function findPresetsDir(): string {
-  // Primary: resolve relative to this file's location (works regardless of cwd)
-  const pkgPath = join(__dirname, "..", "node_modules", "vocal-synth-engine", "presets");
-  if (existsSync(pkgPath)) return pkgPath;
-
-  // Package-local presets/ relative to this file
-  const localPkg = join(__dirname, "..", "presets");
-  if (existsSync(localPkg)) return localPkg;
-
-  // Fallback: cwd-relative (works when launched from repo root)
-  const cwdNm = resolve("node_modules", "vocal-synth-engine", "presets");
-  if (existsSync(cwdNm)) return cwdNm;
-
-  const cwdLocal = resolve("presets");
-  if (existsSync(cwdLocal)) return cwdLocal;
+  const candidates = [
+    join(__dirname, "..", "node_modules", "@mcptoolshop", "vocal-synth-engine", "presets"),
+    join(__dirname, "..", "node_modules", "vocal-synth-engine", "presets"),
+    join(__dirname, "..", "presets"),
+    resolve("node_modules", "@mcptoolshop", "vocal-synth-engine", "presets"),
+    resolve("node_modules", "vocal-synth-engine", "presets"),
+    resolve("presets"),
+  ];
+  for (const dir of candidates) {
+    if (existsSync(dir)) return dir;
+  }
 
   throw new Error(
-    "vocal-synth-engine presets not found. Install: npm install github:mcp-tool-shop-org/vocal-synth-engine"
+    "vocal-synth-engine presets not found. Install: npm install @mcptoolshop/vocal-synth-engine"
   );
 }
 
@@ -111,19 +108,19 @@ async function loadAudioContext(): Promise<any> {
   return _AudioContext;
 }
 
-type LiveSynthEngineType = import("vocal-synth-engine/src/engine/LiveSynthEngine.js").LiveSynthEngine;
-type LiveEngineConfigType = import("vocal-synth-engine/src/engine/LiveSynthEngine.js").LiveEngineConfig;
+type LiveSynthEngineType = import("@mcptoolshop/vocal-synth-engine/engine/live").LiveSynthEngine;
+type LiveEngineConfigType = import("@mcptoolshop/vocal-synth-engine/engine/live").LiveEngineConfig;
 
 async function loadSynthEngine() {
   try {
-    const { LiveSynthEngine } = await import("vocal-synth-engine/src/engine/LiveSynthEngine.js");
-    const { loadVoicePreset } = await import("vocal-synth-engine/src/preset/loader.js");
+    const { LiveSynthEngine } = await import("@mcptoolshop/vocal-synth-engine/engine/live");
+    const { loadVoicePreset } = await import("@mcptoolshop/vocal-synth-engine/preset/loader");
     return { LiveSynthEngine, loadVoicePreset };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     throw new Error(
-      `Failed to load vocal-synth-engine. The dependency may need to be built first. ` +
-      `Run 'cd node_modules/vocal-synth-engine && npm run build:server' or use --engine piano instead. ` +
+      `Failed to load @mcptoolshop/vocal-synth-engine. ` +
+      `Run 'pnpm install' (or 'npm install @mcptoolshop/vocal-synth-engine') or use --engine piano instead. ` +
       `(${msg})`
     );
   }

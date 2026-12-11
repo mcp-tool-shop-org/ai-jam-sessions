@@ -32,6 +32,8 @@ export interface ScoreSingerOptions {
 
 function findPresetsDir(): string {
   const candidates = [
+    join(__dirname, "..", "..", "node_modules", "@mcptoolshop", "vocal-synth-engine", "presets"),
+    resolve("node_modules", "@mcptoolshop", "vocal-synth-engine", "presets"),
     join(__dirname, "..", "..", "node_modules", "vocal-synth-engine", "presets"),
     resolve("node_modules", "vocal-synth-engine", "presets"),
   ];
@@ -39,7 +41,7 @@ function findPresetsDir(): string {
     if (existsSync(dir)) return dir;
   }
   throw new Error(
-    "vocal-synth-engine presets not found. Install: npm install github:mcp-tool-shop-org/vocal-synth-engine",
+    "vocal-synth-engine presets not found. Install: npm install @mcptoolshop/vocal-synth-engine",
   );
 }
 
@@ -78,9 +80,9 @@ export async function renderScoreLockedPcm(
   const blockSize = options.blockSize ?? 1024;
   const presetId = options.preset ?? "kokoro-af-heart";
   const { StreamingVocalSynthEngine } = await import(
-    "vocal-synth-engine/src/engine/StreamingVocalSynthEngine.js"
+    "@mcptoolshop/vocal-synth-engine/engine/streaming"
   );
-  const { loadVoicePreset } = await import("vocal-synth-engine/src/preset/loader.js");
+  const { loadVoicePreset } = await import("@mcptoolshop/vocal-synth-engine/preset/loader");
 
   const presetsDir = findPresetsDir();
   const manifestPath = join(presetsDir, presetId, "voicepreset.json");

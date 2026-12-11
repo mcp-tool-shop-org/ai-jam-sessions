@@ -11,7 +11,7 @@ const phon = vi.hoisted(() => ({
   }>,
 }));
 
-vi.mock("vocal-synth-engine/src/phonemize/index.js", () => ({
+vi.mock("@mcptoolshop/vocal-synth-engine/phonemize", () => ({
   textToPhonemes: (text: string) => {
     phon.seen.push(text);
     return phon.words;

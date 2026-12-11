@@ -3,12 +3,53 @@
 //
 // Default: ~/.ai-jam-sessions (same as before).
 // Override: AI_JAM_HOME must be an absolute path; created on first use.
+// Resilience: if the configured directory cannot be created or is mounted
+// read-only / root-owned (e.g. an unwritable /data bind-mount in Docker),
+// degrades gracefully to an ephemeral directory under os.tmpdir() with a
+// one-time stderr warning (never stdout, preserving MCP stdio framing).
 
-import { existsSync, mkdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { accessSync, constants, existsSync, mkdirSync, statSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 
-export function stateHome(): string {
+export interface DirWriteOps {
+  exists?: (p: string) => boolean;
+  isDir?: (p: string) => boolean;
+  mkdir?: (p: string) => void;
+  checkWrite?: (p: string) => void;
+}
+
+let lastFallbackWarnedFor: string | null = null;
+
+/** Reset warning deduplication state (used by unit tests). */
+export function resetStateHomeWarnings(): void {
+  lastFallbackWarnedFor = null;
+}
+
+export function ensureWritableDir(dir: string, ops: DirWriteOps = {}): boolean {
+  const exists = ops.exists ?? existsSync;
+  const isDir = ops.isDir ?? ((p: string) => statSync(p).isDirectory());
+  const mkdir = ops.mkdir ?? ((p: string) => {
+    mkdirSync(p, { recursive: true });
+  });
+  const checkWrite = ops.checkWrite ?? ((p: string) => {
+    accessSync(p, constants.W_OK);
+  });
+
+  try {
+    if (!exists(dir)) {
+      mkdir(dir);
+    } else if (!isDir(dir)) {
+      return false;
+    }
+    checkWrite(dir);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function stateHome(ops?: DirWriteOps): string {
   const env = process.env.AI_JAM_HOME;
   let dir: string;
   if (env !== undefined && env !== "") {
@@ -20,8 +61,18 @@ export function stateHome(): string {
     const home = homedir() || process.env.HOME || process.env.USERPROFILE || ".";
     dir = join(home, ".ai-jam-sessions");
   }
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  return dir;
+  if (ensureWritableDir(dir, ops)) {
+    return dir;
+  }
+  const fallback = join(tmpdir(), "ai-jam-sessions");
+  mkdirSync(fallback, { recursive: true });
+  if (lastFallbackWarnedFor !== dir) {
+    lastFallbackWarnedFor = dir;
+    console.error(
+      `[ai-jam-sessions] Warning: state directory "${dir}" is not writable; falling back to ephemeral directory "${fallback}".`,
+    );
+  }
+  return fallback;
 }
 
 export function journalDir(): string {

@@ -25,7 +25,7 @@ function toLyricSyllable(s: EngineSyllable): LyricSyllable {
  * Load the engine G2P. Throws if vocal-synth-engine cannot be imported.
  */
 export async function loadEngineG2P(): Promise<LyricG2P> {
-  const mod = await import("vocal-synth-engine/src/phonemize/index.js") as unknown as {
+  const mod = await import("@mcptoolshop/vocal-synth-engine/phonemize") as unknown as {
     textToPhonemes: (text: string) => Array<{ word: string; phonemes: EnginePhoneme[] }>;
     syllabify: (phonemes: EnginePhoneme[]) => EngineSyllable[];
   };
