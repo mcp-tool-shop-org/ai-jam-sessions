@@ -2,7 +2,7 @@
  * Real-time-ish voice changer: pitch-shift a locked take onto a MIDI F0
  * without rebuilding the speaker.
  *
- * Playbook is fx-dub (`E:/AI/fx-dub`, `vo_graphs.py`):
+ * Playbook is fx-dub (`FXDUB_TOOLS`, `vo_graphs.py`):
  *   CAST once → LOCK the approved audio → PERFORM from it.
  * ByteDance `pitch_rate` is the measured cloud analog (node-global, ±12 st).
  * Cross-engine cloning does not preserve identity (fx-dub session 4).

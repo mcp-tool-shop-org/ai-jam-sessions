@@ -62,6 +62,7 @@ import {
   COVERAGE_FLOORS,
   PROMPT_VISIBLE_PATHS,
   RECORD_ONLY_PATHS,
+  V1RecordSchema,
   V1_SCHEMA_VERSION,
   type V1Record,
 } from "./schema.js";
@@ -132,10 +133,14 @@ describe("v1 schema spine", () => {
     expect([...RECORD_ONLY_PATHS]).toContain("observation.thresholds");
   });
 
-  it("every committed record carries the v1 schema version", () => {
+  it("every committed record carries the v1 schema version and passes V1RecordSchema (no placeholder composition_year)", () => {
     const records = committedRecords();
     expect(records.length).toBeGreaterThan(0);
-    for (const r of records) expect(r.schema_version, r.id).toBe(V1_SCHEMA_VERSION);
+    for (const r of records) {
+      expect(r.schema_version, r.id).toBe(V1_SCHEMA_VERSION);
+      expect(r.provenance.composition_year, r.id).toBeGreaterThanOrEqual(1000);
+      expect(() => V1RecordSchema.parse(r), r.id).not.toThrow();
+    }
   });
 });
 

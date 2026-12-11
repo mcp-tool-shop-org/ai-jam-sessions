@@ -30,7 +30,7 @@ Tools for audio playback and visualization.
 
 | Tool | Description |
 |------|-------------|
-| `play_song` | Play through speakers — library songs or raw .mid files. Four engines (piano, vocal, tract, guitar), speed, mode, measure range, metronome with count-in, and a `record` flag that captures the session for scoring. Supports request cancellation, a whole-render SoulX deadline (`SOULX_RENDER_DEADLINE_MS`, default 15 min) with process-tree cleanup, and per-stage/take progress notifications for `singerBackend: "soulx"` |
+| `play_song` | Play through speakers — library songs or raw .mid files. Five engines (`piano`, `sample`, `vocal`, `tract`, `guitar`), speed, mode, measure range, metronome with count-in, and a `record` flag that captures the session for scoring. Supports request cancellation, a whole-render SoulX deadline (`SOULX_RENDER_DEADLINE_MS`, default 15 min) with process-tree cleanup, and per-stage/take progress notifications for `singerBackend: "soulx"` |
 | `stop_playback` | Stop playback or cancel an in-flight SoulX vocal render |
 | `pause_playback` | Pause or resume |
 | `set_speed` | Change speed mid-playback (0.1x to 4.0x) |

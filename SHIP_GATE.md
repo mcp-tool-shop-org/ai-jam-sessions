@@ -26,39 +26,39 @@
 - [x] `[all]` Errors follow the Structured Error Shape: `code`, `message`, `hint`, `cause?`, `retryable?` (2026-02-27)
 - [x] `[cli]` Exit codes: 0 ok · 1 user error · 2 runtime error · 3 partial success (2026-02-27)
 - [x] `[cli]` No raw stack traces without `--debug` (2026-02-27)
-- [x] `[mcp]` Tool errors return structured results — server never crashes on bad input (2026-04-05) — 41 tools with humanized error messages
-- [x] `[mcp]` State/config corruption degrades gracefully (stale data over crash) (2026-02-27) — fallback defaults for missing configs
+- [x] `[mcp]` Tool errors return structured results — server never crashes on bad input (2026-12-11) — 56 tools with humanized error messages and explicit 4-hint ToolAnnotations
+- [x] `[mcp]` State/config corruption degrades gracefully (stale data over crash) (2026-12-11) — fallback defaults for missing configs and ephemeral `os.tmpdir()` fallback for unwritable `AI_JAM_HOME` mounts
 - [ ] `[desktop]` SKIP: not a desktop app
 - [ ] `[vscode]` SKIP: not a VS Code extension
 
 ## C. Operator Docs
 
-- [x] `[all]` README is current: what it does, install, usage, supported platforms + runtime versions (2026-07-09) — Stage A accuracy pass: Status → v1.4.3, composer list corrected, cockpit access story + sample-piano scope made honest, checksum/gate outputs verified against live runs
-- [x] `[all]` CHANGELOG.md (Keep a Changelog format) (2026-05-19) — v1.4.1 entry added for jam-actions-v0 marketing integration
+- [x] `[all]` README is current: what it does, install, usage, supported platforms + runtime versions (2026-12-11) — 56 MCP tools + 4 prompts, 6 engines (`play_song` 5 MCP engines), 109 songs (15 shipped, 94 fetched), 3 sung public-domain hymns, `#testing` verification section, and paired v0/v1 Zenodo DOIs
+- [x] `[all]` CHANGELOG.md (Keep a Changelog format) (2026-12-11) — updated through v2.10.4
 - [x] `[all]` LICENSE file present and repo states support status (2026-02-27)
-- [x] `[cli]` `--help` output accurate for all commands and flags (2026-02-27)
+- [x] `[cli]` `--help` output accurate for all commands and flags (2026-12-11)
 - [x] `[cli|mcp|desktop]` Logging levels defined: silent / normal / verbose / debug — secrets redacted at all levels (2026-02-27)
-- [x] `[mcp]` All tools documented with description + parameters (2026-04-05) — 41 MCP tools + 3 prompts with descriptions
+- [x] `[mcp]` All tools documented with description + parameters (2026-12-11) — 56 MCP tools + 4 prompts with descriptions (verified by `src/mcp-tool-count.test.ts`)
 - [ ] `[complex]` SKIP: not complex enough for ops handbook
 
 ## D. Shipping Hygiene
 
-- [x] `[all]` `verify` script exists (test + build + smoke in one command) (2026-02-27)
-- [x] `[all]` Version in manifest matches git tag (2026-07-09) — package.json version = "1.4.3" = npm dist-tag latest = tag v1.4.3
-- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) (2026-02-27) — pnpm audit in CI
-- [x] `[all]` Automated dependency update mechanism exists (2026-02-27) — GitHub Dependabot
-- [x] `[npm]` `npm pack --dry-run` includes: dist/, README.md, CHANGELOG.md, LICENSE (2026-02-27)
-- [x] `[npm]` `engines.node` set (2026-02-27) — ">=18.0.0"
-- [x] `[npm]` Lockfile committed (2026-02-27) — pnpm-lock.yaml
+- [x] `[all]` `verify` script exists (test + build + smoke in one command) (2026-12-11)
+- [x] `[all]` Version in manifest matches git tag (2026-12-11) — package.json, plugin.json, and marketplace.json version = "2.10.4"
+- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) (2026-12-11) — `--audit-level high` across root `pnpm-lock.yaml`, `apps/cockpit/pnpm-lock.yaml`, and `site/package-lock.json`
+- [x] `[all]` Automated dependency update mechanism exists (2026-12-11) — GitHub Dependabot covering `/`, `/apps/cockpit`, `/site`, and `github-actions`
+- [x] `[npm]` `npm pack --dry-run` includes: dist/, README.md, CHANGELOG.md, LICENSE (2026-12-11)
+- [x] `[npm]` `engines.node` set (2026-12-11) — ">=22.0.0"
+- [x] `[npm]` Lockfile committed (2026-12-11) — pnpm-lock.yaml
 - [ ] `[vsix]` SKIP: not a VS Code extension
 - [ ] `[desktop]` SKIP: not a desktop app
 
 ## E. Identity (soft gate — does not block ship)
 
 - [x] `[all]` Logo in README header (2026-02-27)
-- [x] `[all]` Translations (polyglot-mcp, 8 languages) (2026-02-27)
-- [x] `[org]` Landing page (@mcptoolshop/site-theme) (2026-05-19) — added training-dataset features section + dataset-quick-start code-cards section + 7th feature card; hero + meta description updated for jam-actions-v0
-- [x] `[all]` GitHub repo metadata: description, homepage, topics (2026-05-19) — description surfaces the dataset; topics expanded to 16 with dataset / tool-use / huggingface-dataset / symbolic-music
+- [x] `[all]` Translations (polyglot-mcp, 8 languages) (2026-12-11) — refreshed via local TranslateGemma 27B
+- [x] `[org]` Landing page (@mcptoolshop/site-theme) (2026-12-11) — Astro site + 15-page Starlight handbook + CSP headers
+- [x] `[all]` GitHub repo metadata: description, homepage, topics (2026-12-11) — updated description to Three public-domain hymns, 56 MCP tools, 109 songs
 
 ---
 

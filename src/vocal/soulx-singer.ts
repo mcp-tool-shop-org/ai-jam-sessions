@@ -3,10 +3,11 @@
  * TypeScript runtime. Orchestrates the Python pipeline that ships in
  * scripts/ and returns a ScoreSinger the live engine can start/stop.
  *
- * Environment variables (all optional; fallbacks try the obvious paths):
- *   SOULX_ROOT        — SoulX-Singer checkout (default: E:/AI/SoulX-Singer)
+ * Environment variables (all optional; fallbacks resolve cross-platform):
+ *   SOULX_ROOT        — SoulX-Singer checkout (default: ../SoulX-Singer)
  *   SOULX_PYTHON      — Python interpreter with g2p_en + torch + soundfile
- *                       (default: E:/AI/SoulX-Singer/.venv/Scripts/python)
+ *                       (default: <SOULX_ROOT>/.venv/Scripts/python.exe on win32,
+ *                        <SOULX_ROOT>/.venv/bin/python on POSIX)
  *   SOULX_PROMPT_WAV  — Reference voice clip (16-bit mono WAV)
  *   SOULX_PROMPT_META — SoulX metadata JSON for the reference clip
  */
@@ -142,15 +143,42 @@ export interface SoulxSingerConfig {
   onProgress?: (event: SoulxProgressEvent) => void | Promise<void>;
 }
 
+/**
+ * Resolve cross-platform SoulX checkout root and virtualenv Python binary.
+ * Prefers explicit SOULX_ROOT / SOULX_PYTHON environment variables, then falls
+ * back to a sibling `../SoulX-Singer` checkout and its platform `.venv` binary.
+ */
+export function resolveSoulxDefaults(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  fileExists: (p: string) => boolean = existsSync,
+): {
+  soulxRoot: string;
+  pythonExecutable: string;
+} {
+  const soulxRoot = env.SOULX_ROOT?.trim() || resolve("..", "SoulX-Singer");
+  const explicitPy = env.SOULX_PYTHON?.trim();
+  if (explicitPy) {
+    return { soulxRoot, pythonExecutable: explicitPy };
+  }
+  const winPy = join(soulxRoot, ".venv", "Scripts", "python.exe");
+  const posixPy = join(soulxRoot, ".venv", "bin", "python");
+  const pythonExecutable =
+    platform === "win32"
+      ? fileExists(winPy) || !fileExists(posixPy)
+        ? winPy
+        : posixPy
+      : fileExists(posixPy) || !fileExists(winPy)
+        ? posixPy
+        : winPy;
+  return { soulxRoot, pythonExecutable };
+}
+
 function defaults(): {
   soulxRoot: string;
   pythonExecutable: string;
 } {
-  return {
-    soulxRoot: process.env.SOULX_ROOT ?? "E:/AI/SoulX-Singer",
-    pythonExecutable:
-      process.env.SOULX_PYTHON ?? "E:/AI/SoulX-Singer/.venv/Scripts/python.exe",
-  };
+  return resolveSoulxDefaults();
 }
 
 // ─── Cache ─────────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 {
-  "$schema_note": "Zenodo deposition metadata payload for the jam-actions-v1-probe 1.0.0 new-version deposit under concept DOI 10.5281/zenodo.20279918. Conforms to the Zenodo legacy REST API deposition schema at https://developers.zenodo.org/#representation. DOI is intentionally absent — Zenodo mints the new version DOI on publish. No auth tokens, no account IDs, no credentials.",
+  "$schema_note": "Zenodo deposition metadata payload for the jam-actions-v1-probe 1.0.1 new-version deposit under concept DOI 10.5281/zenodo.20279918. Conforms to the Zenodo legacy REST API deposition schema at https://developers.zenodo.org/#representation. DOI is intentionally absent — Zenodo mints the new version DOI on publish. No auth tokens, no account IDs, no credentials.",
   "metadata": {
     "title": "jam-actions-v1-probe — evaluation-only near-gate acoustic takes",
     "upload_type": "dataset",
@@ -27,7 +27,7 @@
     "license": "CC-BY-SA-3.0",
     "access_right": "open",
     "language": "eng",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "related_identifiers": [
       {
         "identifier": "https://github.com/mcp-tool-shop-org/ai-jam-sessions",

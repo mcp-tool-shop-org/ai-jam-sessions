@@ -11,18 +11,16 @@ const README_PATH = join(REPO_ROOT, "README.md");
 const HANDBOOK_PATH = join(REPO_ROOT, "site", "src", "content", "docs", "handbook", "mcp-tools.md");
 
 export function parseReadmeCounts(readmeText: string): { tools: number; prompts: number; line416: string } {
-  const lines = readmeText.split(/\r?\n/);
-  const line416 = lines[415] ?? "";
-  const match = line416.match(/^(\d+)\s+tools\s+and\s+(\d+)\s+prompt\s+templates\s+across\s+eight\s+categories:$/);
+  const match = readmeText.match(/^(\d+)\s+tools\s+and\s+(\d+)\s+prompt\s+templates\s+across\s+eight\s+categories:$/m);
   if (!match) {
     throw new Error(
-      `README.md:416 does not match "<N> tools and <M> prompt templates across eight categories:" (got ${JSON.stringify(line416)})`,
+      `README.md does not contain "<N> tools and <M> prompt templates across eight categories:"`,
     );
   }
   return {
     tools: Number(match[1]),
     prompts: Number(match[2]),
-    line416,
+    line416: match[0],
   };
 }
 

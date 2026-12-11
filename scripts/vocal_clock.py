@@ -32,7 +32,7 @@ Subcommands (run in this order; each writes what the next reads):
   pitch       score MIDI vs measured F0 at each vowel nucleus (fail >50 c, warn >25 c)
   mix         upload the bed, fx-dub `mix_dialogue_anchored`, download
 
-Graph builders come from E:/AI/fx-dub/tools/vo_graphs.py (FXDUB_TOOLS env
+Graph builders come from ../fx-dub/tools/vo_graphs.py (FXDUB_TOOLS env
 overrides). Cloud transport: scripts/comfy_rest.py.
 """
 from __future__ import annotations
@@ -74,7 +74,11 @@ STT_WARN_MS = 60.0           # transcript word start vs clock: cross-check, not 
 ALIGNER_MIN_AGREEING = 10
 HEADROOM_PEAK = 0.9          # the mix bus sums; bed peak + vocal peak must fit under this (-0.9 dBFS)
 
-FXDUB_TOOLS = os.environ.get("FXDUB_TOOLS", r"E:/AI/fx-dub/tools")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+FXDUB_TOOLS = os.environ.get(
+    "FXDUB_TOOLS",
+    os.path.abspath(os.path.join(_HERE, "..", "..", "fx-dub", "tools")),
+)
 
 
 def _vo_graphs():
@@ -1037,7 +1041,13 @@ def hold_end(run: list[dict], loose: frozenset[str], note_end: float, next_onset
     return (s_end, end) if end > natural + 1e-3 else None
 
 
-def place_warp(plan: dict, sources: dict[str, np.ndarray], sr: int, clock: dict | None = None) -> tuple[np.ndarray, list[dict]]:
+def place_warp(
+    plan: dict,
+    sources: dict[str, np.ndarray],
+    sr: int,
+    clock: dict | None = None,
+    min_anchor_s: float = WARP_MIN_ANCHOR_S,
+) -> tuple[np.ndarray, list[dict]]:
     """Warp placement (see above). Runs meet the way phrases do: the earlier run
     ends at its own last syllable and fades; if the next run starts before that,
     they crossfade for at most XFADE_S, so two takes never sing over each other
@@ -1047,7 +1057,7 @@ def place_warp(plan: dict, sources: dict[str, np.ndarray], sr: int, clock: dict 
     evs = sorted((clock or {}).get("events", []), key=lambda e: e["t_sec"])
     ends = {e["id"]: e["t_sec"] + e["dur_sec"] for e in evs}
     next_onset = {e["id"]: (evs[i + 1]["t_sec"] if i + 1 < len(evs) else (clock or {}).get("total_seconds")) for i, e in enumerate(evs)}
-    loose = frozenset(e["id"] for e in (clock or {}).get("events", []) if e["dur_sec"] < WARP_MIN_ANCHOR_S)
+    loose = frozenset(e["id"] for e in (clock or {}).get("events", []) if e["dur_sec"] < min_anchor_s)
     total = int(plan["total_samples"])
     out = np.zeros((total, 2))
     cuts = [c for c in plan["cuts"] if c.get("word_clip_id", c["id"]) == c["id"]]
@@ -1105,6 +1115,7 @@ def place_warp(plan: dict, sources: dict[str, np.ndarray], sr: int, clock: dict 
                 ratio = round(float((d1 - d0) / (s1 - s0)), 3) if s1 > s0 else None
             joins.append({"id": c["id"], "run": k, "placed_start": float(np.interp(c["cut_start"], src_t, dst_t)),
                           "placed_end": float(np.interp(c["cut_end"], src_t, dst_t)), "stretch": ratio,
+                          "pinned": c["id"] not in loose,
                           "gap_ms": round(gap_after, 1) if i == len(run) - 1 else 0.0, "extended_ms": 0.0})
     peak = float(np.abs(out).max())
     if peak > 1.0:
@@ -1722,18 +1733,32 @@ def cmd_place(a):
                 raise SystemExit(f"{path} is {sr} Hz, plan is {plan['sample_rate']} Hz")
             sources[k] = data
         if a.warp:
+            min_anchor_s = float(getattr(a, "warp_min_anchor", WARP_MIN_ANCHOR_S))
             clock = load_clock(plan["clock"]) if isinstance(plan.get("clock"), str) and os.path.exists(plan["clock"]) else None
             if clock is None:
                 print("warp: the plan's clock was not found, so runs are not ended at the score's rests")
-            out, joins = place_warp(plan, sources, int(plan["sample_rate"]), clock)
+            out, joins = place_warp(plan, sources, int(plan["sample_rate"]), clock, min_anchor_s=min_anchor_s)
+            unpinned_ids = sorted(e["id"] for e in (clock or {}).get("events", []) if e["dur_sec"] < min_anchor_s)
         else:
+            min_anchor_s = None
+            unpinned_ids = []
             out, joins = place_local(plan, sources, int(plan["sample_rate"]))
         os.makedirs(a.out_dir, exist_ok=True)
         path = os.path.join(a.out_dir, "placed-local.wav")
         sf.write(path, out, int(plan["sample_rate"]), subtype="PCM_16")
         info = {"mode": "local-warp" if a.warp else "local", "key": None, "path": path.replace("\\", "/"), "frames": int(out.shape[0]), "sample_rate": int(plan["sample_rate"]),
                 "seconds": out.shape[0] / plan["sample_rate"], "sha256": sha256(path), "plan": a.plan.replace("\\", "/"),
-                "fade_s": FADE_S, "xfade_s": XFADE_S, "join_extend_max_s": JOIN_EXTEND_MAX_S, "joins": joins}
+                "fade_s": FADE_S, "xfade_s": XFADE_S, "join_extend_max_s": JOIN_EXTEND_MAX_S,
+                **(
+                    {
+                        "warp_min_anchor_s": min_anchor_s,
+                        "sub_beat_elasticity": "singer-timing-below-min-anchor",
+                        "unpinned_sub_beat_events": unpinned_ids,
+                    }
+                    if a.warp
+                    else {}
+                ),
+                "joins": joins}
         json.dump(info, open(a.out_info, "w", encoding="utf-8"), indent=2)
         gaps = [j for j in joins if j["gap_ms"] > 0]
         if a.warp:
@@ -1899,7 +1924,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("place"); s.add_argument("--plan", required=True); s.add_argument("--key", default=""); s.add_argument("--out-dir", required=True)
     s.add_argument("--out-info", required=True); s.add_argument("--out-graph", required=True); s.add_argument("--prefix", default="jam/vocal-clock/placed"); s.add_argument("--dry-run", action="store_true")
     s.add_argument("--local", action="store_true", help="place with numpy (fades + crossfaded joins) instead of the cloud"); s.add_argument("--take", action="append", help="--local: <source_key>=<wav path>")
-    s.add_argument("--warp", action="store_true", help="--local: time-warp each run of one take onto the clock instead of cutting every syllable (no replayed or skipped audio at joins)"); s.set_defaults(fn=cmd_place)
+    s.add_argument("--warp", action="store_true", help="--local: time-warp each run of one take onto the clock instead of cutting every syllable (no replayed or skipped audio at joins)")
+    s.add_argument("--warp-min-anchor", type=float, default=WARP_MIN_ANCHOR_S, help="--warp: notes shorter than this (seconds) ride unpinned on natural singer timing between surrounding anchors (default: 0.25 s)"); s.set_defaults(fn=cmd_place)
     s = sub.add_parser("verify"); s.add_argument("--clock", required=True); s.add_argument("--vocal", required=True); s.add_argument("--bed"); s.add_argument("--words"); s.add_argument("--plan"); s.add_argument("--receipt")
     s.add_argument("--aligner", action="store_true", help="cross-check onsets with the singing forced aligner (onset_aligner.py): a detector miss the aligner places on time is rescued")
     s.add_argument("--aligner-work", help="work directory for the aligner (default: an aligner/ folder next to the receipt)"); s.set_defaults(fn=cmd_verify)

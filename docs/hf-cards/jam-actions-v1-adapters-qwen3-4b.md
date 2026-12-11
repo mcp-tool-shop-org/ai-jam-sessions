@@ -1,9 +1,9 @@
 ---
 base_model:
   - Qwen/Qwen3-4B-Instruct-2507
-library_name: peft
 license: cc-by-sa-3.0
 tags:
+  - peft
   - lora
   - music
   - mcp

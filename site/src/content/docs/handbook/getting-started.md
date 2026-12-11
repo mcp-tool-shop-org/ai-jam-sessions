@@ -37,7 +37,7 @@ The server uses stdio transport only (no HTTP).
 
 ## Claude Code setup
 
-For Claude Code, the same configuration applies. Add it to your MCP server settings and all 49 tools and 4 prompt templates become available in your coding session.
+For Claude Code, the same configuration applies. Add it to your MCP server settings and all 56 tools and 4 prompt templates become available in your coding session.
 
 ## First commands
 
@@ -81,10 +81,25 @@ ai-jam-sessions ports
 
 Use the `--engine` flag with any of these values:
 
-- `piano` — oscillator piano (default)
+- `piano` — oscillator piano (default when no sample pack is installed)
+- `sample` — sampled Salamander Concert Grand piano
 - `vocal` — pitch-shifted vocal samples
 - `tract` — physical vocal tract model
 - `synth` — additive vocal synth with Kokoro presets
 - `guitar` — physically-modeled plucked string
 - `piano+synth` — layered piano and synth together
 - `guitar+synth` — layered guitar and synth together
+
+## Testing
+
+From a source checkout (Node.js 22+ and pnpm 10), run the full verification suite:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test                          # Vitest unit, dataset provenance & property fuzz tests
+pnpm test:coverage                 # V8 coverage gate
+pnpm smoke                         # 48 live end-to-end smoke checks
+pnpm verify                        # typecheck + test + build + smoke
+pnpm --dir apps/cockpit test       # Browser Cockpit unit & contract tests
+npm --prefix site run build        # Astro documentation & landing site build
+```

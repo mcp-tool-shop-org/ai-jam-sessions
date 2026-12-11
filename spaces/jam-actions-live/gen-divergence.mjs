@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const __dir = dirname(fileURLToPath(import.meta.url));
-const REPO = 'E:/AI/ai-jam-sessions';
+const REPO = process.env.AJS_REPO_ROOT ?? join(__dir, '..', '..');
 const EV = `${REPO}/experiments/finetune-arc-v2/evals`;
 const SEEDS = ['13', '42', '271', '512', '1024'];
 

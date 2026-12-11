@@ -39,7 +39,7 @@ export const ProvenanceSchema = z.object({
   source_type: z.enum(SOURCE_TYPES),
   composition_title: z.string().min(1),
   composer: z.string().min(1),
-  composition_year: z.number().int(),
+  composition_year: z.number().int().min(1000).max(2100),
   composition_pd_status_us: z.enum(PD_STATUSES),
   composition_pd_status_eu: z.enum(PD_STATUSES),
   arrangement_creator: z.string().nullable(),

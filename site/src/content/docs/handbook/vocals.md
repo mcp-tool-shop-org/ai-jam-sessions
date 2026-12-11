@@ -34,13 +34,18 @@ and the engineering record in
 
 ```bash
 # the singer: SoulX-Singer, Apache-2.0, ~2.8 GB weights, about 4 GB of VRAM while it sings
-git clone https://github.com/Soul-AILab/SoulX-Singer E:/AI/SoulX-Singer
-cd E:/AI/SoulX-Singer
+export SOULX_ROOT="${SOULX_ROOT:-../SoulX-Singer}"
+git clone https://github.com/Soul-AILab/SoulX-Singer "$SOULX_ROOT"
+cd "$SOULX_ROOT"
 uv venv .venv --python 3.10
-uv pip install --python .venv/Scripts/python.exe torch torchaudio --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python .venv/Scripts/python.exe "numpy<2" soundfile omegaconf tqdm scipy accelerate "transformers==4.41.2" librosa einops g2p_en nltk huggingface_hub torchfcpe pyworld==0.3.5
+uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+uv pip install "numpy<2" soundfile omegaconf tqdm scipy accelerate "transformers==4.41.2" librosa einops g2p_en nltk huggingface_hub torchfcpe pyworld==0.3.5
 hf download Soul-AILab/SoulX-Singer --local-dir pretrained_models/SoulX-Singer
-git apply E:/AI/ai-jam-sessions/scripts/patches/soulx-singer-load_wav-soundfile.patch   # Windows: no torchcodec
+# Windows only (replaces torchcodec audio loader with soundfile):
+git apply ../ai-jam-sessions/scripts/patches/soulx-singer-load_wav-soundfile.patch
+
+# point $PY at the SoulX virtualenv interpreter (POSIX: .venv/bin/python; Windows: .venv/Scripts/python.exe)
+export PY="$SOULX_ROOT/.venv/bin/python"
 ```
 
 `pyworld` (the WORLD vocoder, MIT) is only for `scripts/planter.py`'s pitch-slip plants,

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Sing a song on the clock — the whole vocal route in one command.
 
-    E:/AI/SoulX-Singer/.venv/Scripts/python scripts/sing_clock.py \
+    $PY scripts/sing_clock.py \
         --clock scores/amazing-grace.score-clock.v1.json \
         --bed tmp/vocal-clock/piano-bed.wav \
-        --prompt-wav E:/AI/SoulX-Singer/example/audio/en_prompt.mp3 \
-        --prompt-meta E:/AI/SoulX-Singer/example/audio/en_prompt.json \
+        --prompt-wav "$SOULX_ROOT/example/audio/en_prompt.mp3" \
+        --prompt-meta "$SOULX_ROOT/example/audio/en_prompt.json" \
         --takes 8 --out-dir tmp/vocal-clock/sing
 
 Build the clock (scripts/build-score-clock.mjs) and the bed
@@ -75,6 +75,7 @@ def main() -> int:
     ap.add_argument("--segment-gap", type=float, help="export the target in phrase segments split at rests of at least this many seconds (a whole song; must match how the takes were rendered)")
     ap.add_argument("--lead-pad", type=float, default=0.0, help="the target's lead pad (export_soulx_target.py --lead-pad); must match how the takes were rendered")
     ap.add_argument("--warp", action="store_true", help="place by time-warping each run of one take instead of cutting every syllable (vocal_clock.py place --warp)")
+    ap.add_argument("--warp-min-anchor", type=float, default=None, help="under --warp, notes shorter than this (seconds) ride unpinned between surrounding anchors (default: vocal_clock.WARP_MIN_ANCHOR_S = 0.25 s)")
     ap.add_argument("--transcribe", action="store_true", help="also upload + transcribe the placed stem on Comfy Cloud (order / one-voice gates)")
     ap.add_argument("--no-voice-gate", action="store_true", help="skip the one-voice gate (voice_gate.py: voice in rests, two voices, silent notes); it runs by default when the pyannote environment ($PYANNOTE_PYTHON) exists")
     ap.add_argument("--vocal-over-bed-db", type=float, default=4.0)
@@ -135,8 +136,12 @@ def main() -> int:
         return 1
 
     placed_info = os.path.join(out, "placed.json")
-    if run([PY, vc, "place", "--local", "--plan", plan, "--out-dir", out, "--out-info", placed_info, "--out-graph", os.path.join(out, "graph.json")]
-           + (["--warp"] if a.warp else [])).returncode:
+    place_cmd = [PY, vc, "place", "--local", "--plan", plan, "--out-dir", out, "--out-info", placed_info, "--out-graph", os.path.join(out, "graph.json")]
+    if a.warp:
+        place_cmd.append("--warp")
+    if a.warp_min_anchor is not None:
+        place_cmd += ["--warp-min-anchor", str(a.warp_min_anchor)]
+    if run(place_cmd).returncode:
         return 1
     placed = json.load(open(placed_info, encoding="utf-8"))["path"]
 
@@ -157,7 +162,13 @@ def main() -> int:
     timing = run(cmd).returncode
     pitch = run([PY, vc, "pitch", "--clock", clock, "--vocal", placed, "--verify-receipt", receipt, "--receipt", os.path.join(out, "pitch.json")]).returncode
     voice = None
-    pyannote_py = os.environ.get("PYANNOTE_PYTHON", "E:/AI/envs/pyannote/Scripts/python.exe")
+    default_pyannote_env = os.path.abspath(os.path.join(HERE, "..", "..", "envs", "pyannote"))
+    default_pyannote_py = (
+        os.path.join(default_pyannote_env, "Scripts", "python.exe")
+        if os.name == "nt"
+        else os.path.join(default_pyannote_env, "bin", "python")
+    )
+    pyannote_py = os.environ.get("PYANNOTE_PYTHON", default_pyannote_py)
     if not a.no_voice_gate and os.path.exists(pyannote_py):
         voice = run([pyannote_py, os.path.join(HERE, "voice_gate.py"),
                      "--clock", clock, "--vocal", placed, "--receipt", os.path.join(out, "voice-gate.json")]).returncode

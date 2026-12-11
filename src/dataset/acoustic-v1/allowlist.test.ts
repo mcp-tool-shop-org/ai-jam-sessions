@@ -12,6 +12,7 @@ import {
 import {
   copyrightNamesForeignParty,
   titleNamesDifferentPiece,
+  compositionYearFor,
 } from "./allowlist.js";
 import { readMidiTextMeta } from "../../songs/midi/meta.js";
 import { scanLibrary } from "../../songs/library.js";
@@ -41,9 +42,15 @@ describe("derived publishable allowlist (A1)", () => {
     }
   });
 
-  it("loadPublishableSongs returns exactly those eleven", () => {
+  it("loadPublishableSongs returns exactly those eleven with verified composition years", () => {
     const songs = loadPublishableSongs();
     expect(songs.map((s) => s.id)).toEqual([...EXPECTED_PUBLISHABLE_IDS]);
+    for (const song of songs) {
+      const year = compositionYearFor(song.id);
+      expect(year, song.id).toBeGreaterThanOrEqual(1700);
+      expect(year, song.id).toBeLessThanOrEqual(1925);
+    }
+    expect(() => compositionYearFor("unknown-song-id")).toThrow(/missing verified composition_year/);
   });
 });
 

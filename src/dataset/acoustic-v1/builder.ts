@@ -33,6 +33,7 @@ import type { Provenance, Turn } from "../schema.js";
 import type { V1Family, V1Record } from "./schema.js";
 import { V1_SCHEMA_VERSION } from "./schema.js";
 import { loadPublishableSongs, allowlistRow } from "./library.js";
+import { compositionYearFor } from "./allowlist.js";
 
 export { f5DropStats, acousticAssistantContent, acousticComparisonLine, parseAcousticAssistant, round1 } from "./f5-acoustic.js";
 export {
@@ -132,7 +133,7 @@ function provenanceFor(song: SongEntry): Provenance {
     source_type: "downloaded-arrangement",
     composition_title: song.title,
     composer: song.composer ?? "Traditional",
-    composition_year: 1,
+    composition_year: compositionYearFor(song.id),
     composition_pd_status_us: "public_domain",
     composition_pd_status_eu: "public_domain",
     arrangement_creator: row.arranger,

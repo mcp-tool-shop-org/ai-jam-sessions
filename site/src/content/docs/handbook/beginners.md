@@ -64,7 +64,7 @@ Claude will use the `play_song` tool to play Beethoven's Fur Elise through your 
 
 > "What songs do you know? Show me jazz songs."
 
-Claude will use `list_songs` to browse the 120-song library. Try asking about a specific song for its full musical analysis.
+Claude will use `list_songs` to browse the 109-song library. Try asking about a specific song for its full musical analysis.
 
 ### 5. Try the CLI directly
 
@@ -98,7 +98,7 @@ ai-jam-sessions stats
 
 - **[Getting Started](../getting-started/)** — Full installation and CLI reference
 - **[Instruments](../instruments/)** — All six sound engines, piano voices, and guitar presets
-- **[Songs and Genres](../songs-and-genres/)** — The 120-song library and annotation workflow
+- **[Songs and Genres](../songs-and-genres/)** — The 109-song library and annotation workflow
 - **[MCP Tools](../mcp-tools/)** — Complete tool reference
 - **[Browser Cockpit](../browser-cockpit/)** — The visual keyboard, tuning lab, and practice journal
 

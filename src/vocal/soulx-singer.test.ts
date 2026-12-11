@@ -16,6 +16,7 @@ import {
   killProcessTreeSync,
   renderSoulxLead,
   resolveSoulxDeadlineMs,
+  resolveSoulxDefaults,
   soulxProgressNotification,
   type SoulxProgressEvent,
 } from "./soulx-singer.js";
@@ -128,7 +129,7 @@ describe("soulx-singer bridge", () => {
   });
 
   it("auto-discovers the default SoulX example prompt when nothing is configured", async () => {
-    const root = process.env.SOULX_ROOT ?? "E:/AI/SoulX-Singer";
+    const { soulxRoot: root } = resolveSoulxDefaults();
     const exampleWav = join(root, "example", "audio", "en_prompt.mp3");
     const exampleMeta = join(root, "example", "audio", "en_prompt.json");
 
@@ -707,5 +708,35 @@ describe("soulx-singer cancellation, deadlines, tree kill, and progress", () => 
     child3.emit("error", new Error("ENOENT"));
     expect(errs[0]).toContain("ENOENT");
     expect(exit3).toEqual([127]);
+  });
+
+  it("resolveSoulxDefaults resolves cross-platform venv Python paths without hardcoded drive letters", () => {
+    const posix = resolveSoulxDefaults({ SOULX_ROOT: "/opt/soulx" }, "linux", () => false);
+    expect(posix.soulxRoot).toBe("/opt/soulx");
+    expect(posix.pythonExecutable).toBe(join("/opt/soulx", ".venv", "bin", "python"));
+
+    const win = resolveSoulxDefaults({ SOULX_ROOT: "C:\\tools\\soulx" }, "win32", () => false);
+    expect(win.soulxRoot).toBe("C:\\tools\\soulx");
+    expect(win.pythonExecutable).toBe(join("C:\\tools\\soulx", ".venv", "Scripts", "python.exe"));
+
+    // Falls back to the alternate venv layout if present on disk (e.g. WSL/MSYS).
+    const altPosix = resolveSoulxDefaults(
+      { SOULX_ROOT: "/mnt/soulx" },
+      "linux",
+      (p) => p.endsWith("python.exe"),
+    );
+    expect(altPosix.pythonExecutable).toBe(join("/mnt/soulx", ".venv", "Scripts", "python.exe"));
+
+    const altWin = resolveSoulxDefaults(
+      { SOULX_ROOT: "/mnt/soulx" },
+      "win32",
+      (p) => p.endsWith("bin/python") || p.endsWith("bin\\python"),
+    );
+    expect(altWin.pythonExecutable).toBe(join("/mnt/soulx", ".venv", "bin", "python"));
+
+    // Explicit SOULX_PYTHON and default sibling root.
+    const explicit = resolveSoulxDefaults({ SOULX_PYTHON: "/usr/bin/python3" }, "darwin", () => false);
+    expect(explicit.pythonExecutable).toBe("/usr/bin/python3");
+    expect(explicit.soulxRoot.endsWith("SoulX-Singer")).toBe(true);
   });
 });

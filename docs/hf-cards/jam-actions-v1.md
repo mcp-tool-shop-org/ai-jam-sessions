@@ -38,7 +38,7 @@ configs:
 
 # jam-actions-v1
 
-**Schema:** `jam-actions-v1/1.0.0` · **Version:** 1.1.0 · **Records:** 213 (154 train / 59 test, split by song) ·
+**Schema:** `jam-actions-v1/1.0.0` · **Version:** 1.1.1 · **Records:** 213 (154 train / 59 test, split by song) ·
 **Songs:** 11 · **Families:** 9 · **Licence:** CC-BY-SA-3.0-DE ·
 **Source repo:** [mcp-tool-shop-org/ai-jam-sessions](https://github.com/mcp-tool-shop-org/ai-jam-sessions)
 
@@ -194,3 +194,10 @@ line's latest version is.
 - `CITATION.cff` describes this dataset. The 1.0.0 file's abstract carried the previous working
   corpus's numbers (371 records, 27 pieces); the record itself, its card and its checksums were
   correct.
+
+## What changed in 1.1.1
+
+- Metadata erratum fix: replaced placeholder `provenance.composition_year: 1` across all 213 records
+  with verified composition / first-publication years (Bach 1722, Mozart 1788, Beethoven 1810, Joplin
+  1899–1909) and tightened `ProvenanceSchema` (`min(1000)`). All tool-use traces, measurements,
+  splits and gold labels are byte-identical to 1.1.0.

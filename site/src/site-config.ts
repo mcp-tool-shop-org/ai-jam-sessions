@@ -2,7 +2,7 @@ import type { SiteConfig } from '@mcptoolshop/site-theme';
 
 export const config: SiteConfig = {
   title: 'AI Jam Sessions',
-  description: 'Two public-domain hymns, sung by a synthetic voice on the beat and measured before they were called a mix, from an MCP server that teaches AI to play piano and guitar, and to sing.',
+  description: 'Three public-domain hymns, sung by a synthetic voice on the beat and measured before they were called a mix, from an MCP server that teaches AI to play piano and guitar, and to sing.',
   logoBadge: '♪',
   brandName: 'AI Jam Sessions',
   repoUrl: 'https://github.com/mcp-tool-shop-org/ai-jam-sessions',

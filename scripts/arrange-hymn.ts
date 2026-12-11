@@ -41,7 +41,7 @@ const model = opt("model", "moonshotai/kimi-k3")!;
 const maxTokens = Number(opt("max-tokens", "200000"));
 const spend = args.includes("--yes");
 const compileOnly = args.includes("--compile");
-const lilypond = process.env.LILYPOND ?? "E:/AI/si-jam-work/tools/lilypond-2.24.4/bin/lilypond.exe";
+const lilypond = process.env.LILYPOND ?? "lilypond";
 
 const hymn = songId ? getHymn(songId) : undefined;
 if (!hymn) {

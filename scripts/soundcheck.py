@@ -31,7 +31,7 @@ trustworthy when the aligner confirms that date.
 
     python scripts/soundcheck.py clock   --song scores/america-the-beautiful.score-clock.v1.json --out tmp/soundcheck/america/clock.json
     python scripts/soundcheck.py render  --clock tmp/soundcheck/america/clock.json --takes 3 --out-dir tmp/soundcheck/america \\
-        --prompt-wav E:/AI/SoulX-Singer/example/audio/en_prompt.mp3 --prompt-meta E:/AI/SoulX-Singer/example/audio/en_prompt.json
+        --prompt-wav "$SOULX_ROOT/example/audio/en_prompt.mp3" --prompt-meta "$SOULX_ROOT/example/audio/en_prompt.json"
     python scripts/soundcheck.py analyze --clock tmp/soundcheck/america/clock.json --takes "tmp/soundcheck/america/take-*/take-48k.wav" \\
         --aligner --receipt tmp/soundcheck/america/soundcheck.json
 
@@ -340,8 +340,18 @@ def analyze(clock: dict, take_paths: list[str], song: dict | None, confidence: f
 
 # ─── Rendering (the one step that needs the GPU) ───────────────────────────
 
-def soulx_python() -> str:
-    return os.environ.get("SOULX_PYTHON") or os.path.join(os.environ.get("SOULX_ROOT", "E:/AI/SoulX-Singer"), ".venv", "Scripts", "python.exe")
+def soulx_python(platform_name: str | None = None) -> str:
+    explicit = os.environ.get("SOULX_PYTHON")
+    if explicit:
+        return explicit
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.environ.get("SOULX_ROOT") or os.path.abspath(os.path.join(here, "..", "..", "SoulX-Singer"))
+    win_py = os.path.join(root, ".venv", "Scripts", "python.exe")
+    posix_py = os.path.join(root, ".venv", "bin", "python")
+    is_win = (platform_name or os.name) == "nt"
+    if is_win:
+        return win_py if os.path.isfile(win_py) or not os.path.isfile(posix_py) else posix_py
+    return posix_py if os.path.isfile(posix_py) or not os.path.isfile(win_py) else win_py
 
 
 def render(clock_path: str, takes: int, out_dir: str, prompt_wav: str, prompt_meta: str) -> list[str]:

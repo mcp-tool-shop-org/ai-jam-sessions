@@ -1,6 +1,6 @@
 """The one-voice gate: where a placed vocal has voice it should not, and none where it should.
 
-    E:/AI/envs/pyannote/Scripts/python.exe scripts/voice_gate.py --clock scores/<song>.score-clock.v1.json \
+    $PYANNOTE_PYTHON scripts/voice_gate.py --clock scores/<song>.score-clock.v1.json \
         --vocal <run>/placed-local.wav --receipt <run>/voice-gate.json [--device cpu|cuda]
 
 A speech-segmentation model (pyannote/segmentation-3.0, MIT; gated on Hugging Face, so
@@ -17,7 +17,7 @@ rests). Against the score clock it reports three things:
     take's echo, singing over each other).
   - a silent note: a sung note the model hears no voice in.
 
-It needs its own environment (E:/AI/envs/pyannote: torch 2.11 + torchaudio 2.11 cu130,
+It needs its own environment ($PYANNOTE_PYTHON, default ../envs/pyannote: torch 2.11 + torchaudio 2.11,
 pyannote.audio 4.0.7), so it never disturbs the SoulX-Singer one. Audio reaches the
 model as a waveform, never through pyannote's file decoder. Exit 0 when nothing is
 flagged, 1 when something is (with the list), 2 on bad input.

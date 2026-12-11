@@ -66,5 +66,5 @@ warning goes away.
 
 Everything user-created is under `~/.ai-jam-sessions/` — `songs/` (imports and additions),
 `voices/` (tunings), `journal/` (practice journal, one markdown file per day). Deleting a
-file there resets that one thing; the 120-song library ships inside the package and is
+file there resets that one thing; the 109-song library's annotations and 15 redistributable MIDIs ship inside the package and are
 never modified.

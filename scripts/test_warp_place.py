@@ -78,3 +78,26 @@ def test_a_run_falls_silent_after_its_last_note_and_release():
     stop = 1.6 + vc.WARP_RELEASE_S
     assert np.abs(out[int(1.0 * SR):int(1.5 * SR)]).min() > 0.4
     assert np.abs(out[int((stop + 0.01) * SR):]).max() == 0.0
+
+
+def test_sub_beat_dotted_notes_record_unpinned_elasticity_flag():
+    take = np.ones((int(4.0 * SR), 1)) * 0.4
+    plan = {
+        "total_samples": int(4.0 * SR),
+        "cuts": [
+            dict(cut(0, "A", 0.4, 0.5, 1.0, 0.0), t_sec=0.5),
+            dict(cut(1, "A", 1.0, 1.05, 1.2, 0.02), t_sec=1.05),
+            dict(cut(2, "A", 1.2, 1.25, 2.0, 0.0), t_sec=1.25),
+        ],
+    }
+    clock = {
+        "events": [
+            {"id": "v00", "t_sec": 0.5, "dur_sec": 0.55},
+            {"id": "v01", "t_sec": 1.05, "dur_sec": 0.15},  # < 0.25 s sixteenth note
+            {"id": "v02", "t_sec": 1.25, "dur_sec": 0.65},
+        ]
+    }
+    _, joins = vc.place_warp(plan, {"A": take}, SR, clock, min_anchor_s=0.25)
+    by_id = {j["id"]: j["pinned"] for j in joins}
+    assert by_id == {"v00": True, "v01": False, "v02": True}
+

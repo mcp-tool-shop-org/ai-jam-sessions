@@ -1,6 +1,6 @@
 """Tests for the vocal sound check (pytest; no GPU, no SoulX, synthetic audio only).
 
-    E:/AI/SoulX-Singer/.venv/Scripts/python -m pytest scripts/test_soundcheck.py -q
+    python -m pytest scripts/test_soundcheck.py -q
 
 The takes here are synthetic vowels placed at KNOWN offsets from the score, so
 every number the sound check reports has an exact expected answer. The detector

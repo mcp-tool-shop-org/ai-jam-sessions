@@ -293,12 +293,12 @@ describe("public package write", () => {
       expect(result.n).toBe(213);
       expect(result.outDir).toBe(dir);
       const version = readFileSync(join(dir, "VERSION"), "utf8");
-      expect(version).toBe("1.1.0\n");
+      expect(version).toBe("1.1.1\n");
       const checksums = readFileSync(join(dir, "checksums.sha256"), "utf8");
       expect(checksums.endsWith("\n")).toBe(true);
       expect(checksums.trim().split("\n")).toHaveLength(result.checksums);
       expect(checksums.split("\n").find((line) => line.endsWith("  VERSION"))).toBe(
-        `${sha256Text("1.1.0\n")}  VERSION`,
+        `${sha256Text("1.1.1\n")}  VERSION`,
       );
       const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as {
         dataset_name: string;
@@ -306,13 +306,13 @@ describe("public package write", () => {
         version: string;
       };
       expect(manifest.dataset_name).toBe("jam-actions-v1");
-      expect(manifest.version).toBe("1.1.0");
+      expect(manifest.version).toBe("1.1.1");
       expect(manifest.record_count).toBe(213);
       expect(readFileSync(join(dir, "README.md"), "utf8")).toBe(readCardOrHalt(spec("v1").cardPath));
       const zenodo = JSON.parse(readFileSync(join(dir, "zenodo-metadata.json"), "utf8")) as {
         metadata: { version: string; upload_type: string };
       };
-      expect(zenodo.metadata.version).toBe("1.1.0");
+      expect(zenodo.metadata.version).toBe("1.1.1");
       expect(zenodo.metadata.upload_type).toBe("dataset");
     } finally {
       rmSync(dir, { recursive: true, force: true });

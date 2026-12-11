@@ -47,6 +47,31 @@ export const EXPECTED_PUBLISHABLE_IDS = [
   "the-entertainer",
 ] as const;
 
+/** Verified composition / first-publication years for every allowlisted song. */
+export const VERIFIED_COMPOSITION_YEARS: Readonly<Record<string, number>> = {
+  "america-the-beautiful": 1882,
+  "bach-prelude-c-major-bwv846": 1722,
+  "bethena": 1905,
+  "clair-de-lune": 1905,
+  "elite-syncopations": 1902,
+  "fur-elise": 1810,
+  "maple-leaf-rag": 1899,
+  "mozart-k545-mvt1": 1788,
+  "peacherine-rag": 1901,
+  "pineapple-rag": 1908,
+  "solace": 1909,
+  "the-easy-winners": 1901,
+  "the-entertainer": 1902,
+};
+
+export function compositionYearFor(songId: string): number {
+  const year = VERIFIED_COMPOSITION_YEARS[songId];
+  if (typeof year !== "number" || !Number.isInteger(year) || year < 1000 || year > 2100) {
+    throw new Error(`provenance: missing verified composition_year for ${songId}`);
+  }
+  return year;
+}
+
 export interface AllowlistRow {
   id: string;
   downloadUrl: string;

@@ -32,6 +32,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -43,8 +44,17 @@ sys.path.insert(0, HERE)
 import onset_aligner  # noqa: E402
 import vocal_clock as vc  # noqa: E402
 
-OMNI_DIR = os.environ.get("QWEN_OMNI_DIR", "E:/AI-Models/Qwen3-Omni-30B-A3B-Instruct-GGUF")
-LLAMA_SERVER = os.environ.get("LLAMA_SERVER", "E:/AI/llama.cpp/llama-server.exe")
+_WORKSPACE = os.path.abspath(os.path.join(HERE, "..", ".."))
+_DEFAULT_LLAMA_BIN = "llama-server.exe" if os.name == "nt" else "llama-server"
+OMNI_DIR = os.environ.get(
+    "QWEN_OMNI_DIR",
+    os.path.join(_WORKSPACE, "AI-Models", "Qwen3-Omni-30B-A3B-Instruct-GGUF"),
+)
+LLAMA_SERVER = (
+    os.environ.get("LLAMA_SERVER")
+    or shutil.which("llama-server")
+    or os.path.join(_WORKSPACE, "llama.cpp", _DEFAULT_LLAMA_BIN)
+)
 MODEL = "Qwen3-Omni-30B-A3B-Instruct-Q4_K_M.gguf"
 MMPROJ = "mmproj-Qwen3-Omni-30B-A3B-Instruct-Q8_0.gguf"
 PROMPT = ("This is an isolated sung vocal from a hymn. Transcribe exactly the words that are sung, "

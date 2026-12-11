@@ -18,6 +18,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPublishableSongs } from "./library.js";
 import { buildAcousticTake, testSongIds, type V1BuildOpts } from "./builder.js";
+import { PROBE_PUBLIC_VERSION } from "./generate-public.js";
 import { keepFromApplied, type F5Kept } from "./f5-acoustic.js";
 import type { SongEntry } from "../../songs/types.js";
 import type { V1Record } from "./schema.js";
@@ -154,7 +155,7 @@ export function writeProbeCorpus(outDir?: string, opts: V1BuildOpts = {}): { n: 
   writeFileSync(join(dest, "manifest.json"), JSON.stringify({
     dataset_name: "jam-actions-v1-probe",
     schema_version: PROBE_SCHEMA_VERSION,
-    version: "1.0.0",
+    version: PROBE_PUBLIC_VERSION,
     record_count: records.length,
     bands: ["onset_in", "onset_out", "cents_in", "cents_out"],
     onset_tol_ms: ONSET_TOL_MS,

@@ -5,6 +5,24 @@ All notable changes to AI Jam Sessions will be documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [2.10.4] - 2026-12-11
+
+### Changed — supply-chain, CI, cockpit test coverage, and state resilience
+- Switch `vocal-synth-engine` from a pinned GitHub commit tarball to published `@mcptoolshop/vocal-synth-engine@^1.1.5` on npm using public subpath exports (`/engine/live`, `/engine/streaming`, `/preset/loader`, `/phonemize`) (#144).
+- Enforce `--audit-level high` dependency checks across root (`pnpm-lock.yaml`), `apps/cockpit` (`pnpm-lock.yaml`), and `site/` (`package-lock.json`), register `/apps/cockpit` and `/site` in `.github/dependabot.yml`, extract `scripts/verify-plugin-manifests.ts` with unit tests, and retire the duplicate `pnpm10-install` CI job (-9 billable min/push) (#144).
+- Wire `pnpm test` into `apps/cockpit` CI Job 7 and add unit suites for `persistence.ts` (v1/v2/v3 schema migration), `platform-status.ts`, and `panel-clip.ts` (#144).
+- Harden `src/state-home.ts` so unwritable or read-only `AI_JAM_HOME` mounts fall back gracefully to an ephemeral `os.tmpdir()` directory with a one-time stderr warning (#144).
+
+### Fixed — cross-platform vocal portability and dataset provenance metadata
+- Replace hardcoded Windows `E:/AI/...` and `.venv/Scripts/python.exe` defaults across `src/vocal/soulx-singer.ts`, vocal pipeline scripts (`scripts/`), `spaces/jam-actions-live/`, and `handbook/vocals.md` with cross-platform environment/sibling path resolution, and record sub-beat dotted-note elasticity (`warp_min_anchor_s`, `unpinned_sub_beat_events`) in warp placement receipts.
+- Patch placeholder `provenance.composition_year: 1` across `jam-actions-v1` (bumped to `1.1.1`, 213 records) and `jam-actions-v1-probe` (bumped to `1.0.1`, 24 records) with verified composition/publication years, enforce `composition_year` bounds (`1000..2100`) in `ProvenanceSchema`, and standardize `license: cc-by-sa-3.0` frontmatter across Hugging Face adapter cards.
+
+### Docs & Security — cross-surface sync, translations, CSP, and OpenSSF Silver evidence
+- Reconcile `play_song` engine count (`piano`, `sample`, `vocal`, `tract`, `guitar`), Docker shipped MIDI count (15), hymn count (three), and paired Zenodo DOI badges (`10.5281/zenodo.22961580` for `jam-actions-v0` v0.6.0; `10.5281/zenodo.20279918` for `jam-actions-v1`) across `README.md`, 7 localized READMEs, `docs/docker.md`, `site/`, and GitHub repository metadata.
+- Add `#testing` verification documentation to `README.md` and `handbook/getting-started.md`, add `Content-Security-Policy` headers to `apps/cockpit/index.html` and `site/astro.config.mjs`, and document OpenSSF Best Practices (#17728) Silver evidence in `docs/openssf-silver-evidence.md`.
+
 ## [2.10.3] - 2026-12-08
 
 - security/ci: add OpenSSF Scorecard workflow (#139), harden workflows with commit-pinned actions and immutable draft releases, add zero-CVE Python lockfiles and parser fuzz tests (#140), raise `spaces/jam-actions-live` dependency floors (#141), and add OpenSSF Best Practices badge (#142)
@@ -19,8 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - build(deps): clear the cross-spawn critical and six high advisories (#124)
 - docs+fix: say what a fresh install has, and name the fetch step for withheld songs (#125)
-
-## [Unreleased]
 
 ## [2.10.0] - 2026-11-25
 
