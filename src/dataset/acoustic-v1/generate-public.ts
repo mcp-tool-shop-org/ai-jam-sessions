@@ -21,9 +21,9 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
 
-export const V1_PUBLIC_VERSION = "1.1.0";
+export const V1_PUBLIC_VERSION = "1.1.1";
 /** Probe package version is independent; it does not use F5_DRAWS. */
-const PROBE_PUBLIC_VERSION = "1.0.0";
+export const PROBE_PUBLIC_VERSION = "1.0.1";
 export const ZENODO_CONCEPT_DOI = "10.5281/zenodo.20279918";
 
 export type PublicKind = "v1" | "probe";

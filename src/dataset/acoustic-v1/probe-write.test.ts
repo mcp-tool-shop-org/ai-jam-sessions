@@ -84,7 +84,7 @@ describe("probe corpus write", () => {
       expect(manifest).toEqual({
         dataset_name: "jam-actions-v1-probe",
         schema_version: "jam-actions-v1-probe/1.0.0",
-        version: "1.0.0",
+        version: "1.0.1",
         record_count: 24,
         bands: ["onset_in", "onset_out", "cents_in", "cents_out"],
         onset_tol_ms: 8,

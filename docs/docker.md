@@ -52,7 +52,7 @@ The entrypoint is hardcoded to the server, so CLI commands override it:
 docker run --rm -v ai-jam-data:/data --entrypoint node ghcr.io/mcp-tool-shop-org/ai-jam-sessions dist/cli.js stats
 ```
 
-A fresh container reports 14 songs loaded and 94 not fetched. Those 14 are the songs whose
+A fresh container reports 15 songs loaded and 94 not fetched. Those 15 are the songs whose
 arrangements carry a licence that permits redistribution; the other 94 ship as annotations only,
 and their MIDI is fetched from the site that published each one, under that site's terms:
 

@@ -23,7 +23,7 @@ configs:
 
 # jam-actions-v1-probe
 
-**Schema:** `jam-actions-v1-probe/1.0.0` · **Records:** 24, all `split: test` · **Evaluation only** ·
+**Schema:** `jam-actions-v1-probe/1.0.0` · **Version:** 1.0.1 · **Records:** 24, all `split: test` · **Evaluation only** ·
 **Companion to:** [jam-actions-v1](https://huggingface.co/datasets/mcp-tool-shop/jam-actions-v1)
 
 ## Why it exists
@@ -98,3 +98,9 @@ own concept DOI, [`10.5281/zenodo.22699570`](https://doi.org/10.5281/zenodo.2269
 the jam-actions-v1 concept DOI — the probe is an evaluation companion, not a version of the training
 corpus. An earlier deposit of the same files, record 22675251, was minted as a version under the
 jam-actions-v1 concept by mistake and was deleted on 2026-09-10; its DOI resolves to a tombstone. Do not cite it.
+
+## What changed in 1.0.1
+
+- Metadata erratum fix: replaced placeholder `provenance.composition_year: 1` across all 24 records
+  with verified first-publication years (`the-easy-winners` 1901, `the-entertainer` 1902, `solace`
+  1909). All acoustic measurements, splits and gold labels are byte-identical to 1.0.0.

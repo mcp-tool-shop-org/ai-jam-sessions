@@ -4,7 +4,7 @@ message: "If you use this dataset, please cite it as below."
 type: dataset
 authors:
   - name: "mcp-tool-shop-org"
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-09-09"
 license: "CC-BY-SA-3.0-DE"
 doi: "10.5281/zenodo.20279918"

@@ -102,7 +102,7 @@ describe("writeV1Corpus file output", () => {
     expect(manifest).toEqual({
       dataset_name: "jam-actions-v1",
       schema_version: "jam-actions-v1/1.0.0",
-      version: "1.1.0",
+      version: "1.1.1",
       record_count: 2,
       coverage: { tools: 1, songs: 2, genres: 2, shapes: 1 },
     });
