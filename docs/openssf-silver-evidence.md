@@ -1,6 +1,6 @@
 # OpenSSF Best Practices (#17728) — Silver Evidence & Justification Matrix
 
-This document collects the stable public URLs and technical justifications for advancing **AI Jam Sessions** ([project #17728](https://www.bestpractices.dev/projects/17728)) from Passing (115%) to Silver on the OpenSSF Best Practices Badge Program.
+This document collects the stable public URLs and technical justifications submitted on **2026-12-11** for **AI Jam Sessions** ([project #17728](https://www.bestpractices.dev/projects/17728)) — currently certified **Passing (100%)** and **80% Silver (`180%` tiered)** on the OpenSSF Best Practices Badge Program.
 
 ## 1. Test Invocation (`test_invocation` — Clears Active URL Warning)
 

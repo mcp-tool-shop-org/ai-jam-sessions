@@ -1,9 +1,9 @@
 ---
+library_name: transformers
 base_model:
   - Qwen/Qwen2.5-3B-Instruct
 license: cc-by-sa-3.0
 tags:
-  - peft
   - lora
   - music
   - mcp
@@ -12,6 +12,9 @@ tags:
 datasets:
   - mcp-tool-shop/jam-actions-v1
   - mcp-tool-shop/jam-actions-v1-probe
+language:
+  - en
+pipeline_tag: text-generation
 ---
 
 # jam-actions-v1 adapters, 3B
@@ -86,3 +89,13 @@ carries at least one such base; a non-commercial base is reported as an option, 
 Source repo `experiments/coverage-v1-sft/`: `scripts/train_v1_sft.py`, `scripts/predict_v1.py`,
 `scripts/score_v1.mjs`, the run configs, `RESULTS-r48.md`; the corpus is `datasets/jam-actions-v1`
 at 1.1.0 and formats to `data-4draw/`.
+
+---
+
+## Ecosystem
+
+Built and maintained by the **mcp-tool-shop** studio.
+
+- 🤗 Models, datasets & Spaces: <https://huggingface.co/mcp-tool-shop>
+- 💻 Open-source code: <https://github.com/mcp-tool-shop-org>
+- 🛒 Storefront: <https://mcptoolshop.com>
