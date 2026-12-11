@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const __dir = dirname(fileURLToPath(import.meta.url));
-const REPO = 'E:/AI/ai-jam-sessions';
+const REPO = process.env.AJS_REPO_ROOT ?? join(__dir, '..', '..');
 
 const results = JSON.parse(readFileSync(`${REPO}/experiments/finetune-arc-v2/evals/b1-baseline-results.json`, 'utf8'));
 const recs = readFileSync(`${REPO}/datasets/jam-actions-v0-public/records.jsonl`, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));

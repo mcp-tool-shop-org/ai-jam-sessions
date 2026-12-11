@@ -9,10 +9,10 @@ check; the energy detector in vocal_clock.py becomes the independent cross-check
 
 HubertFA (https://github.com/wolfgitpr/HubertFA, Apache-2.0 code) runs in its own
 environment on ONNX Runtime, so it needs no PyTorch build for the local GPU.
-Defaults, overridable by environment:
+Defaults resolve relative to the workspace parent, overridable by environment:
 
-    HFA_ROOT    E:/AI/HubertFA                         (checkout with .venv)
-    HFA_MODEL   E:/AI-Models/HubertFA/v0.0.7/1218_hfa_model_new_dict/model.onnx
+    HFA_ROOT    ../HubertFA                            (checkout with .venv)
+    HFA_MODEL   ../AI-Models/HubertFA/v0.0.7/1218_hfa_model_new_dict/model.onnx
 
 Its frames are 10 ms, so a boundary is placed to about +/-5 ms at best. The model
 listens through a Chinese HuBERT encoder; English goes through its bundled CMU
@@ -28,8 +28,13 @@ import re
 import shutil
 import subprocess
 
-HFA_ROOT = os.environ.get("HFA_ROOT", "E:/AI/HubertFA")
-HFA_MODEL = os.environ.get("HFA_MODEL", "E:/AI-Models/HubertFA/v0.0.7/1218_hfa_model_new_dict/model.onnx")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_WORKSPACE = os.path.abspath(os.path.join(_HERE, "..", ".."))
+HFA_ROOT = os.environ.get("HFA_ROOT", os.path.join(_WORKSPACE, "HubertFA"))
+HFA_MODEL = os.environ.get(
+    "HFA_MODEL",
+    os.path.join(_WORKSPACE, "AI-Models", "HubertFA", "v0.0.7", "1218_hfa_model_new_dict", "model.onnx"),
+)
 
 # ARPAbet vowels (stress-free, as the CMU dictionary bundled with the model writes them).
 # `ax` is that dictionary's schwa ("the" = dh ax, "a" = ax): without it a word whose

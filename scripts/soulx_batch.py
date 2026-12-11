@@ -14,7 +14,7 @@ soulx_take.py starts a fresh process per take and loads the 2.8 GB checkpoint
 each time. This script loads it once, which is what makes a rented GPU
 (docs/vocal-offrig.md) pay for itself: the takes are seconds each, the load is
 not. Run it with SoulX-Singer's own Python (SOULX_ROOT env, default
-E:/AI/SoulX-Singer; on an offrig pod /workspace/soulx).
+../SoulX-Singer; on an offrig pod /workspace/soulx).
 """
 from __future__ import annotations
 

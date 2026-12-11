@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Render one SoulX-Singer take from a score-clock target, on the local GPU.
 
-    E:/AI/SoulX-Singer/.venv/Scripts/python scripts/soulx_take.py \
+    $PY scripts/soulx_take.py \
         --target tmp/vocal-clock/soulx/target.json \
-        --prompt-wav E:/AI/SoulX-Singer/example/audio/en_prompt.mp3 \
-        --prompt-meta E:/AI/SoulX-Singer/example/audio/en_prompt.json \
+        --prompt-wav "$SOULX_ROOT/example/audio/en_prompt.mp3" \
+        --prompt-meta "$SOULX_ROOT/example/audio/en_prompt.json" \
         --out-dir tmp/vocal-clock/soulx/take-01
 
 Runs `python -m cli.inference` from the SoulX-Singer checkout (SOULX_ROOT env
-overrides E:/AI/SoulX-Singer) in score mode with NO auto_shift, so the
+overrides ../SoulX-Singer) in score mode with NO auto_shift, so the
 pitches are the score's, then resamples the 24 kHz output to the clock's
 48 kHz (polyphase, 2:1, zero-phase) and writes a receipt. The 24 kHz original
 is kept next to it. Timing of the result is judged by vocal_clock.py verify,
@@ -24,7 +24,8 @@ import subprocess
 import sys
 import time
 
-SOULX_ROOT = os.environ.get("SOULX_ROOT", "E:/AI/SoulX-Singer")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+SOULX_ROOT = os.environ.get("SOULX_ROOT", os.path.abspath(os.path.join(_HERE, "..", "..", "SoulX-Singer")))
 
 
 def sha256(path: str) -> str:
