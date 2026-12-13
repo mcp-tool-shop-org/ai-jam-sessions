@@ -39,6 +39,7 @@ import { createSingOnMidiHook, midiNoteToSingable, filterClusterForVoice } from 
 import { createLiveMidiFeedbackHook } from "./teaching/live-midi-feedback.js";
 import { listVocalSynthPresets } from "./vocal-synth-adapter.js";
 import { createLayeredEngine } from "./layered-engine.js";
+import { buildCompassConfig, buildCompassClientConfig } from "./compass.js";
 import { writeMidi } from "midi-file";
 import type { VoiceDirective, AsideDirective, PlaybackProgress, ParseWarning, MidiStatus, MidiNote, VmpkConnector } from "./types.js";
 import type { MidiNoteEvent } from "./midi/types.js";
@@ -698,6 +699,22 @@ test("layered engine status reports worst status", () => {
 
   const l3 = createLayeredEngine([makeStub("connected"), makeStub("connecting")]);
   assert(l3.status() === "connecting", "should report connecting");
+});
+
+// ─── Tool Compass (v2.6+) progressive discovery ─────────────────────────────
+console.log("\nTool Compass progressive discovery:");
+test("buildCompassConfig emits jam-studio 4-server bundle and solo npu config", () => {
+  const studio = buildCompassConfig();
+  assert(Object.keys(studio.backends).length === 4, "jam-studio should define 4 backends");
+  assert(studio.backends.jam.category === "music", "jam backend category should be music");
+  assert(studio.compass_inline_schemas_top_n === 2, "2-hop inline schemas should default to 2");
+
+  const soloNpu = buildCompassConfig({ mode: "solo", embedder: "npu", local: true });
+  assert(Object.keys(soloNpu.backends).length === 1, "solo mode should define only jam backend");
+  assert(soloNpu.ollama_url === "http://127.0.0.1:11491", "npu should target 127.0.0.1:11491");
+
+  const vscodeClient = buildCompassClientConfig({ client: "vscode", runner: "npx" });
+  assert("mcp" in vscodeClient, "vscode client config should use top-level 'mcp.servers' wrapper");
 });
 
 // ─── Summary ────────────────────────────────────────────────────────────────

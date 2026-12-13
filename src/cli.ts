@@ -85,6 +85,13 @@ import {
   type ResolvedPracticeLoopConfig,
   type PracticePassResult,
 } from "./practice-loop.js";
+import {
+  COMPASS_HELP_TEXT,
+  buildCompassClientConfig,
+  buildCompassConfig,
+  parseCompassCliArgs,
+  writeCompassConfigFile,
+} from "./compass.js";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -1709,6 +1716,7 @@ Commands:
   library                    Show library progress (⬇ = annotated, MIDI not fetched)
   library fetch              Fetch withheld MIDI from each song's recorded source (--accept-source-terms)
   ports                      List MIDI output ports
+  compass [options]          Generate Tool Compass (v2.6+) progressive MCP gateway config
   generate-song              Full-song generator side door (ACE-Step / DiffRhythm / YuE — not MIDI-locked)
   version                    Show version
   help                       Show this help
@@ -1894,6 +1902,52 @@ function getFlag(args: string[], flag: string): string | null {
   return args[idx + 1];
 }
 
+function cmdCompass(args: string[]): void {
+  let parsed: ReturnType<typeof parseCompassCliArgs>;
+  try {
+    parsed = parseCompassCliArgs(args);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    halt(1);
+  }
+
+  if (parsed.help) {
+    console.log(COMPASS_HELP_TEXT);
+    return;
+  }
+
+  const gatewayConfig = buildCompassConfig({
+    mode: parsed.mode,
+    servers: parsed.servers,
+    embedder: parsed.embedder,
+    embedUrl: parsed.embedUrl,
+    embedModel: parsed.embedModel,
+    inlineSchemasTopN: parsed.inlineSchemasTopN,
+    local: parsed.local,
+  });
+
+  let resolvedConfigPath = "./compass_config.json";
+  if (parsed.outPath) {
+    resolvedConfigPath = writeCompassConfigFile(parsed.outPath, gatewayConfig);
+    if (!parsed.client) {
+      console.log(`Wrote Tool Compass config (${Object.keys(gatewayConfig.backends).join(", ")}) to ${resolvedConfigPath}`);
+      return;
+    }
+  }
+
+  if (parsed.client) {
+    const clientSnippet = buildCompassClientConfig({
+      client: parsed.client,
+      runner: parsed.runner,
+      configPath: resolvedConfigPath,
+    });
+    console.log(JSON.stringify(clientSnippet, null, 2));
+    return;
+  }
+
+  console.log(JSON.stringify(gatewayConfig, null, 2));
+}
+
 async function dispatch(args: string[], libraryDir: string): Promise<void> {
   const command = args[0] ?? "help";
 
@@ -1950,6 +2004,9 @@ async function dispatch(args: string[], libraryDir: string): Promise<void> {
       break;
     case "ports":
       cmdPorts();
+      break;
+    case "compass":
+      cmdCompass(args.slice(1));
       break;
     case "generate-song":
       cmdGenerateSong(args.slice(1));

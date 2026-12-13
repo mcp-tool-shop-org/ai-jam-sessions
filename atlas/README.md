@@ -1,25 +1,25 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2026-12-08 from commit 7190c33 by Atlas 1.28.0.
+Mapped at 2026-12-13 from commit b56652c by Atlas 1.28.0.
 
 ## What this is
 
-14 parts, mostly JSON data (1555 files) and Markdown (357); code in TypeScript (629), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
+14 parts, mostly TypeScript (637 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
 
-## What changed since 2026-12-05 (9d60dbf)
+## What changed since 2026-12-08 (7190c33)
 
-- CI runs 2 more files than before.
-- Deploy site to GitHub Pages now also starts on a pull request to main touching 3 paths.
-- Release now also starts when a tag matching `v*` is pushed.
-- And 2 more changes to doors.
-- .github/requirements-hf.txt is now read by .github/workflows/publish-jam-actions-v0.yml, .github/workflows/push-adapters-hf.yml and .github/workflows/push-jam-actions-v0-hf.yml.
-- CHANGELOG.md is now also read by .github/workflows/release.yml.
-- 5 files added, 3 removed and 35 changed content, across 7 parts.
+- CI runs 8 more files than before.
+- Release runs 7 more files than before.
+- apps/cockpit/ is now read by README.es.md, README.fr.md, README.hi.md, README.it.md, README.ja.md, README.md, README.pt-BR.md, README.zh.md, docs/openssf-silver-evidence.md and site/src/content/docs/handbook/getting-started.md.
+- datasets/jam-actions-v0-public/records.jsonl is now also read by spaces/jam-actions-live/extract-demo-data.mjs.
+- experiments/finetune-arc-v2/evals/ is now also read by spaces/jam-actions-live/gen-divergence.mjs.
+- And 5 more new writers and readers of places.
+- 9 files added and 784 changed content, across 11 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push to main touching 21 paths; or by hand. Runs src/mcp-server.ts, src/smoke.ts, apps/cockpit/src/ and 367 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 80 more; checks scripts/analysis-chords.ts, scripts/analysis-patterns.ts, scripts/analysis-sections.ts and 60 more; packs LICENSE, README.md, logo.png and 438 more into an image.
-2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 373 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 82 more; packs LICENSE, README.md, logo.png and 438 more into an image.
+1. **CI.** On a pull request; on a push to main touching 21 paths; or by hand. Runs scripts/verify-plugin-manifests.ts, src/mcp-server.ts, src/smoke.ts and 412 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 79 more; checks scripts/analysis-chords.ts, scripts/analysis-patterns.ts, scripts/analysis-sections.ts and 60 more; packs LICENSE, README.md, logo.png and 440 more into an image.
+2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 381 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more; packs LICENSE, README.md, logo.png and 440 more into an image.
 3. **Deploy site to GitHub Pages.** On a pull request to main touching 3 paths; on a push to main touching 3 paths; or by hand. Runs apps/cockpit/src/, apps/cockpit/vite.config.ts, site/astro.config.mjs and 3 more.
 4. **Publish jam-actions-v0.** By hand. Runs scripts/check-release-gate.ts, scripts/verify-public-package-checksums.ts and src/dataset/published-evidence.test.ts.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 19 * * 6`), Saturday at 19:41 UTC; or by hand. Runs no file this map can see.
@@ -32,7 +32,7 @@ Mapped at 2026-12-08 from commit 7190c33 by Atlas 1.28.0.
 
 ## What happens through CI
 
-1. The workflow runs apps/cockpit/src/ and apps/cockpit/vite.config.ts in cockpit, 9 files in experiments, 4 files in scripts, and 79 files in src; it builds 83 files in src; it checks 5 files in scripts; it packs 7 files in the repository root, src/ in src, samples/vocal/ in samples, and songs/library/ in songs into an image.
+1. The workflow runs apps/cockpit/src/ and apps/cockpit/vite.config.ts in cockpit, 9 files in experiments, 5 files in scripts, and 79 files in src; it builds 82 files in src; it checks 5 files in scripts; it packs 7 files in the repository root, src/ in src, samples/vocal/ in samples, and songs/library/ in songs into an image.
    1. Inside src/mcp-server.ts, `main` does, in order: `shouldSuperviseStdio`, `userSongsDir`, `initializeFromLibrary`, `serverStatePath` and `openRpcOutputStream`.
    2. Or, when `shouldSuperviseStdio()`, `main` does `runStdioSupervisor` instead.
 2. It writes to datasets/jam-actions-v1/PROVENANCE-NOTE.md, datasets/jam-actions-v1/README.md, datasets/jam-actions-v1/checksums.sha256, datasets/jam-actions-v1/coverage.json, datasets/jam-actions-v1/manifest.json, datasets/jam-actions-v1/records/, datasets/jam-actions-v1/records.jsonl and datasets/jam-actions-v1/splits.json.
@@ -44,7 +44,7 @@ Mapped at 2026-12-08 from commit 7190c33 by Atlas 1.28.0.
 
 ## The other doors
 
-**Release** runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 373 more, builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 82 more, packs LICENSE, README.md, logo.png and 438 more into an image, writes to datasets/jam-actions-v1/PROVENANCE-NOTE.md, datasets/jam-actions-v1/README.md, datasets/jam-actions-v1/checksums.sha256, datasets/jam-actions-v1/coverage.json, datasets/jam-actions-v1/manifest.json, datasets/jam-actions-v1/records/, datasets/jam-actions-v1/records.jsonl and datasets/jam-actions-v1/splits.json, publishes to npm and a container image, and creates a GitHub release on a tag push.
+**Release** runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 381 more, builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more, packs LICENSE, README.md, logo.png and 440 more into an image, writes to datasets/jam-actions-v1/PROVENANCE-NOTE.md, datasets/jam-actions-v1/README.md, datasets/jam-actions-v1/checksums.sha256, datasets/jam-actions-v1/coverage.json, datasets/jam-actions-v1/manifest.json, datasets/jam-actions-v1/records/, datasets/jam-actions-v1/records.jsonl and datasets/jam-actions-v1/splits.json, publishes to npm and a container image, and creates a GitHub release on a tag push.
 
 **Deploy site to GitHub Pages** runs apps/cockpit/src/, apps/cockpit/vite.config.ts, site/astro.config.mjs and 3 more, reaches src, writes to site/dist, which is not tracked, and deploys the site on a push to main or by hand.
 
@@ -221,6 +221,7 @@ And 2 more pairs.
 - **songs/library/folk/america-the-beautiful.json** is written by scripts/create-america-the-beautiful.ts.
 - **songs/library/folk/america-the-beautiful.mid** is written by scripts/create-america-the-beautiful.ts.
 - **songs/quarantine/** is written by scripts/provenance-audit.ts.
+- **spaces/jam-actions-live/demo_data.json** is written by spaces/jam-actions-live/extract-demo-data.mjs.
 - **spaces/jam-actions-live/divergence.json** is written by spaces/jam-actions-live/gen-divergence.mjs.
 - **src/dataset/tool-schemas.json** is written by scripts/extract-mcp-tool-schemas.ts.
 - **src/vocal/arrangements/source/** holds files written by scripts/arrange-hymn.ts.
@@ -230,7 +231,6 @@ And 2 more pairs.
 People write .github/, plugin/ and the repository root; 59 writes with paths built at run time may land here.
 
 - **experiments/acoustic-sft/runs/** is written by experiments/acoustic-sft/runpod.mjs from inputs this repository does not keep, and by people.
-- **spaces/jam-actions-live/demo_data.json** is written by spaces/jam-actions-live/extract-demo-data.mjs from inputs this repository does not keep, and by people.
 
 ## Where to start
 
@@ -244,20 +244,20 @@ Beside the path, src/mcp-server.ts also calls src/stdio-supervisor.ts and src/st
 
 - 5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.
 - 2 imports could not be resolved: `scripts/cast-kokoro-lock.mjs` imports a path built at run time; `scripts/cast-kokoro-lock.mjs` probes `kokoro-js`, which is not declared.
-- 59 writes and 128 reads use paths built at run time and are not named here.
+- 59 writes and 127 reads use paths built at run time and are not named here.
 - 29 writes go to places this repository does not track, so they are not listed as generated.
-- 117 writes and 408 reads go to a path their caller passes, not to this repository.
-- 1 write and 19 reads go to the directory the command is run in, not to this repository.
+- 121 writes and 412 reads go to a path their caller passes, not to this repository.
+- 1 write and 18 reads go to the directory the command is run in, not to this repository.
 - 3 writes and 11 reads go to the home directory (.ssh/), not to this repository.
-- 8 writes and 4 reads go to a temporary directory, not to this repository.
-- 1 write and 1 read go to the home directory (.ai-jam-sessions/) or a path their caller passes, not to this repository.
+- 9 writes and 4 reads go to a temporary directory, not to this repository.
 - 1 read goes to the directory the command is run in (tmp/) or a path its caller passes, not to this repository.
+- 1 write goes to the home directory (.ai-jam-sessions) or a path its caller passes, not to this repository.
 - 1 write goes to a temporary directory or a path its caller passes, not to this repository.
 - 17 commands are built at run time and not followed, 2 of them in tests.
 - There is a docker-compose.yml that no workflow runs; what deploys from it does so from outside this repository, and is not on this page.
 - There is a Hugging Face Space under spaces/jam-actions-live/; what ships from it goes from outside this repository, and is not on this page.
-- CI runs or checks 534 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 534.
-- Release runs or checks 469 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 469.
+- CI runs or checks 542 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 542.
+- Release runs or checks 476 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 476.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

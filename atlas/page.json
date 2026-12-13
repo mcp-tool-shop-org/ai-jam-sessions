@@ -11,13 +11,6 @@
       "writers": [
         "experiments/acoustic-sft/runpod.mjs"
       ]
-    },
-    {
-      "place": "spaces/jam-actions-live/demo_data.json",
-      "untrackedInputs": true,
-      "writers": [
-        "spaces/jam-actions-live/extract-demo-data.mjs"
-      ]
     }
   ],
   "breaks": [
@@ -111,68 +104,76 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 9,
       "assigned": 0,
-      "changed": 35,
+      "changed": 784,
       "moved": 0,
-      "parts": 7,
-      "removed": 3,
+      "parts": 11,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI runs 2 more files than before.",
+        "sentence": "CI runs 8 more files than before.",
         "subjects": [
           ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Deploy site to GitHub Pages now also starts on a pull request to main touching 3 paths.",
-        "subjects": [
-          ".github/workflows/pages.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
+        "sentence": "Release runs 7 more files than before.",
         "subjects": [
           ".github/workflows/release.yml"
         ]
       },
       {
-        "kind": "door",
-        "sentence": "And 2 more changes to doors.",
+        "kind": "landing",
+        "sentence": "apps/cockpit/ is now read by README.es.md, README.fr.md, README.hi.md, README.it.md, README.ja.md, README.md, README.pt-BR.md, README.zh.md, docs/openssf-silver-evidence.md and site/src/content/docs/handbook/getting-started.md.",
+        "subjects": [
+          "apps/cockpit/",
+          "README.es.md",
+          "README.fr.md",
+          "README.hi.md",
+          "README.it.md",
+          "README.ja.md",
+          "README.md",
+          "README.pt-BR.md",
+          "README.zh.md",
+          "docs/openssf-silver-evidence.md",
+          "site/src/content/docs/handbook/getting-started.md"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "datasets/jam-actions-v0-public/records.jsonl is now also read by spaces/jam-actions-live/extract-demo-data.mjs.",
+        "subjects": [
+          "datasets/jam-actions-v0-public/records.jsonl",
+          "spaces/jam-actions-live/extract-demo-data.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "experiments/finetune-arc-v2/evals/ is now also read by spaces/jam-actions-live/gen-divergence.mjs.",
+        "subjects": [
+          "experiments/finetune-arc-v2/evals/",
+          "spaces/jam-actions-live/gen-divergence.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 5 more new writers and readers of places.",
         "subjects": []
       },
       {
-        "kind": "landing",
-        "sentence": ".github/requirements-hf.txt is now read by .github/workflows/publish-jam-actions-v0.yml, .github/workflows/push-adapters-hf.yml and .github/workflows/push-jam-actions-v0-hf.yml.",
-        "subjects": [
-          ".github/requirements-hf.txt",
-          ".github/workflows/publish-jam-actions-v0.yml",
-          ".github/workflows/push-adapters-hf.yml",
-          ".github/workflows/push-jam-actions-v0-hf.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "CHANGELOG.md is now also read by .github/workflows/release.yml.",
-        "subjects": [
-          "CHANGELOG.md",
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "5 files added, 3 removed and 35 changed content, across 7 parts.",
+        "sentence": "9 files added and 784 changed content, across 11 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9d60dbf44328e07e4e77a157b634a56b5dffbae4",
-      "generatedAt": "2026-12-05T18:43:36.934Z"
+      "commit": "7190c3301f3d8ebd8366484da2be746e0516df56",
+      "generatedAt": "2026-12-08T00:41:56.984Z"
     },
     "unchanged": false
   },
@@ -199,9 +200,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 5,
-  "commit": "7190c3301f3d8ebd8366484da2be746e0516df56",
+  "commit": "b56652c36b281719afcaeb86e7fc42f41a4c84ca",
   "defaultBranch": "main",
-  "derived": "14 parts, mostly JSON data (1555 files) and Markdown (357); code in TypeScript (629), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
+  "derived": "14 parts, mostly TypeScript (637 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
   "doors": [
     {
       "builds": [
@@ -220,7 +221,6 @@
         "src/audio/db.ts",
         "src/audio/defects.ts",
         "src/cancel.ts",
-        "src/chord-detect.ts",
         "src/compose/bws-judge-text.ts",
         "src/compose/bws.ts",
         "src/compose/compose-panel-tool.ts",
@@ -326,7 +326,7 @@
         {
           "boundary": "cockpit",
           "depth": 0,
-          "files": 34
+          "files": 38
         },
         {
           "boundary": "experiments",
@@ -341,15 +341,16 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 72
+          "files": 74
         },
         {
           "boundary": "src",
           "depth": 0,
-          "files": 432
+          "files": 434
         }
       ],
       "runs": [
+        "scripts/verify-plugin-manifests.ts",
         "src/mcp-server.ts",
         "src/smoke.ts",
         "apps/cockpit/src/",
@@ -445,8 +446,8 @@
         "src/vocal/g2p.stage4.test.ts",
         "src/vocal/g2p.test.ts"
       ],
-      "runsCount": 370,
-      "runsMore": 367,
+      "runsCount": 379,
+      "runsMore": 412,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -490,7 +491,6 @@
         "src/dataset/acoustic/generate-corpus.ts",
         "src/dataset/acoustic/index.ts",
         "src/dataset/acoustic/phrases.ts",
-        "src/dataset/acoustic/release-adapter.ts",
         "src/dataset/derived-content.ts",
         "src/dataset/enrichment.ts",
         "src/dataset/eval/annotation-grounding-tool.ts",
@@ -576,7 +576,7 @@
         {
           "boundary": "cockpit",
           "depth": 0,
-          "files": 28
+          "files": 34
         },
         {
           "boundary": "experiments",
@@ -591,12 +591,12 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 20
+          "files": 22
         },
         {
           "boundary": "src",
           "depth": 0,
-          "files": 432
+          "files": 434
         }
       ],
       "runs": [
@@ -604,13 +604,13 @@
         "apps/cockpit/src/capture.test.ts",
         "apps/cockpit/src/clipboard.test.ts",
         "apps/cockpit/src/gesture.test.ts",
+        "apps/cockpit/src/panel-clip.test.ts",
+        "apps/cockpit/src/persistence.test.ts",
+        "apps/cockpit/src/platform-status.test.ts",
         "apps/cockpit/src/preview.test.ts",
         "apps/cockpit/src/pure-logic.test.ts",
         "apps/cockpit/src/ruler.test.ts",
         "apps/cockpit/src/salamander-logic.test.ts",
-        "apps/cockpit/src/state.test.ts",
-        "apps/cockpit/src/time.test.ts",
-        "apps/cockpit/src/transport.test.ts",
         "experiments/_template/task.test.ts",
         "experiments/acoustic-sft/eval.test.ts",
         "experiments/acoustic-sft/runpod.test.ts",
@@ -628,6 +628,7 @@
         "scripts/library-write-guard.test.ts",
         "scripts/prune-salamander.test.ts",
         "scripts/salamander-prune-plan.test.ts",
+        "scripts/verify-plugin-manifests.test.ts",
         "scripts/verify-public-package-checksums.test.ts",
         "src/analysis/analyze.test.ts",
         "src/analysis/baseline.test.ts",
@@ -708,8 +709,8 @@
         "src/vocal/g2p.stage4.test.ts",
         "src/vocal/g2p.test.ts"
       ],
-      "runsCount": 376,
-      "runsMore": 373,
+      "runsCount": 384,
+      "runsMore": 381,
       "sends": [
         "publishes to npm and a container image",
         "creates a GitHub release on a tag push"
@@ -734,7 +735,7 @@
         {
           "boundary": "cockpit",
           "depth": 0,
-          "files": 34
+          "files": 38
         },
         {
           "boundary": "site",
@@ -903,7 +904,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 86
+          "files": 87
         }
       ],
       "runs": [
@@ -929,7 +930,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 87
+          "files": 88
         }
       ],
       "runs": [
@@ -1733,6 +1734,12 @@
       ]
     },
     {
+      "place": "spaces/jam-actions-live/demo_data.json",
+      "writers": [
+        "spaces/jam-actions-live/extract-demo-data.mjs"
+      ]
+    },
+    {
       "place": "spaces/jam-actions-live/divergence.json",
       "writers": [
         "spaces/jam-actions-live/gen-divergence.mjs"
@@ -1752,24 +1759,24 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T00:41:56.984Z",
+  "generatedAt": "2026-12-13T19:30:49.967Z",
   "limits": [
     "5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.",
     "2 imports could not be resolved: `scripts/cast-kokoro-lock.mjs` imports a path built at run time; `scripts/cast-kokoro-lock.mjs` probes `kokoro-js`, which is not declared.",
-    "59 writes and 128 reads use paths built at run time and are not named here.",
+    "59 writes and 127 reads use paths built at run time and are not named here.",
     "29 writes go to places this repository does not track, so they are not listed as generated.",
-    "117 writes and 408 reads go to a path their caller passes, not to this repository.",
-    "1 write and 19 reads go to the directory the command is run in, not to this repository.",
+    "121 writes and 412 reads go to a path their caller passes, not to this repository.",
+    "1 write and 18 reads go to the directory the command is run in, not to this repository.",
     "3 writes and 11 reads go to the home directory (.ssh/), not to this repository.",
-    "8 writes and 4 reads go to a temporary directory, not to this repository.",
-    "1 write and 1 read go to the home directory (.ai-jam-sessions/) or a path their caller passes, not to this repository.",
+    "9 writes and 4 reads go to a temporary directory, not to this repository.",
     "1 read goes to the directory the command is run in (tmp/) or a path its caller passes, not to this repository.",
+    "1 write goes to the home directory (.ai-jam-sessions) or a path its caller passes, not to this repository.",
     "1 write goes to a temporary directory or a path its caller passes, not to this repository.",
     "17 commands are built at run time and not followed, 2 of them in tests.",
     "There is a docker-compose.yml that no workflow runs; what deploys from it does so from outside this repository, and is not on this page.",
     "There is a Hugging Face Space under spaces/jam-actions-live/; what ships from it goes from outside this repository, and is not on this page.",
-    "CI runs or checks 534 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 534.",
-    "Release runs or checks 469 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 469.",
+    "CI runs or checks 542 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 542.",
+    "Release runs or checks 476 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 476.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -1876,13 +1883,13 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 258,
+  "testFiles": 264,
   "testedBy": {
-    "cockpit": 13,
+    "cockpit": 17,
     "experiments": 10,
-    "scripts": 28,
+    "scripts": 29,
     "spaces": 0,
-    "src": 220
+    "src": 222
   },
   "testedCodeParts": 5,
   "unnamedWrites": 59,

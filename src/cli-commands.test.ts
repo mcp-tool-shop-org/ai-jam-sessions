@@ -1141,6 +1141,53 @@ describe("cli.ts — commands through runCli", () => {
     expect(yue.err).toContain("YUE_CMD is set but jam-sessions does not spawn third-party song generators from play. Use the external CLI (coverage-not-run)");
     expect(yue.err).toContain("Hint: Keep this off the MIDI play path.");
   });
+
+  it("compass generates Tool Compass v2.6+ gateway JSON, writes --out, emits --client snippets, and validates flags", async () => {
+    const help = await run(["compass", "--help"]);
+    expect(help.code).toBe(0);
+    expect(help.out).toContain("Usage: ai-jam-sessions compass [options]");
+
+    const printed = await run(["compass", "--mode", "solo", "--embedder", "npu"]);
+    expect(printed.code).toBe(0);
+    const parsedPrinted = JSON.parse(printed.out) as {
+      embedding_provider: string;
+      ollama_url: string;
+      backends: Record<string, unknown>;
+    };
+    expect(parsedPrinted.embedding_provider).toBe("ollama");
+    expect(parsedPrinted.ollama_url).toBe("http://127.0.0.1:11491");
+    expect(Object.keys(parsedPrinted.backends)).toEqual(["jam"]);
+
+    const outPath = join(scratch, "compass_config.json");
+    const wroteOnly = await run(["compass", "--out", outPath]);
+    expect(wroteOnly.code).toBe(0);
+    expect(wroteOnly.out).toContain("Wrote Tool Compass config (jam, voice, humor, intern)");
+    expect(existsSync(outPath)).toBe(true);
+
+    const wroteWithClient = await run([
+      "compass",
+      "--mode",
+      "solo",
+      "--local",
+      "--out",
+      outPath,
+      "--client",
+      "antigravity",
+      "--runner",
+      "npx",
+    ]);
+    expect(wroteWithClient.code).toBe(0);
+    const clientJson = JSON.parse(wroteWithClient.out) as {
+      mcpServers: Record<string, { command: string; args: string[]; env: { TOOL_COMPASS_CONFIG: string } }>;
+    };
+    expect(clientJson.mcpServers["tool-compass"].command).toBe("npx");
+    expect(clientJson.mcpServers["tool-compass"].args).toContain("serve");
+    expect(clientJson.mcpServers["tool-compass"].env.TOOL_COMPASS_CONFIG).toBe(outPath);
+
+    const badFlag = await run(["compass", "--mode", "invalid"]);
+    expect(badFlag.code).toBe(1);
+    expect(badFlag.err).toContain('Unknown --mode: "invalid"');
+  });
 });
 
 describe("cli.ts — real entry", () => {

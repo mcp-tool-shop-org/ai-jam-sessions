@@ -389,6 +389,18 @@ Requires **Node.js 22+** (v2.0.0 raised the floor with `node-web-audio-api` 2.0)
 }
 ```
 
+### Progressive Discovery (`tool-compass` v2.6+)
+
+Exposing all 56 tools at once — or pairing AI Jam Sessions with sibling studio servers ([Voice Soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard), [Sensor Humor](https://github.com/mcp-tool-shop-org/sensor-humor), and [Ollama Intern](https://github.com/mcp-tool-shop-org/ollama-intern-mcp), ~100+ tools combined) — consumes significant prompt schema budget every turn. [`@mcptoolshop/tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) sits in front as a single semantic + keyword gateway (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop inline schemas and native SVG/PNG multimodal passthrough (`view_piano_roll`, `view_scored_piano_roll`, `view_spectrogram`):
+
+```bash
+# Write a 4-server jam-studio gateway config + print your MCP client snippet
+ai-jam-sessions compass --out compass_config.json --client claude
+
+# Or wrap only AI Jam Sessions' 56 tools using Intel NPU embeddings (zero GPU VRAM)
+ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json --client antigravity
+```
+
 ### Docker
 
 Every release also publishes `ghcr.io/mcp-tool-shop-org/ai-jam-sessions`, a slim image that runs
@@ -559,6 +571,7 @@ ai-jam-sessions guitars
 ai-jam-sessions stats
 ai-jam-sessions library
 ai-jam-sessions ports
+ai-jam-sessions compass [--mode <jam-studio|solo>] [--embedder <ollama|npu|openai-compatible|hash>] [--out <file.json>] [--client <claude|antigravity|cursor|vscode>]
 ai-jam-sessions help
 ai-jam-sessions --version
 ```

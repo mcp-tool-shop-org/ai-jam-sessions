@@ -7,6 +7,8 @@ sidebar:
 
 AI Jam Sessions exposes 56 tools and 4 prompt templates through the Model Context Protocol, organized into eight categories.
 
+> **Progressive discovery (`tool-compass` v2.6+):** When running multiple MCP servers together (or driving smaller local models), run `ai-jam-sessions compass --out compass_config.json --client claude` to route all 56 tools — plus optional Voice Soundboard, Sensor Humor, and Ollama Intern backends — behind `@mcptoolshop/tool-compass` (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop schema inlining and native SVG/PNG `ImageContent` passthrough.
+
 ## Learn (10 tools)
 
 Tools for exploring the song library and understanding music.
