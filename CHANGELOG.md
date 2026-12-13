@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-13
+
+### Added — progressive MCP discovery (`tool-compass` v2.6+)
+- Add `src/compass.ts` (`buildCompassConfig`, `buildCompassClientConfig`, `writeCompassConfigFile`, `parseCompassCliArgs`, exported from `@mcptoolshop/ai-jam-sessions`) and the `ai-jam-sessions compass` CLI command to generate `tool-compass` (`v2.6.0+`) semantic gateway manifests and MCP client snippets (`claude`, `antigravity`, `cursor`, `vscode` across `npx`, `uvx`, `python`, and `docker` runners) (#148).
+- Ship both `--mode jam-studio` (bundling AI Jam Sessions' 56 tools with Voice Soundboard, Sensor Humor, and Ollama Intern) and `--mode solo` presets with curated 8-category domain keywords, 2-hop schema inlining (`compass_inline_schemas_top_n: 2`), Intel AI Boost NPU (`--embedder npu` on `127.0.0.1:11491`) and zero-daemon `--embedder hash` profiles, `server_info` discovery hint, and native MCP `ImageContent` passthrough for SVG piano rolls and PNG CQT spectrograms (#148).
+
 ## [2.10.4] - 2026-12-11
 
 ### Changed — supply-chain, CI, cockpit test coverage, and state resilience

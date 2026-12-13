@@ -310,3 +310,30 @@ export type {
   VoiceLeadingMove,
   ParsedChordSymbol,
 } from "./maker/verify-harmony.js";
+
+// Export Tool Compass (v2.6+) semantic MCP gateway & client config generators
+export {
+  COMPASS_MODES,
+  COMPASS_EMBEDDERS,
+  COMPASS_CLIENTS,
+  COMPASS_RUNNERS,
+  JAM_STUDIO_SERVER_IDS,
+  JAM_COMPASS_KEYWORDS,
+  COMPASS_HELP_TEXT,
+  buildCompassConfig,
+  buildCompassClientConfig,
+  writeCompassConfigFile,
+  parseCompassCliArgs,
+} from "./compass.js";
+export type {
+  CompassMode,
+  CompassEmbedder,
+  CompassClient,
+  CompassRunner,
+  JamStudioServerId,
+  CompassStdioBackend,
+  CompassGatewayConfig,
+  BuildCompassConfigOptions,
+  BuildCompassClientConfigOptions,
+  ParsedCompassCliArgs,
+} from "./compass.js";

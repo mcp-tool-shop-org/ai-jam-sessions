@@ -35,7 +35,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "cockpit",
-      "qualifyingSourceCommits": 25,
+      "qualifyingSourceCommits": 27,
       "rebaseline": null
     },
     {
@@ -169,7 +169,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "scripts",
-      "qualifyingSourceCommits": 107,
+      "qualifyingSourceCommits": 109,
       "rebaseline": null
     },
     {
@@ -238,7 +238,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 168,
+      "qualifyingSourceCommits": 170,
       "rebaseline": null
     }
   ],
@@ -256,38 +256,43 @@
         "path": ".gitattributes"
       },
       {
-        "commits": 1,
-        "lines": 10,
+        "commits": 3,
+        "lines": 34,
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 40,
-        "lines": 1010,
+        "commits": 1,
+        "lines": 136,
+        "path": ".github/requirements-hf.txt"
+      },
+      {
+        "commits": 41,
+        "lines": 1122,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 10,
-        "lines": 81,
+        "commits": 11,
+        "lines": 85,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 26,
-        "lines": 1877,
+        "commits": 27,
+        "lines": 1888,
         "path": ".github/workflows/publish-jam-actions-v0.yml"
       },
       {
-        "commits": 12,
-        "lines": 357,
+        "commits": 13,
+        "lines": 365,
         "path": ".github/workflows/push-adapters-hf.yml"
       },
       {
-        "commits": 19,
-        "lines": 611,
+        "commits": 20,
+        "lines": 622,
         "path": ".github/workflows/push-jam-actions-v0-hf.yml"
       },
       {
-        "commits": 20,
-        "lines": 176,
+        "commits": 21,
+        "lines": 352,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -311,8 +316,8 @@
         "path": ".npmignore"
       },
       {
-        "commits": 25,
-        "lines": 163131,
+        "commits": 26,
+        "lines": 181412,
         "path": ".polyglot-cache.json"
       },
       {
@@ -321,8 +326,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 90,
-        "lines": 2213,
+        "commits": 92,
+        "lines": 2237,
         "path": "CHANGELOG.md"
       },
       {
@@ -336,48 +341,48 @@
         "path": "CONTRIBUTORS.md"
       },
       {
-        "commits": 7,
-        "lines": 63,
+        "commits": 8,
+        "lines": 75,
         "path": "Dockerfile"
       },
       {
-        "commits": 31,
-        "lines": 2987,
+        "commits": 32,
+        "lines": 3372,
         "path": "README.es.md"
       },
       {
-        "commits": 31,
-        "lines": 3699,
+        "commits": 32,
+        "lines": 4114,
         "path": "README.fr.md"
       },
       {
-        "commits": 31,
-        "lines": 3187,
+        "commits": 32,
+        "lines": 3564,
         "path": "README.hi.md"
       },
       {
-        "commits": 31,
-        "lines": 3846,
+        "commits": 32,
+        "lines": 4212,
         "path": "README.it.md"
       },
       {
-        "commits": 31,
-        "lines": 3199,
+        "commits": 32,
+        "lines": 3645,
         "path": "README.ja.md"
       },
       {
-        "commits": 51,
-        "lines": 1711,
+        "commits": 54,
+        "lines": 1737,
         "path": "README.md"
       },
       {
-        "commits": 31,
-        "lines": 2746,
+        "commits": 32,
+        "lines": 3143,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 31,
-        "lines": 3666,
+        "commits": 32,
+        "lines": 4023,
         "path": "README.zh.md"
       },
       {
@@ -391,8 +396,8 @@
         "path": "SECURITY.md"
       },
       {
-        "commits": 1,
-        "lines": 4,
+        "commits": 2,
+        "lines": 36,
         "path": "SHIP_GATE.md"
       },
       {
@@ -561,13 +566,13 @@
         "path": "acoustic_the-entertainer_sharp_fail_0.json}"
       },
       {
-        "commits": 30,
-        "lines": 2412,
+        "commits": 31,
+        "lines": 2413,
         "path": "apps/cockpit/index.html"
       },
       {
-        "commits": 3,
-        "lines": 12,
+        "commits": 4,
+        "lines": 15,
         "path": "apps/cockpit/package.json"
       },
       {
@@ -1071,6 +1076,11 @@
         "path": "apps/cockpit/src/main.ts"
       },
       {
+        "commits": 1,
+        "lines": 108,
+        "path": "apps/cockpit/src/panel-clip.test.ts"
+      },
+      {
         "commits": 5,
         "lines": 875,
         "path": "apps/cockpit/src/panel-clip.ts"
@@ -1081,6 +1091,11 @@
         "path": "apps/cockpit/src/panel.ts"
       },
       {
+        "commits": 1,
+        "lines": 146,
+        "path": "apps/cockpit/src/persistence.test.ts"
+      },
+      {
         "commits": 4,
         "lines": 398,
         "path": "apps/cockpit/src/persistence.ts"
@@ -1089,6 +1104,11 @@
         "commits": 5,
         "lines": 80,
         "path": "apps/cockpit/src/piano-timbre.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 42,
+        "path": "apps/cockpit/src/platform-status.test.ts"
       },
       {
         "commits": 3,
@@ -1156,6 +1176,11 @@
         "path": "apps/cockpit/src/state.ts"
       },
       {
+        "commits": 1,
+        "lines": 66,
+        "path": "apps/cockpit/src/synth.test.ts"
+      },
+      {
         "commits": 10,
         "lines": 438,
         "path": "apps/cockpit/src/synth.ts"
@@ -1216,8 +1241,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 33,
-        "lines": 1348,
+        "commits": 34,
+        "lines": 1391,
         "path": "atlas/README.md"
       },
       {
@@ -1226,18 +1251,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 33,
-        "lines": 6713,
+        "commits": 34,
+        "lines": 6829,
         "path": "atlas/page.json"
       },
       {
-        "commits": 33,
-        "lines": 66587,
+        "commits": 34,
+        "lines": 66752,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 33,
-        "lines": 160940,
+        "commits": 34,
+        "lines": 161645,
         "path": "atlas/structure.json"
       },
       {
@@ -2096,8 +2121,8 @@
         "path": "datasets/jam-actions-v0/splits.json"
       },
       {
-        "commits": 5,
-        "lines": 125,
+        "commits": 6,
+        "lines": 127,
         "path": "datasets/jam-actions-v1-probe-public/CITATION.cff"
       },
       {
@@ -2111,13 +2136,13 @@
         "path": "datasets/jam-actions-v1-probe-public/PROVENANCE-NOTE.md"
       },
       {
-        "commits": 8,
-        "lines": 504,
+        "commits": 9,
+        "lines": 512,
         "path": "datasets/jam-actions-v1-probe-public/README.md"
       },
       {
-        "commits": 5,
-        "lines": 5,
+        "commits": 6,
+        "lines": 7,
         "path": "datasets/jam-actions-v1-probe-public/VERSION"
       },
       {
@@ -2126,138 +2151,138 @@
         "path": "datasets/jam-actions-v1-probe-public/applied.json"
       },
       {
-        "commits": 8,
-        "lines": 176,
+        "commits": 9,
+        "lines": 236,
         "path": "datasets/jam-actions-v1-probe-public/checksums.sha256"
       },
       {
-        "commits": 5,
-        "lines": 70,
+        "commits": 6,
+        "lines": 72,
         "path": "datasets/jam-actions-v1-probe-public/manifest.json"
       },
       {
-        "commits": 5,
-        "lines": 120,
+        "commits": 6,
+        "lines": 168,
         "path": "datasets/jam-actions-v1-probe-public/records.jsonl"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_cents_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_cents_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_cents_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_cents_out_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_onset_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_onset_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_onset_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_solace_onset_out_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_cents_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_cents_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_cents_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_cents_out_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_onset_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_onset_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_onset_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-easy-winners_onset_out_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_cents_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_cents_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_cents_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_cents_out_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_onset_in_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_onset_in_p.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_onset_out_n.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-probe-public/records/acoustic-probe_the-entertainer_onset_out_p.json"
       },
       {
@@ -2266,8 +2291,8 @@
         "path": "datasets/jam-actions-v1-probe-public/splits.json"
       },
       {
-        "commits": 5,
-        "lines": 340,
+        "commits": 6,
+        "lines": 344,
         "path": "datasets/jam-actions-v1-probe-public/zenodo-metadata.json"
       },
       {
@@ -2286,138 +2311,138 @@
         "path": "datasets/jam-actions-v1-probe/applied.json"
       },
       {
-        "commits": 6,
-        "lines": 422,
+        "commits": 7,
+        "lines": 474,
         "path": "datasets/jam-actions-v1-probe/checksums.sha256"
       },
       {
-        "commits": 5,
-        "lines": 58,
+        "commits": 6,
+        "lines": 60,
         "path": "datasets/jam-actions-v1-probe/manifest.json"
       },
       {
-        "commits": 4,
-        "lines": 96,
+        "commits": 5,
+        "lines": 144,
         "path": "datasets/jam-actions-v1-probe/records.jsonl"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_cents_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_cents_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_cents_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_cents_out_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_onset_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_onset_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_onset_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_solace_onset_out_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_cents_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_cents_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_cents_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_cents_out_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_onset_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_onset_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_onset_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 852,
+        "commits": 7,
+        "lines": 854,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-easy-winners_onset_out_p.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_cents_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_cents_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_cents_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_cents_out_p.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_onset_in_n.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_onset_in_p.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_onset_out_n.json"
       },
       {
-        "commits": 6,
-        "lines": 864,
+        "commits": 7,
+        "lines": 866,
         "path": "datasets/jam-actions-v1-probe/records/acoustic-probe_the-entertainer_onset_out_p.json"
       },
       {
@@ -2426,8 +2451,8 @@
         "path": "datasets/jam-actions-v1-probe/splits.json"
       },
       {
-        "commits": 6,
-        "lines": 129,
+        "commits": 7,
+        "lines": 131,
         "path": "datasets/jam-actions-v1-public/CITATION.cff"
       },
       {
@@ -2441,18 +2466,18 @@
         "path": "datasets/jam-actions-v1-public/PROVENANCE-NOTE.md"
       },
       {
-        "commits": 9,
-        "lines": 1012,
+        "commits": 10,
+        "lines": 1021,
         "path": "datasets/jam-actions-v1-public/README.md"
       },
       {
-        "commits": 6,
-        "lines": 7,
+        "commits": 7,
+        "lines": 9,
         "path": "datasets/jam-actions-v1-public/VERSION"
       },
       {
-        "commits": 10,
-        "lines": 1269,
+        "commits": 11,
+        "lines": 1707,
         "path": "datasets/jam-actions-v1-public/checksums.sha256"
       },
       {
@@ -2461,1078 +2486,1078 @@
         "path": "datasets/jam-actions-v1-public/coverage.json"
       },
       {
-        "commits": 6,
-        "lines": 64,
+        "commits": 7,
+        "lines": 66,
         "path": "datasets/jam-actions-v1-public/manifest.json"
       },
       {
-        "commits": 6,
-        "lines": 1195,
+        "commits": 7,
+        "lines": 1621,
         "path": "datasets/jam-actions-v1-public/records.jsonl"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1056,
+        "commits": 7,
+        "lines": 1058,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1056,
+        "commits": 7,
+        "lines": 1058,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_bethena_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_elite-syncopations_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1065,
+        "commits": 7,
+        "lines": 1067,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1077,
+        "commits": 7,
+        "lines": 1079,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_fur-elise_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1052,
+        "commits": 7,
+        "lines": 1054,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1056,
+        "commits": 7,
+        "lines": 1058,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_maple-leaf-rag_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1050,
+        "commits": 7,
+        "lines": 1052,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_mozart-k545-mvt1_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_peacherine-rag_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1062,
+        "commits": 7,
+        "lines": 1064,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_pineapple-rag_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1056,
+        "commits": 7,
+        "lines": 1058,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1056,
+        "commits": 7,
+        "lines": 1058,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_solace_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1050,
+        "commits": 7,
+        "lines": 1052,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1058,
+        "commits": 7,
+        "lines": 1060,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-easy-winners_sharp_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1077,
+        "commits": 7,
+        "lines": 1079,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_clean_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_clean_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1077,
+        "commits": 7,
+        "lines": 1079,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_late_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_late_fail_3.json"
       },
       {
-        "commits": 6,
-        "lines": 1065,
+        "commits": 7,
+        "lines": 1067,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_sharp_fail_0.json"
       },
       {
-        "commits": 6,
-        "lines": 1073,
+        "commits": 7,
+        "lines": 1075,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1-public/records/acoustic_the-entertainer_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 990,
+        "commits": 6,
+        "lines": 992,
         "path": "datasets/jam-actions-v1-public/records/chord_bach-prelude-c-major-bwv846_m17.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "datasets/jam-actions-v1-public/records/chord_bethena_m9.json"
       },
       {
-        "commits": 5,
-        "lines": 960,
+        "commits": 6,
+        "lines": 962,
         "path": "datasets/jam-actions-v1-public/records/chord_elite-syncopations_m3.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "datasets/jam-actions-v1-public/records/chord_maple-leaf-rag_m84.json"
       },
       {
-        "commits": 5,
-        "lines": 950,
+        "commits": 6,
+        "lines": 952,
         "path": "datasets/jam-actions-v1-public/records/chord_mozart-k545-mvt1_m69.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "datasets/jam-actions-v1-public/records/chord_peacherine-rag_m23.json"
       },
       {
-        "commits": 5,
-        "lines": 960,
+        "commits": 6,
+        "lines": 962,
         "path": "datasets/jam-actions-v1-public/records/chord_pineapple-rag_m12.json"
       },
       {
-        "commits": 5,
-        "lines": 950,
+        "commits": 6,
+        "lines": 952,
         "path": "datasets/jam-actions-v1-public/records/chord_solace_m6.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "datasets/jam-actions-v1-public/records/chord_the-easy-winners_m7.json"
       },
       {
-        "commits": 5,
-        "lines": 1005,
+        "commits": 6,
+        "lines": 1007,
         "path": "datasets/jam-actions-v1-public/records/chord_the-entertainer_m11.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "datasets/jam-actions-v1-public/records/compare_bach-prelude-c-major-bwv846_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "datasets/jam-actions-v1-public/records/compare_bach-prelude-c-major-bwv846_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "datasets/jam-actions-v1-public/records/compare_bach-prelude-c-major-bwv846_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "datasets/jam-actions-v1-public/records/compare_bethena_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 795,
+        "commits": 6,
+        "lines": 797,
         "path": "datasets/jam-actions-v1-public/records/ensemble_drifted_C.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_who_first_C_piano.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_who_first_C_synth.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_who_first_G_piano.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_who_first_G_synth.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_wrong_tone_C.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "datasets/jam-actions-v1-public/records/ensemble_wrong_tone_G.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_bach-prelude-c-major-bwv846_m17_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_bach-prelude-c-major-bwv846_m17_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_bethena_m9_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_bethena_m9_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_elite-syncopations_m3_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_elite-syncopations_m3_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_maple-leaf-rag_m84_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_maple-leaf-rag_m84_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_mozart-k545-mvt1_m69_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_peacherine-rag_m23_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_peacherine-rag_m23_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_pineapple-rag_m12_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_pineapple-rag_m12_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_solace_m6_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_solace_m6_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_the-easy-winners_m7_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "datasets/jam-actions-v1-public/records/harmony_the-easy-winners_m7_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 740,
+        "commits": 6,
+        "lines": 742,
         "path": "datasets/jam-actions-v1-public/records/harmony_the-entertainer_m11_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 740,
+        "commits": 6,
+        "lines": 742,
         "path": "datasets/jam-actions-v1-public/records/harmony_the-entertainer_m11_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "datasets/jam-actions-v1-public/records/key_moments_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/key_moments_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/measures_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_peacherine-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_pineapple-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "datasets/jam-actions-v1-public/records/measures_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/measures_the-entertainer.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_peacherine-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_pineapple-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "datasets/jam-actions-v1-public/records/teaching_goals_the-entertainer.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_bach-prelude-c-major-bwv846_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_bethena_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_elite-syncopations_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 720,
+        "commits": 6,
+        "lines": 722,
         "path": "datasets/jam-actions-v1-public/records/transpose_fur-elise_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_maple-leaf-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_mozart-k545-mvt1_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_peacherine-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_pineapple-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_solace_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "datasets/jam-actions-v1-public/records/transpose_the-easy-winners_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 720,
+        "commits": 6,
+        "lines": 722,
         "path": "datasets/jam-actions-v1-public/records/transpose_the-entertainer_+2.json"
       },
       {
@@ -3541,8 +3566,8 @@
         "path": "datasets/jam-actions-v1-public/splits.json"
       },
       {
-        "commits": 6,
-        "lines": 346,
+        "commits": 7,
+        "lines": 350,
         "path": "datasets/jam-actions-v1-public/zenodo-metadata.json"
       },
       {
@@ -3556,8 +3581,8 @@
         "path": "datasets/jam-actions-v1/README.md"
       },
       {
-        "commits": 16,
-        "lines": 3789,
+        "commits": 17,
+        "lines": 4219,
         "path": "datasets/jam-actions-v1/checksums.sha256"
       },
       {
@@ -3566,13 +3591,13 @@
         "path": "datasets/jam-actions-v1/coverage.json"
       },
       {
-        "commits": 11,
-        "lines": 78,
+        "commits": 12,
+        "lines": 80,
         "path": "datasets/jam-actions-v1/manifest.json"
       },
       {
-        "commits": 6,
-        "lines": 1179,
+        "commits": 7,
+        "lines": 1605,
         "path": "datasets/jam-actions-v1/records.jsonl"
       },
       {
@@ -3581,23 +3606,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 712,
+        "commits": 8,
+        "lines": 714,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 924,
+        "commits": 10,
+        "lines": 926,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_clean_3.json"
       },
       {
@@ -3606,23 +3631,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 704,
+        "commits": 8,
+        "lines": 706,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 924,
+        "commits": 10,
+        "lines": 926,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_late_fail_3.json"
       },
       {
@@ -3631,23 +3656,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 708,
+        "commits": 8,
+        "lines": 710,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 916,
+        "commits": 9,
+        "lines": 918,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_3.json"
       },
       {
@@ -3656,23 +3681,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 692,
+        "commits": 8,
+        "lines": 694,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 922,
+        "commits": 10,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_clean_3.json"
       },
       {
@@ -3681,23 +3706,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_late_fail.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_late_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 714,
+        "commits": 9,
+        "lines": 716,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_late_fail_3.json"
       },
       {
@@ -3706,23 +3731,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 902,
+        "commits": 9,
+        "lines": 904,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_bethena_sharp_fail_3.json"
       },
       {
@@ -3731,23 +3756,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 926,
+        "commits": 10,
+        "lines": 928,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_clean_3.json"
       },
       {
@@ -3756,23 +3781,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 922,
+        "commits": 10,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_late_fail_3.json"
       },
       {
@@ -3781,23 +3806,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 702,
+        "commits": 8,
+        "lines": 704,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_elite-syncopations_sharp_fail_3.json"
       },
       {
@@ -3806,23 +3831,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_clean.json"
       },
       {
-        "commits": 8,
-        "lines": 920,
+        "commits": 9,
+        "lines": 922,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_clean_0.json"
       },
       {
-        "commits": 8,
-        "lines": 729,
+        "commits": 9,
+        "lines": 731,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_clean_3.json"
       },
       {
@@ -3831,23 +3856,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_late_fail.json"
       },
       {
-        "commits": 8,
-        "lines": 920,
+        "commits": 9,
+        "lines": 922,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_late_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 709,
+        "commits": 9,
+        "lines": 711,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_late_fail_3.json"
       },
       {
@@ -3856,23 +3881,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 717,
+        "commits": 8,
+        "lines": 719,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 924,
+        "commits": 9,
+        "lines": 926,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_fur-elise_sharp_fail_3.json"
       },
       {
@@ -3881,23 +3906,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_clean.json"
       },
       {
-        "commits": 8,
-        "lines": 918,
+        "commits": 9,
+        "lines": 920,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_clean_0.json"
       },
       {
-        "commits": 8,
-        "lines": 702,
+        "commits": 9,
+        "lines": 704,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_clean_3.json"
       },
       {
@@ -3906,23 +3931,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 692,
+        "commits": 8,
+        "lines": 694,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 922,
+        "commits": 10,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_late_fail_3.json"
       },
       {
@@ -3931,23 +3956,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_maple-leaf-rag_sharp_fail_3.json"
       },
       {
@@ -3956,23 +3981,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 676,
+        "commits": 8,
+        "lines": 678,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 928,
+        "commits": 10,
+        "lines": 930,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_clean_3.json"
       },
       {
@@ -3981,23 +4006,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 700,
+        "commits": 8,
+        "lines": 702,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 924,
+        "commits": 10,
+        "lines": 926,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_late_fail_3.json"
       },
       {
@@ -4006,23 +4031,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 700,
+        "commits": 8,
+        "lines": 702,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 908,
+        "commits": 9,
+        "lines": 910,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_mozart-k545-mvt1_sharp_fail_3.json"
       },
       {
@@ -4031,23 +4056,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 710,
+        "commits": 8,
+        "lines": 712,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 922,
+        "commits": 10,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_clean_3.json"
       },
       {
@@ -4056,23 +4081,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_late_fail.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_late_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 714,
+        "commits": 9,
+        "lines": 716,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_late_fail_3.json"
       },
       {
@@ -4081,23 +4106,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_sharp_fail.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_sharp_fail_0.json"
       },
       {
-        "commits": 7,
-        "lines": 702,
+        "commits": 8,
+        "lines": 704,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_peacherine-rag_sharp_fail_3.json"
       },
       {
@@ -4106,23 +4131,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_clean.json"
       },
       {
-        "commits": 8,
-        "lines": 910,
+        "commits": 9,
+        "lines": 912,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_clean_0.json"
       },
       {
-        "commits": 8,
-        "lines": 714,
+        "commits": 9,
+        "lines": 716,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_clean_3.json"
       },
       {
@@ -4131,23 +4156,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 934,
+        "commits": 10,
+        "lines": 936,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_late_fail_3.json"
       },
       {
@@ -4156,23 +4181,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_sharp_fail.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_sharp_fail_0.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_pineapple-rag_sharp_fail_3.json"
       },
       {
@@ -4181,23 +4206,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_solace_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 918,
+        "commits": 10,
+        "lines": 920,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_clean_3.json"
       },
       {
@@ -4206,23 +4231,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_solace_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 692,
+        "commits": 8,
+        "lines": 694,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 922,
+        "commits": 10,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_late_fail_3.json"
       },
       {
@@ -4231,23 +4256,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_solace_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_solace_sharp_fail_3.json"
       },
       {
@@ -4256,23 +4281,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_clean.json"
       },
       {
-        "commits": 8,
-        "lines": 906,
+        "commits": 9,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_clean_0.json"
       },
       {
-        "commits": 8,
-        "lines": 714,
+        "commits": 9,
+        "lines": 716,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_clean_3.json"
       },
       {
@@ -4281,23 +4306,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 906,
+        "commits": 10,
+        "lines": 908,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_late_fail_3.json"
       },
       {
@@ -4306,23 +4331,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 698,
+        "commits": 8,
+        "lines": 700,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 1458,
+        "commits": 9,
+        "lines": 1460,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "datasets/jam-actions-v1/records/acoustic_the-easy-winners_sharp_fail_3.json"
       },
       {
@@ -4331,23 +4356,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_clean.json"
       },
       {
-        "commits": 7,
-        "lines": 719,
+        "commits": 8,
+        "lines": 721,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_clean_0.json"
       },
       {
-        "commits": 9,
-        "lines": 934,
+        "commits": 10,
+        "lines": 936,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_clean_3.json"
       },
       {
@@ -4356,23 +4381,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_late_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 719,
+        "commits": 8,
+        "lines": 721,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_late_fail_0.json"
       },
       {
-        "commits": 9,
-        "lines": 934,
+        "commits": 10,
+        "lines": 936,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_late_fail_3.json"
       },
       {
@@ -4381,23 +4406,23 @@
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_sharp_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 691,
+        "commits": 8,
+        "lines": 693,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_sharp_fail_0.json"
       },
       {
-        "commits": 8,
-        "lines": 922,
+        "commits": 9,
+        "lines": 924,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "datasets/jam-actions-v1/records/acoustic_the-entertainer_sharp_fail_3.json"
       },
       {
@@ -4416,53 +4441,53 @@
         "path": "datasets/jam-actions-v1/records/catalog_ready_ragtime.json"
       },
       {
-        "commits": 6,
-        "lines": 814,
+        "commits": 7,
+        "lines": 816,
         "path": "datasets/jam-actions-v1/records/chord_bach-prelude-c-major-bwv846_m17.json"
       },
       {
-        "commits": 6,
-        "lines": 796,
+        "commits": 7,
+        "lines": 798,
         "path": "datasets/jam-actions-v1/records/chord_bethena_m9.json"
       },
       {
-        "commits": 6,
-        "lines": 788,
+        "commits": 7,
+        "lines": 790,
         "path": "datasets/jam-actions-v1/records/chord_elite-syncopations_m3.json"
       },
       {
-        "commits": 6,
-        "lines": 796,
+        "commits": 7,
+        "lines": 798,
         "path": "datasets/jam-actions-v1/records/chord_maple-leaf-rag_m84.json"
       },
       {
-        "commits": 6,
-        "lines": 782,
+        "commits": 7,
+        "lines": 784,
         "path": "datasets/jam-actions-v1/records/chord_mozart-k545-mvt1_m69.json"
       },
       {
-        "commits": 6,
-        "lines": 796,
+        "commits": 7,
+        "lines": 798,
         "path": "datasets/jam-actions-v1/records/chord_peacherine-rag_m23.json"
       },
       {
-        "commits": 6,
-        "lines": 788,
+        "commits": 7,
+        "lines": 790,
         "path": "datasets/jam-actions-v1/records/chord_pineapple-rag_m12.json"
       },
       {
-        "commits": 6,
-        "lines": 780,
+        "commits": 7,
+        "lines": 782,
         "path": "datasets/jam-actions-v1/records/chord_solace_m6.json"
       },
       {
-        "commits": 6,
-        "lines": 796,
+        "commits": 7,
+        "lines": 798,
         "path": "datasets/jam-actions-v1/records/chord_the-easy-winners_m7.json"
       },
       {
-        "commits": 6,
-        "lines": 824,
+        "commits": 7,
+        "lines": 826,
         "path": "datasets/jam-actions-v1/records/chord_the-entertainer_m11.json"
       },
       {
@@ -4556,23 +4581,23 @@
         "path": "datasets/jam-actions-v1/records/compare_auld-lang-syne_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 6,
-        "lines": 938,
+        "commits": 7,
+        "lines": 940,
         "path": "datasets/jam-actions-v1/records/compare_bach-prelude-c-major-bwv846_bethena.json"
       },
       {
-        "commits": 4,
-        "lines": 628,
+        "commits": 5,
+        "lines": 630,
         "path": "datasets/jam-actions-v1/records/compare_bach-prelude-c-major-bwv846_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 648,
+        "commits": 6,
+        "lines": 650,
         "path": "datasets/jam-actions-v1/records/compare_bach-prelude-c-major-bwv846_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 646,
+        "commits": 6,
+        "lines": 648,
         "path": "datasets/jam-actions-v1/records/compare_bethena_elite-syncopations.json"
       },
       {
@@ -4706,133 +4731,133 @@
         "path": "datasets/jam-actions-v1/records/compare_the-entertainer_weeping-willow.json"
       },
       {
-        "commits": 4,
-        "lines": 636,
+        "commits": 5,
+        "lines": 638,
         "path": "datasets/jam-actions-v1/records/ensemble_drifted_C.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_who_first_C_piano.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_who_first_C_synth.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_who_first_G_piano.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_who_first_G_synth.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_wrong_tone_C.json"
       },
       {
-        "commits": 4,
-        "lines": 732,
+        "commits": 5,
+        "lines": 734,
         "path": "datasets/jam-actions-v1/records/ensemble_wrong_tone_G.json"
       },
       {
-        "commits": 7,
-        "lines": 608,
+        "commits": 8,
+        "lines": 610,
         "path": "datasets/jam-actions-v1/records/harmony_bach-prelude-c-major-bwv846_m17_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 608,
+        "commits": 8,
+        "lines": 610,
         "path": "datasets/jam-actions-v1/records/harmony_bach-prelude-c-major-bwv846_m17_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_bethena_m9_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_bethena_m9_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_elite-syncopations_m3_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_elite-syncopations_m3_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_maple-leaf-rag_m84_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_maple-leaf-rag_m84_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 608,
+        "commits": 8,
+        "lines": 610,
         "path": "datasets/jam-actions-v1/records/harmony_mozart-k545-mvt1_m69_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_peacherine-rag_m23_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_peacherine-rag_m23_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_pineapple-rag_m12_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_pineapple-rag_m12_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_solace_m6_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_solace_m6_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_the-easy-winners_m7_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 606,
+        "commits": 8,
+        "lines": 608,
         "path": "datasets/jam-actions-v1/records/harmony_the-easy-winners_m7_pass.json"
       },
       {
-        "commits": 7,
-        "lines": 618,
+        "commits": 8,
+        "lines": 620,
         "path": "datasets/jam-actions-v1/records/harmony_the-entertainer_m11_fail.json"
       },
       {
-        "commits": 7,
-        "lines": 618,
+        "commits": 8,
+        "lines": 620,
         "path": "datasets/jam-actions-v1/records/harmony_the-entertainer_m11_pass.json"
       },
       {
@@ -4846,13 +4871,13 @@
         "path": "datasets/jam-actions-v1/records/key_moments_auld-lang-syne.json"
       },
       {
-        "commits": 5,
-        "lines": 394,
+        "commits": 6,
+        "lines": 396,
         "path": "datasets/jam-actions-v1/records/key_moments_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/key_moments_bethena.json"
       },
       {
@@ -4866,13 +4891,13 @@
         "path": "datasets/jam-actions-v1/records/key_moments_danny-boy.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/key_moments_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 403,
+        "commits": 6,
+        "lines": 405,
         "path": "datasets/jam-actions-v1/records/key_moments_fur-elise.json"
       },
       {
@@ -4886,13 +4911,13 @@
         "path": "datasets/jam-actions-v1/records/key_moments_house-of-the-rising-sun.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/key_moments_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 394,
+        "commits": 6,
+        "lines": 396,
         "path": "datasets/jam-actions-v1/records/key_moments_mozart-k545-mvt1.json"
       },
       {
@@ -4921,13 +4946,13 @@
         "path": "datasets/jam-actions-v1/records/key_moments_shenandoah.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/key_moments_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/key_moments_the-easy-winners.json"
       },
       {
@@ -4946,13 +4971,13 @@
         "path": "datasets/jam-actions-v1/records/measures_auld-lang-syne.json"
       },
       {
-        "commits": 6,
-        "lines": 574,
+        "commits": 7,
+        "lines": 576,
         "path": "datasets/jam-actions-v1/records/measures_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_bethena.json"
       },
       {
@@ -4971,13 +4996,13 @@
         "path": "datasets/jam-actions-v1/records/measures_danny-boy.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_elite-syncopations.json"
       },
       {
-        "commits": 6,
-        "lines": 586,
+        "commits": 7,
+        "lines": 588,
         "path": "datasets/jam-actions-v1/records/measures_fur-elise.json"
       },
       {
@@ -4996,13 +5021,13 @@
         "path": "datasets/jam-actions-v1/records/measures_house-of-the-rising-sun.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_maple-leaf-rag.json"
       },
       {
-        "commits": 6,
-        "lines": 574,
+        "commits": 7,
+        "lines": 576,
         "path": "datasets/jam-actions-v1/records/measures_mozart-k545-mvt1.json"
       },
       {
@@ -5011,13 +5036,13 @@
         "path": "datasets/jam-actions-v1/records/measures_pathetique-mvt2.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_peacherine-rag.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_pineapple-rag.json"
       },
       {
@@ -5046,18 +5071,18 @@
         "path": "datasets/jam-actions-v1/records/measures_simple-gifts.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_solace.json"
       },
       {
-        "commits": 6,
-        "lines": 572,
+        "commits": 7,
+        "lines": 574,
         "path": "datasets/jam-actions-v1/records/measures_the-easy-winners.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/measures_the-entertainer.json"
       },
       {
@@ -5356,13 +5381,13 @@
         "path": "datasets/jam-actions-v1/records/teaching_goals_auld-lang-syne.json"
       },
       {
-        "commits": 5,
-        "lines": 394,
+        "commits": 6,
+        "lines": 396,
         "path": "datasets/jam-actions-v1/records/teaching_goals_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_bethena.json"
       },
       {
@@ -5381,13 +5406,13 @@
         "path": "datasets/jam-actions-v1/records/teaching_goals_danny-boy.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 403,
+        "commits": 6,
+        "lines": 405,
         "path": "datasets/jam-actions-v1/records/teaching_goals_fur-elise.json"
       },
       {
@@ -5406,13 +5431,13 @@
         "path": "datasets/jam-actions-v1/records/teaching_goals_house-of-the-rising-sun.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 394,
+        "commits": 6,
+        "lines": 396,
         "path": "datasets/jam-actions-v1/records/teaching_goals_mozart-k545-mvt1.json"
       },
       {
@@ -5421,13 +5446,13 @@
         "path": "datasets/jam-actions-v1/records/teaching_goals_pathetique-mvt2.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_peacherine-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_pineapple-rag.json"
       },
       {
@@ -5456,18 +5481,18 @@
         "path": "datasets/jam-actions-v1/records/teaching_goals_simple-gifts.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 392,
+        "commits": 6,
+        "lines": 394,
         "path": "datasets/jam-actions-v1/records/teaching_goals_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 401,
+        "commits": 6,
+        "lines": 403,
         "path": "datasets/jam-actions-v1/records/teaching_goals_the-entertainer.json"
       },
       {
@@ -5626,13 +5651,13 @@
         "path": "datasets/jam-actions-v1/records/transpose_auld-lang-syne_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 586,
+        "commits": 7,
+        "lines": 588,
         "path": "datasets/jam-actions-v1/records/transpose_bach-prelude-c-major-bwv846_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_bethena_+2.json"
       },
       {
@@ -5651,13 +5676,13 @@
         "path": "datasets/jam-actions-v1/records/transpose_danny-boy_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_elite-syncopations_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 598,
+        "commits": 7,
+        "lines": 600,
         "path": "datasets/jam-actions-v1/records/transpose_fur-elise_+2.json"
       },
       {
@@ -5676,13 +5701,13 @@
         "path": "datasets/jam-actions-v1/records/transpose_house-of-the-rising-sun_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_maple-leaf-rag_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 586,
+        "commits": 7,
+        "lines": 588,
         "path": "datasets/jam-actions-v1/records/transpose_mozart-k545-mvt1_+2.json"
       },
       {
@@ -5691,13 +5716,13 @@
         "path": "datasets/jam-actions-v1/records/transpose_pathetique-mvt2_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_peacherine-rag_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_pineapple-rag_+2.json"
       },
       {
@@ -5726,18 +5751,18 @@
         "path": "datasets/jam-actions-v1/records/transpose_simple-gifts_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_solace_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 584,
+        "commits": 7,
+        "lines": 586,
         "path": "datasets/jam-actions-v1/records/transpose_the-easy-winners_+2.json"
       },
       {
-        "commits": 6,
-        "lines": 596,
+        "commits": 7,
+        "lines": 598,
         "path": "datasets/jam-actions-v1/records/transpose_the-entertainer_+2.json"
       },
       {
@@ -5786,8 +5811,8 @@
         "path": "docs/compose-panel-app-design-prompt.md"
       },
       {
-        "commits": 6,
-        "lines": 552,
+        "commits": 7,
+        "lines": 554,
         "path": "docs/docker.md"
       },
       {
@@ -6401,23 +6426,23 @@
         "path": "docs/hf-cards/jam-actions-v0-public.live-card.md"
       },
       {
-        "commits": 6,
-        "lines": 437,
+        "commits": 8,
+        "lines": 455,
         "path": "docs/hf-cards/jam-actions-v1-adapters-3b.md"
       },
       {
-        "commits": 5,
-        "lines": 370,
+        "commits": 7,
+        "lines": 387,
         "path": "docs/hf-cards/jam-actions-v1-adapters-qwen25-1.5b.md"
       },
       {
-        "commits": 5,
-        "lines": 405,
+        "commits": 7,
+        "lines": 422,
         "path": "docs/hf-cards/jam-actions-v1-adapters-qwen3-4b.md"
       },
       {
-        "commits": 11,
-        "lines": 523,
+        "commits": 13,
+        "lines": 541,
         "path": "docs/hf-cards/jam-actions-v1-adapters.md"
       },
       {
@@ -6426,8 +6451,8 @@
         "path": "docs/hf-cards/jam-actions-v1-probe.LICENSE-DATASET.md"
       },
       {
-        "commits": 11,
-        "lines": 478,
+        "commits": 12,
+        "lines": 486,
         "path": "docs/hf-cards/jam-actions-v1-probe.md"
       },
       {
@@ -6436,8 +6461,8 @@
         "path": "docs/hf-cards/jam-actions-v1.LICENSE-DATASET.md"
       },
       {
-        "commits": 12,
-        "lines": 934,
+        "commits": 13,
+        "lines": 943,
         "path": "docs/hf-cards/jam-actions-v1.md"
       },
       {
@@ -6569,6 +6594,11 @@
         "commits": 10,
         "lines": 730,
         "path": "docs/ollama-adapters.md"
+      },
+      {
+        "commits": 2,
+        "lines": 43,
+        "path": "docs/openssf-silver-evidence.md"
       },
       {
         "commits": 3,
@@ -6786,8 +6816,8 @@
         "path": "experiments/acoustic-sft/runs/seed13/run-config.json"
       },
       {
-        "commits": 5,
-        "lines": 410,
+        "commits": 6,
+        "lines": 415,
         "path": "experiments/acoustic-sft/scripts/pod-bootstrap.sh"
       },
       {
@@ -6881,8 +6911,8 @@
         "path": "experiments/coverage-v1-sft/corpus-4draw/README.md"
       },
       {
-        "commits": 5,
-        "lines": 1095,
+        "commits": 6,
+        "lines": 1523,
         "path": "experiments/coverage-v1-sft/corpus-4draw/checksums.sha256"
       },
       {
@@ -6896,1073 +6926,1073 @@
         "path": "experiments/coverage-v1-sft/corpus-4draw/manifest.json"
       },
       {
-        "commits": 5,
-        "lines": 1065,
+        "commits": 6,
+        "lines": 1491,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records.jsonl"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bach-prelude-c-major-bwv846_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_bethena_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_elite-syncopations_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_fur-elise_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_maple-leaf-rag_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_mozart-k545-mvt1_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_peacherine-rag_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_pineapple-rag_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_solace_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1040,
+        "commits": 6,
+        "lines": 1042,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-easy-winners_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_clean_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_clean_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_clean_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_clean_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_late_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_late_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_late_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_late_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_sharp_fail_0.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_sharp_fail_1.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_sharp_fail_2.json"
       },
       {
-        "commits": 5,
-        "lines": 1055,
+        "commits": 6,
+        "lines": 1057,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/acoustic_the-entertainer_sharp_fail_3.json"
       },
       {
-        "commits": 5,
-        "lines": 990,
+        "commits": 6,
+        "lines": 992,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_bach-prelude-c-major-bwv846_m17.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_bethena_m9.json"
       },
       {
-        "commits": 5,
-        "lines": 960,
+        "commits": 6,
+        "lines": 962,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_elite-syncopations_m3.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_maple-leaf-rag_m84.json"
       },
       {
-        "commits": 5,
-        "lines": 950,
+        "commits": 6,
+        "lines": 952,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_mozart-k545-mvt1_m69.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_peacherine-rag_m23.json"
       },
       {
-        "commits": 5,
-        "lines": 960,
+        "commits": 6,
+        "lines": 962,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_pineapple-rag_m12.json"
       },
       {
-        "commits": 5,
-        "lines": 950,
+        "commits": 6,
+        "lines": 952,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_solace_m6.json"
       },
       {
-        "commits": 5,
-        "lines": 970,
+        "commits": 6,
+        "lines": 972,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_the-easy-winners_m7.json"
       },
       {
-        "commits": 5,
-        "lines": 1005,
+        "commits": 6,
+        "lines": 1007,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/chord_the-entertainer_m11.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/compare_bach-prelude-c-major-bwv846_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/compare_bach-prelude-c-major-bwv846_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/compare_bach-prelude-c-major-bwv846_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 785,
+        "commits": 6,
+        "lines": 787,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/compare_bethena_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 795,
+        "commits": 6,
+        "lines": 797,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_drifted_C.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_who_first_C_piano.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_who_first_C_synth.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_who_first_G_piano.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_who_first_G_synth.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_wrong_tone_C.json"
       },
       {
-        "commits": 5,
-        "lines": 915,
+        "commits": 6,
+        "lines": 917,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/ensemble_wrong_tone_G.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_bach-prelude-c-major-bwv846_m17_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_bach-prelude-c-major-bwv846_m17_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_bethena_m9_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_bethena_m9_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_elite-syncopations_m3_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_elite-syncopations_m3_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_maple-leaf-rag_m84_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_maple-leaf-rag_m84_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_mozart-k545-mvt1_m69_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_peacherine-rag_m23_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_peacherine-rag_m23_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_pineapple-rag_m12_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_pineapple-rag_m12_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_solace_m6_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_solace_m6_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_the-easy-winners_m7_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 725,
+        "commits": 6,
+        "lines": 727,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_the-easy-winners_m7_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 740,
+        "commits": 6,
+        "lines": 742,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_the-entertainer_m11_fail.json"
       },
       {
-        "commits": 5,
-        "lines": 740,
+        "commits": 6,
+        "lines": 742,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/harmony_the-entertainer_m11_pass.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/key_moments_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_peacherine-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_pineapple-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 690,
+        "commits": 6,
+        "lines": 692,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/measures_the-entertainer.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_bach-prelude-c-major-bwv846.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_bethena.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_elite-syncopations.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_fur-elise.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_maple-leaf-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_mozart-k545-mvt1.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_peacherine-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_pineapple-rag.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_solace.json"
       },
       {
-        "commits": 5,
-        "lines": 620,
+        "commits": 6,
+        "lines": 622,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_the-easy-winners.json"
       },
       {
-        "commits": 5,
-        "lines": 635,
+        "commits": 6,
+        "lines": 637,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/teaching_goals_the-entertainer.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_bach-prelude-c-major-bwv846_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_bethena_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_elite-syncopations_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 720,
+        "commits": 6,
+        "lines": 722,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_fur-elise_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_maple-leaf-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_mozart-k545-mvt1_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_peacherine-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_pineapple-rag_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_solace_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 705,
+        "commits": 6,
+        "lines": 707,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_the-easy-winners_+2.json"
       },
       {
-        "commits": 5,
-        "lines": 720,
+        "commits": 6,
+        "lines": 722,
         "path": "experiments/coverage-v1-sft/corpus-4draw/records/transpose_the-entertainer_+2.json"
       },
       {
@@ -8676,8 +8706,8 @@
         "path": "experiments/finetune-arc-b2/scripts/p6-stats-b2.ts"
       },
       {
-        "commits": 3,
-        "lines": 112,
+        "commits": 4,
+        "lines": 125,
         "path": "experiments/finetune-arc-b2/scripts/pod_run_b2.sh"
       },
       {
@@ -8901,17 +8931,17 @@
         "path": "experiments/finetune-arc-v1/evals/p6-stats-v1.json"
       },
       {
-        "commits": 1,
+        "commits": 2,
         "lines": 0,
         "path": "experiments/finetune-arc-v1/scripts/__pycache__/p3_select_v1.cpython-312.pyc"
       },
       {
-        "commits": 1,
+        "commits": 2,
         "lines": 0,
         "path": "experiments/finetune-arc-v1/scripts/__pycache__/render-check-v1.cpython-312.pyc"
       },
       {
-        "commits": 1,
+        "commits": 2,
         "lines": 0,
         "path": "experiments/finetune-arc-v1/scripts/__pycache__/train_finetune_arc_v1.cpython-312.pyc"
       },
@@ -8976,8 +9006,8 @@
         "path": "experiments/finetune-arc-v1/scripts/paraphrase-bank.ts"
       },
       {
-        "commits": 1,
-        "lines": 101,
+        "commits": 2,
+        "lines": 114,
         "path": "experiments/finetune-arc-v1/scripts/pod_run_v1.sh"
       },
       {
@@ -9276,8 +9306,8 @@
         "path": "experiments/finetune-arc/scripts/build-sft-data.ts"
       },
       {
-        "commits": 1,
-        "lines": 68,
+        "commits": 2,
+        "lines": 90,
         "path": "experiments/finetune-arc/scripts/finish_main.sh"
       },
       {
@@ -9311,8 +9341,8 @@
         "path": "experiments/finetune-arc/scripts/p6-stats.ts"
       },
       {
-        "commits": 2,
-        "lines": 72,
+        "commits": 3,
+        "lines": 85,
         "path": "experiments/finetune-arc/scripts/pod_run.sh"
       },
       {
@@ -9321,8 +9351,8 @@
         "path": "experiments/finetune-arc/scripts/pod_run_extra.sh"
       },
       {
-        "commits": 1,
-        "lines": 93,
+        "commits": 2,
+        "lines": 106,
         "path": "experiments/finetune-arc/scripts/pod_run_v2.sh"
       },
       {
@@ -9649,6 +9679,11 @@
         "commits": 1,
         "lines": 123,
         "path": "experiments/maker-arc/phase-c-experiments/qwen2.5_7b_decompose_vocab-expanded.json"
+      },
+      {
+        "commits": 1,
+        "lines": 1100,
+        "path": "experiments/requirements-sft.lock.txt"
       },
       {
         "commits": 8,
@@ -10116,13 +10151,13 @@
         "path": "experiments/rollout-arc/p2/scripts/groups-probe.sh"
       },
       {
-        "commits": 4,
-        "lines": 272,
+        "commits": 5,
+        "lines": 286,
         "path": "experiments/rollout-arc/p2/scripts/pod_levels_g8.sh"
       },
       {
-        "commits": 5,
-        "lines": 351,
+        "commits": 6,
+        "lines": 365,
         "path": "experiments/rollout-arc/p2/scripts/pod_run_p2.sh"
       },
       {
@@ -10201,8 +10236,8 @@
         "path": "experiments/rollout-arc/p2/trainer/prefix_rollout.py"
       },
       {
-        "commits": 1,
-        "lines": 59,
+        "commits": 2,
+        "lines": 2308,
         "path": "experiments/rollout-arc/p2/trainer/requirements.lock.txt"
       },
       {
@@ -11376,8 +11411,8 @@
         "path": "experiments/rollout-arc/p4/scripts/gate_eval_local.sh"
       },
       {
-        "commits": 1,
-        "lines": 75,
+        "commits": 2,
+        "lines": 78,
         "path": "experiments/rollout-arc/p4/scripts/gate_train_local.sh"
       },
       {
@@ -11446,8 +11481,8 @@
         "path": "experiments/rollout-arc/p4/scripts/pil_eval_local.sh"
       },
       {
-        "commits": 1,
-        "lines": 85,
+        "commits": 2,
+        "lines": 88,
         "path": "experiments/rollout-arc/p4/scripts/pil_train_local.sh"
       },
       {
@@ -11461,18 +11496,18 @@
         "path": "experiments/rollout-arc/p4/scripts/pod-ledger.py"
       },
       {
-        "commits": 2,
-        "lines": 222,
+        "commits": 3,
+        "lines": 236,
         "path": "experiments/rollout-arc/p4/scripts/pod_smoke_p4.sh"
       },
       {
-        "commits": 1,
-        "lines": 317,
+        "commits": 2,
+        "lines": 331,
         "path": "experiments/rollout-arc/p4/scripts/pod_train_b0.sh"
       },
       {
-        "commits": 1,
-        "lines": 262,
+        "commits": 2,
+        "lines": 276,
         "path": "experiments/rollout-arc/p4/scripts/pod_train_p4.sh"
       },
       {
@@ -11746,18 +11781,18 @@
         "path": "logo.svg"
       },
       {
-        "commits": 41,
-        "lines": 233,
+        "commits": 45,
+        "lines": 240,
         "path": "package.json"
       },
       {
-        "commits": 23,
-        "lines": 55,
+        "commits": 25,
+        "lines": 59,
         "path": "plugin/.claude-plugin/marketplace.json"
       },
       {
-        "commits": 23,
-        "lines": 56,
+        "commits": 25,
+        "lines": 60,
         "path": "plugin/.claude-plugin/plugin.json"
       },
       {
@@ -11781,8 +11816,8 @@
         "path": "plugin/agents/piano-teacher.md"
       },
       {
-        "commits": 17,
-        "lines": 6309,
+        "commits": 19,
+        "lines": 6501,
         "path": "pnpm-lock.yaml"
       },
       {
@@ -12366,8 +12401,8 @@
         "path": "scripts/annotate-batch.ts"
       },
       {
-        "commits": 2,
-        "lines": 672,
+        "commits": 3,
+        "lines": 674,
         "path": "scripts/arrange-hymn.ts"
       },
       {
@@ -12581,8 +12616,8 @@
         "path": "scripts/npm-ship-list.ts"
       },
       {
-        "commits": 7,
-        "lines": 530,
+        "commits": 8,
+        "lines": 545,
         "path": "scripts/onset_aligner.py"
       },
       {
@@ -12601,8 +12636,8 @@
         "path": "scripts/phrase_evidence.py"
       },
       {
-        "commits": 8,
-        "lines": 590,
+        "commits": 9,
+        "lines": 604,
         "path": "scripts/phrase_scores.py"
       },
       {
@@ -12621,13 +12656,13 @@
         "path": "scripts/pod/soulx-audio-utils.patch"
       },
       {
-        "commits": 2,
-        "lines": 152,
+        "commits": 3,
+        "lines": 285,
         "path": "scripts/pod/soulx-requirements.txt"
       },
       {
-        "commits": 2,
-        "lines": 136,
+        "commits": 3,
+        "lines": 165,
         "path": "scripts/pod/soulx-setup.sh"
       },
       {
@@ -12696,8 +12731,8 @@
         "path": "scripts/salamander-prune-plan.ts"
       },
       {
-        "commits": 23,
-        "lines": 738,
+        "commits": 24,
+        "lines": 761,
         "path": "scripts/sing_clock.py"
       },
       {
@@ -12706,18 +12741,18 @@
         "path": "scripts/site-hymn-visual.ts"
       },
       {
-        "commits": 7,
-        "lines": 329,
+        "commits": 8,
+        "lines": 331,
         "path": "scripts/soulx_batch.py"
       },
       {
-        "commits": 7,
-        "lines": 621,
+        "commits": 8,
+        "lines": 632,
         "path": "scripts/soulx_take.py"
       },
       {
-        "commits": 5,
-        "lines": 1824,
+        "commits": 6,
+        "lines": 1840,
         "path": "scripts/soundcheck.py"
       },
       {
@@ -12776,13 +12811,13 @@
         "path": "scripts/test_review_marks.py"
       },
       {
-        "commits": 7,
-        "lines": 279,
+        "commits": 8,
+        "lines": 285,
         "path": "scripts/test_soulx_offrig.py"
       },
       {
-        "commits": 6,
-        "lines": 998,
+        "commits": 7,
+        "lines": 1000,
         "path": "scripts/test_soundcheck.py"
       },
       {
@@ -12796,8 +12831,8 @@
         "path": "scripts/test_voice_gate.py"
       },
       {
-        "commits": 4,
-        "lines": 160,
+        "commits": 5,
+        "lines": 183,
         "path": "scripts/test_warp_place.py"
       },
       {
@@ -12816,6 +12851,16 @@
         "path": "scripts/verify-dataset-provenance-urls.ts"
       },
       {
+        "commits": 1,
+        "lines": 68,
+        "path": "scripts/verify-plugin-manifests.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 103,
+        "path": "scripts/verify-plugin-manifests.ts"
+      },
+      {
         "commits": 2,
         "lines": 277,
         "path": "scripts/verify-public-package-checksums.test.ts"
@@ -12831,18 +12876,18 @@
         "path": "scripts/verify-public-package-execution.ts"
       },
       {
-        "commits": 45,
-        "lines": 8240,
+        "commits": 46,
+        "lines": 8280,
         "path": "scripts/vocal_clock.py"
       },
       {
-        "commits": 2,
-        "lines": 380,
+        "commits": 3,
+        "lines": 384,
         "path": "scripts/voice_gate.py"
       },
       {
-        "commits": 4,
-        "lines": 20,
+        "commits": 5,
+        "lines": 23,
         "path": "site/astro.config.mjs"
       },
       {
@@ -12946,8 +12991,8 @@
         "path": "site/src/components/Hymns.astro"
       },
       {
-        "commits": 3,
-        "lines": 8,
+        "commits": 4,
+        "lines": 12,
         "path": "site/src/content/docs/handbook/beginners.md"
       },
       {
@@ -12956,13 +13001,13 @@
         "path": "site/src/content/docs/handbook/browser-cockpit.md"
       },
       {
-        "commits": 5,
-        "lines": 14,
+        "commits": 6,
+        "lines": 33,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 17,
-        "lines": 58,
+        "commits": 18,
+        "lines": 60,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
@@ -12981,8 +13026,8 @@
         "path": "site/src/content/docs/handbook/live-ensemble.md"
       },
       {
-        "commits": 15,
-        "lines": 202,
+        "commits": 16,
+        "lines": 204,
         "path": "site/src/content/docs/handbook/mcp-tools.md"
       },
       {
@@ -13006,13 +13051,13 @@
         "path": "site/src/content/docs/handbook/training-dataset.md"
       },
       {
-        "commits": 2,
-        "lines": 140,
+        "commits": 3,
+        "lines": 142,
         "path": "site/src/content/docs/handbook/troubleshooting.md"
       },
       {
-        "commits": 19,
-        "lines": 1164,
+        "commits": 20,
+        "lines": 1179,
         "path": "site/src/content/docs/handbook/vocals.md"
       },
       {
@@ -13036,8 +13081,8 @@
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 23,
-        "lines": 178,
+        "commits": 24,
+        "lines": 180,
         "path": "site/src/site-config.ts"
       },
       {
@@ -13696,18 +13741,18 @@
         "path": "spaces/jam-actions-live/divergence.json"
       },
       {
-        "commits": 1,
-        "lines": 85,
+        "commits": 2,
+        "lines": 87,
         "path": "spaces/jam-actions-live/extract-demo-data.mjs"
       },
       {
-        "commits": 1,
-        "lines": 97,
+        "commits": 2,
+        "lines": 99,
         "path": "spaces/jam-actions-live/gen-divergence.mjs"
       },
       {
-        "commits": 1,
-        "lines": 4,
+        "commits": 2,
+        "lines": 12,
         "path": "spaces/jam-actions-live/requirements.txt"
       },
       {
@@ -14321,13 +14366,13 @@
         "path": "src/dataset/abc-adapter.ts"
       },
       {
-        "commits": 6,
-        "lines": 302,
+        "commits": 7,
+        "lines": 311,
         "path": "src/dataset/acoustic-v1/allowlist.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 810,
+        "commits": 7,
+        "lines": 835,
         "path": "src/dataset/acoustic-v1/allowlist.ts"
       },
       {
@@ -14341,8 +14386,8 @@
         "path": "src/dataset/acoustic-v1/builder-short-shelf.test.ts"
       },
       {
-        "commits": 16,
-        "lines": 3844,
+        "commits": 17,
+        "lines": 3847,
         "path": "src/dataset/acoustic-v1/builder.ts"
       },
       {
@@ -14351,13 +14396,13 @@
         "path": "src/dataset/acoustic-v1/corpus-cli.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 342,
+        "commits": 3,
+        "lines": 344,
         "path": "src/dataset/acoustic-v1/corpus-io.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 642,
+        "commits": 3,
+        "lines": 650,
         "path": "src/dataset/acoustic-v1/coverage-tail.test.ts"
       },
       {
@@ -14376,13 +14421,13 @@
         "path": "src/dataset/acoustic-v1/generate-corpus.ts"
       },
       {
-        "commits": 6,
-        "lines": 820,
+        "commits": 7,
+        "lines": 823,
         "path": "src/dataset/acoustic-v1/generate-probe.ts"
       },
       {
-        "commits": 8,
-        "lines": 1299,
+        "commits": 9,
+        "lines": 1303,
         "path": "src/dataset/acoustic-v1/generate-public.ts"
       },
       {
@@ -14391,8 +14436,8 @@
         "path": "src/dataset/acoustic-v1/library.ts"
       },
       {
-        "commits": 2,
-        "lines": 370,
+        "commits": 3,
+        "lines": 372,
         "path": "src/dataset/acoustic-v1/probe-write.test.ts"
       },
       {
@@ -14436,8 +14481,8 @@
         "path": "src/dataset/acoustic-v1/tracker-error.ts"
       },
       {
-        "commits": 22,
-        "lines": 4474,
+        "commits": 23,
+        "lines": 4483,
         "path": "src/dataset/acoustic-v1/v1.test.ts"
       },
       {
@@ -14751,8 +14796,8 @@
         "path": "src/dataset/release/release-gate.ts"
       },
       {
-        "commits": 4,
-        "lines": 4,
+        "commits": 5,
+        "lines": 6,
         "path": "src/dataset/schema.ts"
       },
       {
@@ -15031,8 +15076,8 @@
         "path": "src/mcp-tool-annotations.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 134,
+        "commits": 2,
+        "lines": 142,
         "path": "src/mcp-tool-count.test.ts"
       },
       {
@@ -15059,6 +15104,11 @@
         "commits": 5,
         "lines": 210,
         "path": "src/pack-contents.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 578,
+        "path": "src/parsers.fuzz.test.ts"
       },
       {
         "commits": 8,
@@ -15346,13 +15396,13 @@
         "path": "src/songs/transpose.ts"
       },
       {
-        "commits": 5,
-        "lines": 460,
+        "commits": 6,
+        "lines": 521,
         "path": "src/state-home.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 261,
+        "commits": 8,
+        "lines": 334,
         "path": "src/state-home.ts"
       },
       {
@@ -15421,8 +15471,8 @@
         "path": "src/vocal-engine.ts"
       },
       {
-        "commits": 6,
-        "lines": 131,
+        "commits": 7,
+        "lines": 170,
         "path": "src/vocal-synth-adapter.ts"
       },
       {
@@ -15526,13 +15576,13 @@
         "path": "src/vocal/breath.ts"
       },
       {
-        "commits": 2,
-        "lines": 114,
+        "commits": 3,
+        "lines": 116,
         "path": "src/vocal/g2p-fallback.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 104,
+        "commits": 3,
+        "lines": 106,
         "path": "src/vocal/g2p.stage4.test.ts"
       },
       {
@@ -15541,8 +15591,8 @@
         "path": "src/vocal/g2p.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 235,
+        "commits": 6,
+        "lines": 237,
         "path": "src/vocal/g2p.ts"
       },
       {
@@ -15646,13 +15696,13 @@
         "path": "src/vocal/score-locked.ts"
       },
       {
-        "commits": 7,
-        "lines": 946,
+        "commits": 8,
+        "lines": 950,
         "path": "src/vocal/score-singer.test.ts"
       },
       {
-        "commits": 11,
-        "lines": 1153,
+        "commits": 12,
+        "lines": 1161,
         "path": "src/vocal/score-singer.ts"
       },
       {
@@ -15671,13 +15721,13 @@
         "path": "src/vocal/soulx-singer-cache.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 886,
+        "commits": 4,
+        "lines": 919,
         "path": "src/vocal/soulx-singer.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 1744,
+        "commits": 4,
+        "lines": 1788,
         "path": "src/vocal/soulx-singer.ts"
       },
       {
@@ -15726,8 +15776,8 @@
         "path": "src/vocal/voice-changer.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 625,
+        "commits": 6,
+        "lines": 627,
         "path": "src/vocal/voice-changer.ts"
       },
       {
@@ -15886,9 +15936,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-08T00:41:56.984Z",
+  "generatedAt": "2026-12-13T19:30:49.967Z",
   "generatedFrom": {
-    "commit": "7190c3301f3d8ebd8366484da2be746e0516df56"
+    "commit": "b56652c36b281719afcaeb86e7fc42f41a4c84ca"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -15978,13 +16028,6 @@
     },
     {
       "a": "README.es.md",
-      "b": "README.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.es.md",
       "b": "README.pt-BR.md",
       "either": 21,
       "shared": 21,
@@ -16020,13 +16063,6 @@
     },
     {
       "a": "README.fr.md",
-      "b": "README.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.fr.md",
       "b": "README.pt-BR.md",
       "either": 21,
       "shared": 21,
@@ -16055,13 +16091,6 @@
     },
     {
       "a": "README.hi.md",
-      "b": "README.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.hi.md",
       "b": "README.pt-BR.md",
       "either": 21,
       "shared": 21,
@@ -16083,13 +16112,6 @@
     },
     {
       "a": "README.it.md",
-      "b": "README.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.it.md",
       "b": "README.pt-BR.md",
       "either": 21,
       "shared": 21,
@@ -16104,13 +16126,6 @@
     },
     {
       "a": "README.ja.md",
-      "b": "README.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.ja.md",
       "b": "README.pt-BR.md",
       "either": 21,
       "shared": 21,
@@ -16122,20 +16137,6 @@
       "either": 21,
       "shared": 21,
       "strength": 1
-    },
-    {
-      "a": "README.md",
-      "b": "README.pt-BR.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
-    },
-    {
-      "a": "README.md",
-      "b": "README.zh.md",
-      "either": 35,
-      "shared": 18,
-      "strength": 0.514286
     },
     {
       "a": "README.pt-BR.md",
@@ -16161,43 +16162,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
@@ -16252,8 +16253,8 @@
     {
       "a": "plugin/.claude-plugin/marketplace.json",
       "b": "plugin/.claude-plugin/plugin.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
@@ -16302,16 +16303,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T09:44:34-05:00",
-    "inScopeFiles": 3109,
+    "headDate": "2026-12-11T17:58:20-05:00",
+    "inScopeFiles": 3118,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 660,
+    "qualifyingCommits": 667,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T14:44:34.000Z",
+    "since": "2026-06-14T22:58:20.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

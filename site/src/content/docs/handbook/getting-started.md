@@ -39,6 +39,21 @@ The server uses stdio transport only (no HTTP).
 
 For Claude Code, the same configuration applies. Add it to your MCP server settings and all 56 tools and 4 prompt templates become available in your coding session.
 
+## Progressive discovery with Tool Compass (v2.6+)
+
+If you run AI Jam Sessions alongside sibling MCP servers (`@mcptoolshop/voice-soundboard-mcp`, `@mcptoolshop/sensor-humor`, `ollama-intern-mcp`) or want to avoid loading all 56 tool schemas on every prompt turn, generate a [`tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) semantic gateway config:
+
+```bash
+# Multi-server jam-studio bundle (jam + voice + humor + intern)
+ai-jam-sessions compass --out compass_config.json --client claude
+
+# Solo 56-tool gateway using local Intel NPU embeddings (127.0.0.1:11491) or zero-daemon hash embeddings
+ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json --client antigravity
+ai-jam-sessions compass --mode solo --embedder hash --out compass_config.json --client vscode
+```
+
+Tool Compass `v2.6.0+` routes server discovery by intent and keyword (`compass_servers`), inlines top schemas automatically (`compass_inline_schemas_top_n: 2`) for 2-turn `compass -> execute` calls, and forwards SVG piano rolls and PNG spectrograms natively through MCP `ImageContent` blocks.
+
 ## First commands
 
 Once installed, try these from the command line:
@@ -75,6 +90,7 @@ ai-jam-sessions info <song-id>
 ai-jam-sessions stats
 ai-jam-sessions library
 ai-jam-sessions ports
+ai-jam-sessions compass [--mode <jam-studio|solo>] [--embedder <ollama|npu|openai-compatible|hash>] [--out <file.json>] [--client <claude|antigravity|cursor|vscode>]
 ```
 
 ### Engine options

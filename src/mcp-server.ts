@@ -5077,6 +5077,7 @@ registerTool(
       ``,
       `**Playback modes:** full, measure, hands, loop`,
       `**Sing-along modes:** note-names, solfege, contour, syllables`,
+      `**Progressive discovery:** \`ai-jam-sessions compass\` (\`tool-compass\` v2.6+ semantic gateway across all 8 tool categories)`,
       ``,
       `Get started: \`list_songs\` to browse, \`song_info\` for details, \`play_song\` to listen.`,
     ];
