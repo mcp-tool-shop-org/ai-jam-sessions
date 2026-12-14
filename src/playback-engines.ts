@@ -12,11 +12,26 @@ import { resolvePianoSamplesDir } from "./sample-paths.js";
 import { createVocalEngine } from "./vocal-engine.js";
 import { createTractEngine, type TractVoiceId } from "./vocal-tract-engine.js";
 import { createGuitarEngine } from "./guitar-engine.js";
-import { createVocalSynthEngine } from "./vocal-synth-adapter.js";
+import { createVocalSynthEngine, type VocalSynthOptions } from "./vocal-synth-adapter.js";
 import { createLayeredEngine } from "./layered-engine.js";
 import type { GuitarVoiceId } from "./guitar-voices.js";
 import type { PianoVoiceId } from "./piano-voices.js";
 import { ENGINE_LABELS, type PlaybackEngineId, type VmpkConnector } from "./types.js";
+
+/**
+ * Backing-pad tuning for the synth child inside layered engines (`piano+synth`,
+ * `guitar+synth`, `vocal+synth`): keeps pitch locked to equal temperament
+ * (`depthCents: 4`), rolls off nasal upper-mid buzz (`lowpassHz: 1800`), sits
+ * cleanly behind the primary instrument (`masterGain: 0.26`), and skips
+ * sub-vocal bass notes (`minMidi: 48`, C3) on harmonic accompaniments.
+ */
+const LAYERED_SYNTH_OPTIONS: VocalSynthOptions = {
+  blockSize: 1024,
+  masterGain: 0.26,
+  lowpassHz: 1800,
+  minMidi: 48,
+  vibrato: { rateHz: 4.5, depthCents: 4, onsetSec: 0.4 },
+};
 
 /** Thrown when `engine: "sample"` is requested but no Salamander sample pack is installed. */
 export class SamplePackMissingError extends Error {
@@ -80,7 +95,7 @@ export function createPlaybackEngine(options: CreatePlaybackEngineOptions): Vmpk
         : options.keyboard
           ? `${keyboardId} piano`
           : ENGINE_LABELS.piano;
-      return createLayeredEngine([pianoEngine, createVocalSynthEngine()], {
+      return createLayeredEngine([pianoEngine, createVocalSynthEngine(LAYERED_SYNTH_OPTIONS)], {
         label: "piano+synth",
         children: [
           { id: "piano", label: pianoLabel },
@@ -89,7 +104,7 @@ export function createPlaybackEngine(options: CreatePlaybackEngineOptions): Vmpk
       });
     }
     case "vocal+synth":
-      return createLayeredEngine([createVocalEngine(), createVocalSynthEngine()], {
+      return createLayeredEngine([createVocalEngine(), createVocalSynthEngine({ ...LAYERED_SYNTH_OPTIONS, minMidi: undefined })], {
         label: "vocal+synth",
         children: [
           { id: "vocal", label: ENGINE_LABELS.vocal },
@@ -97,7 +112,7 @@ export function createPlaybackEngine(options: CreatePlaybackEngineOptions): Vmpk
         ],
       });
     case "guitar+synth":
-      return createLayeredEngine([createGuitarEngine({ voice: guitarVoice }), createVocalSynthEngine()], {
+      return createLayeredEngine([createGuitarEngine({ voice: guitarVoice }), createVocalSynthEngine(LAYERED_SYNTH_OPTIONS)], {
         label: "guitar+synth",
         children: [
           { id: "guitar", label: options.guitarVoice ? `${guitarVoice} guitar` : ENGINE_LABELS.guitar },

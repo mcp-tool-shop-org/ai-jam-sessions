@@ -33,7 +33,7 @@ export interface VocalSynthOptions {
   maxPolyphony?: number;
   /** Sample rate in Hz. Default: 48000. */
   sampleRate?: number;
-  /** Block size for rendering. Default: 256. */
+  /** Block size for rendering. Default: 1024 (~21.3ms at 48kHz — prevents ScriptProcessorNode overruns). */
   blockSize?: number;
   /** RNG seed for deterministic output. Default: 42. */
   seed?: number;
@@ -41,6 +41,12 @@ export interface VocalSynthOptions {
   defaultTimbre?: string;
   /** Global breathiness override (0–1). Default: preset default. */
   breathiness?: number;
+  /** Vibrato override passed to noteOn(). Keeps pitch tight when layered with fixed-pitch instruments. */
+  vibrato?: { rateHz: number; depthCents: number; onsetSec: number };
+  /** Warmth lowpass cutoff in Hz (0 or Infinity disables filtering). Default: 2400 Hz. */
+  lowpassHz?: number;
+  /** Minimum MIDI note sounded by this synth (lower notes are ignored, e.g. bass accompaniment in layered mode). */
+  minMidi?: number;
   /** Master gain (0–1). Default: 0.7. */
   masterGain?: number;
   /** If true, log note events. Default: false. */
@@ -144,10 +150,13 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
     preset: presetId = "default-voice",
     maxPolyphony = 8,
     sampleRate = 48000,
-    blockSize = 256,
+    blockSize = 1024,
     seed = 42,
     defaultTimbre,
     breathiness,
+    vibrato = { rateHz: 4.8, depthCents: 6, onsetSec: 0.35 },
+    lowpassHz = 2400,
+    minMidi,
     masterGain = 0.7,
     debug = false,
   } = options ?? {};
@@ -155,6 +164,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
   let engine: LiveSynthEngineType | null = null;
   let ctx: any = null;
   let scriptNode: any = null;
+  let filterNode: any = null;
   let gainNode: any = null;
   /** Dedicated fan-out for observers. Never sits between gainNode and destination. */
   let tapBus: any = null;
@@ -247,7 +257,17 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
           }
         }
       };
-      scriptNode.connect(gainNode);
+      // Warmth lowpass filter (rolls off harsh upper-mid additive buzz while keeping vowel formants clear)
+      if (typeof lowpassHz === "number" && Number.isFinite(lowpassHz) && lowpassHz > 0 && typeof ctx.createBiquadFilter === "function") {
+        filterNode = ctx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = lowpassHz;
+        filterNode.Q.value = 0.707;
+        scriptNode.connect(filterNode);
+        filterNode.connect(gainNode);
+      } else {
+        scriptNode.connect(gainNode);
+      }
 
       connectTime = ctx.currentTime;
       currentStatus = "connected";
@@ -266,6 +286,10 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       if (scriptNode) {
         try { scriptNode.disconnect(); } catch { /* ok */ }
         scriptNode = null;
+      }
+      if (filterNode) {
+        try { filterNode.disconnect(); } catch { /* ok */ }
+        filterNode = null;
       }
       if (gainNode) {
         try { gainNode.disconnect(); } catch { /* ok */ }
@@ -308,6 +332,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
 
     noteOn(note: number, velocity: number, _channel?: number): void {
       if (!engine || currentStatus !== "connected") return;
+      if (typeof minMidi === "number" && note < minMidi) return;
 
       // Bounded overlap instead of an unconditional release — a same-pitch
       // noteOn/noteOff pair can legitimately overlap another same-pitch
@@ -334,6 +359,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
         midi: number;
         velocity: number;
         breathiness?: number;
+        vibrato?: { rateHz: number; depthCents: number; onsetSec: number };
       } = {
         noteId,
         midi: note,
@@ -342,6 +368,9 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
 
       if (typeof breathiness === "number" && Number.isFinite(breathiness)) {
         noteOnConfig.breathiness = Math.max(0, Math.min(1, breathiness));
+      }
+      if (vibrato) {
+        noteOnConfig.vibrato = vibrato;
       }
 
       engine.noteOn(noteOnConfig);

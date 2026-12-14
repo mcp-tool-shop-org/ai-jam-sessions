@@ -184,6 +184,15 @@ describe("playback-engines unified 9-engine factory", () => {
       { id: "guitar", label: "electric-jazz guitar" },
       { id: "synth", label: "vocal-synth" },
     ]);
+    const synthCalls = created.calls.filter((c) => c.factory === "synth");
+    const lastSynthOpts = synthCalls[synthCalls.length - 1]?.args[0] as Record<string, unknown>;
+    expect(lastSynthOpts).toMatchObject({
+      blockSize: 1024,
+      masterGain: 0.26,
+      lowpassHz: 1800,
+      minMidi: 48,
+      vibrato: { rateHz: 4.5, depthCents: 4, onsetSec: 0.4 },
+    });
   });
 
   it("MCP play_song and practice_loop engine enums match CLI PLAYBACK_ENGINE_IDS", async () => {
