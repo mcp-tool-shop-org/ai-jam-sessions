@@ -23,7 +23,20 @@ import type { Writable } from "node:stream";
 import { VERSION } from "./version.js";
 import { shouldSuperviseStdio, runStdioSupervisor, openRpcOutputStream } from "./stdio-supervisor.js";
 import { z } from "zod";
-import { zDifficulty, zGenre, zMeasure, zMidiNotes, zSongId } from "./mcp-schema.js";
+import {
+  SONG_ID_KEYS,
+  resolveSongId,
+  sanitizeSongEntryInput,
+  songIdentifierShape,
+  zDifficulty,
+  zGenre,
+  zMeasure,
+  zMidiNotes,
+  zSongEntryDraftObject,
+  zSongEntryObject,
+  zSongId,
+  type SongIdKey,
+} from "./mcp-schema.js";
 import { mcpStructuredError } from "./mcp-error.js";
 import { isCancelledError, RequestCancelledError, throwIfAborted } from "./cancel.js";
 import {
@@ -100,17 +113,14 @@ import { safeParseMeasure, measureToSingableText, midiToNoteName, type SingAlong
 import { renderPianoRoll, renderScoredPianoRoll } from "./piano-roll.js";
 import { renderGuitarTab } from "./guitar-tab-roll.js";
 import {
-  ENGINE_IDS, ENGINE_LABELS,
-  type EngineId, type ParseWarning, type PlaybackMode, type SyncMode, type VmpkConnector, type Recording,
+  PLAYBACK_ENGINE_IDS, ENGINE_LABELS,
+  type PlaybackEngineId, type ParseWarning, type PlaybackMode, type SyncMode, type VmpkConnector, type Recording,
 } from "./types.js";
-import { createAudioEngine } from "./audio-engine.js";
-import { createSampleEngine } from "./sample-engine.js";
-import { preferredPianoEngineId, resolvePianoSamplesDir } from "./sample-paths.js";
-import { createVocalEngine } from "./vocal-engine.js";
+import { createPlaybackEngine, SamplePackMissingError } from "./playback-engines.js";
+import { preferredPianoEngineId } from "./sample-paths.js";
 import { accompanimentEngineForLyrics, prepareScoreLocked } from "./vocal/prepare.js";
 import type { ScoreSinger } from "./vocal/score-singer.js";
-import { createTractEngine, TRACT_VOICE_IDS, type TractVoiceId } from "./vocal-tract-engine.js";
-import { createGuitarEngine } from "./guitar-engine.js";
+import { TRACT_VOICE_IDS, type TractVoiceId } from "./vocal-tract-engine.js";
 import {
   GUITAR_VOICE_IDS, GUITAR_TUNING_PARAMS, GUITAR_TUNINGS, GUITAR_TUNING_IDS,
   listGuitarVoices, getGuitarVoice, getMergedGuitarVoice,
@@ -253,6 +263,17 @@ function isSafeSongId(id: string): boolean {
  */
 function songNotFoundText(id: string, tail = ""): string {
   return unfetchedSongMessage(id) ?? `No song called "${id}" in the library.${tail}`;
+}
+
+function missingSongIdResult(canonicalKey: SongIdKey) {
+  const aliases = SONG_ID_KEYS.filter((k) => k !== canonicalKey).join("` or `");
+  return {
+    content: [{
+      type: "text" as const,
+      text: `Missing required song identifier: provide \`${canonicalKey}\` (or alias \`${aliases}\`). Try \`list_songs\` to browse.`,
+    }],
+    isError: true as const,
+  };
 }
 
 /** Case-insensitive .mid / .midi suffix (Windows Explorer often yields .MID). */
@@ -635,7 +656,7 @@ let lastPlaybackError: {
 
 registerTool(
   "list_songs",
-  "Browse and search the piano song library. Filter by genre, difficulty, composer, or search query.",
+  "List and browse songs in the built-in song library by genre, difficulty, composer, readiness status (ready or raw), redistributable license, or keyword.",
   {
     genre: zGenre("Filter by genre").optional(),
     difficulty: zDifficulty("Filter by difficulty").optional(),
@@ -672,9 +693,11 @@ registerTool(
   "song_info",
   "Get detailed information about a specific song — musical language, teaching goals, key moments, structure.",
   {
-    id: zSongId("Song ID (kebab-case, e.g. 'moonlight-sonata-mvt1')"),
+    ...songIdentifierShape("id", "Song ID (kebab-case, e.g. 'moonlight-sonata-mvt1')"),
   },
-  async ({ id }) => {
+  async (args) => {
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -761,10 +784,13 @@ registerTool(
   "teaching_note",
   "Get the teaching note, fingering, and dynamics for a specific measure in a song.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     measure: zMeasure("Measure number (1-based)"),
   },
-  async ({ id, measure }) => {
+  async (args) => {
+    const { measure } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -845,11 +871,14 @@ registerTool(
   "list_measures",
   "Get an overview of all measures in a song, showing right hand, left hand, and any teaching notes.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     startMeasure: z.number().int().min(1).optional().describe("Start measure (1-based, default: 1)"),
     endMeasure: z.number().int().min(1).optional().describe("End measure (1-based, default: last)"),
   },
-  async ({ id, startMeasure, endMeasure }) => {
+  async (args) => {
+    const { startMeasure, endMeasure } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -907,11 +936,14 @@ registerTool(
   "preview_teaching_cues",
   "Preview all teaching cues for a song — teaching notes, dynamics markings, and fingering suggestions per measure. Use this to see what guidance is available before playing.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     types: z.array(z.enum(["teaching", "dynamics", "fingering"])).optional()
       .describe("Filter by cue type (default: all). Options: teaching, dynamics, fingering"),
   },
-  async ({ id, types }) => {
+  async (args) => {
+    const { types } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -982,11 +1014,16 @@ registerTool(
   "practice_setup",
   "Get a recommended practice configuration for a song — speed, mode, voice settings, and CLI command. Tailored to the song's difficulty and teaching goals.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     playerLevel: z.enum(["beginner", "intermediate", "advanced"]).optional()
       .describe("Player's skill level (overrides song-based suggestion)"),
+    engine: z.enum(PLAYBACK_ENGINE_IDS as unknown as [string, ...string[]]).optional()
+      .describe("Optional preferred playback engine to include in the suggested CLI command (piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth)"),
   },
-  async ({ id, playerLevel }) => {
+  async (args) => {
+    const { playerLevel, engine } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -1025,7 +1062,7 @@ registerTool(
       ``,
       `## CLI Command`,
       `\`\`\``,
-      `ai-jam-sessions play ${song.id} --speed ${speed} --mode ${mode}`,
+      `ai-jam-sessions play ${song.id} --speed ${speed} --mode ${mode}${engine ? ` --engine ${engine}` : ""}`,
       `\`\`\``,
       ``,
       `## Practice Progression`,
@@ -1062,7 +1099,7 @@ registerTool(
   "sing_along",
   "Get singable text (note names, solfege, contour, or syllables) for a range of measures. Optionally enable piano accompaniment for synchronized singing + playback.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     startMeasure: z.number().int().min(1).optional().describe("Start measure (1-based, default: 1)"),
     endMeasure: z.number().int().min(1).optional().describe("End measure (1-based, default: last)"),
     mode: z.enum(["note-names", "solfege", "contour", "syllables"]).optional()
@@ -1074,7 +1111,10 @@ registerTool(
     syncMode: z.enum(["concurrent", "before"]).optional()
       .describe("Voice+piano sync mode: 'concurrent' = duet feel, 'before' = voice first (default: 'concurrent')"),
   },
-  async ({ id, startMeasure, endMeasure, mode, hand, withPiano, syncMode }) => {
+  async (args) => {
+    const { startMeasure, endMeasure, mode, hand, withPiano, syncMode } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -1181,7 +1221,22 @@ let activePracticeLoop: PracticeLoop | null = null;
  * misalign it. Set for a practice-loop pass, and (via captureLastRecording)
  * for any play_song take whose session carried a loopRange.
  */
-let lastRecording: { recording: Recording; songId: string; mode?: PlaybackMode; range?: [number, number] } | null = null;
+interface RecordedTakeSnapshot {
+  recording: Recording;
+  songId: string;
+  mode?: PlaybackMode;
+  range?: [number, number];
+  recordedSpeed?: number;
+}
+
+function snapshotRecording(rec: Recording): Recording {
+  return {
+    ...rec,
+    events: rec.events.map((e) => ({ ...e })),
+  };
+}
+
+let lastRecording: RecordedTakeSnapshot | null = null;
 
 /**
  * Most recently SCORED take — the song actually scored against (which may
@@ -1213,11 +1268,14 @@ function captureLastRecording(
   override?: { mode?: PlaybackMode; range?: [number, number] }
 ): void {
   if (!session.session.recordingEnabled) return;
+  const rec = session.getRecording();
+  const range = override?.range ?? (session.session.loopRange ?? undefined);
   lastRecording = {
-    recording: session.getRecording(),
+    recording: snapshotRecording(rec),
     songId: session.session.song.id,
     mode: override?.mode ?? session.session.mode,
-    range: override?.range ?? (session.session.loopRange ?? undefined),
+    range: range ? [range[0], range[1]] : undefined,
+    recordedSpeed: rec.speed,
   };
 }
 
@@ -1391,7 +1449,7 @@ registerTool(
   "play_song",
   "Play a song through the built-in audio engine. Default is sampled piano when Accurate-Salamander is installed, otherwise the oscillator piano. Accepts a library song ID or a path to a .mid file. Returns immediately with session info while playback runs in the background.",
   {
-    id: zSongId("Song ID (e.g. 'autumn-leaves', 'let-it-be') OR path to a .mid file"),
+    ...songIdentifierShape("id", "Song ID (e.g. 'autumn-leaves', 'let-it-be') OR path to a .mid file"),
     speed: z.number().min(0.1).max(4).optional().describe("Speed multiplier (0.5 = half speed, 1.0 = normal, 2.0 = double)"),
     tempo: z.number().int().min(10).max(400).optional().describe("Override tempo in BPM (10-400). Omit to use the song's original tempo"),
     mode: z.enum(["full", "measure", "hands", "loop"]).optional().describe("Playback mode: 'full' (default), 'measure' (one at a time), 'hands' (separate then together), 'loop'"),
@@ -1401,9 +1459,9 @@ registerTool(
     withTeaching: z.boolean().optional().describe("Enable live teaching feedback (encouragement, dynamics tips, difficulty warnings). Default: false"),
     singMode: z.enum(["note-names", "solfege", "contour", "syllables"]).optional().describe("Sing-along mode when withSinging is true. Default: note-names"),
     keyboard: z.enum(VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Piano voice/keyboard: grand (default), upright, electric, honkytonk, musicbox, bright. Each has a different character suited to different genres."),
-    engine: z.enum(ENGINE_IDS as unknown as [string, ...string[]]).optional().describe("Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. 'sample' is the Concert Grand pack; 'piano' is the oscillator fallback; 'vocal' / 'tract' / 'guitar' as before."),
+    engine: z.enum(PLAYBACK_ENGINE_IDS as unknown as [string, ...string[]]).optional().describe("Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. Supports all 9 engines: piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth."),
     tractVoice: z.enum(TRACT_VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Voice preset for tract engine: soprano (default), alto, tenor, bass. Only used when engine='tract'."),
-    guitarVoice: z.enum(GUITAR_VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz. Only used when engine='guitar'."),
+    guitarVoice: z.enum(GUITAR_VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz. Used when engine='guitar' or 'guitar+synth'."),
     syncMode: z.enum(["before", "concurrent"]).optional().describe("Voice sync timing when singing: 'before' (hear voice first, then play together) or 'concurrent' (simultaneous). Default: 'before' when singing only, 'concurrent' with teaching."),
     metronome: z.boolean().optional().describe("Enable the metronome click track (library songs only). Default: false."),
     countIn: z.number().int().min(0).max(8).optional().describe("Count-in length in bars before playback starts (library songs only). Only takes effect when metronome is true. Default: 1 bar when metronome is true and this is omitted, 0 otherwise."),
@@ -1414,7 +1472,10 @@ registerTool(
     singerPromptWav: z.string().optional().describe("Path to a reference singing voice clip (WAV/MP3) for SoulX zero-shot timbre. Requires singerPromptMeta. If omitted, the default example prompt in the SoulX checkout is used."),
     singerPromptMeta: z.string().optional().describe("Path to the SoulX metadata JSON for the reference voice clip. Required when singerPromptWav is set."),
   },
-  async ({ id, speed, tempo, mode, startMeasure, endMeasure, withSinging, withTeaching, singMode, keyboard, engine, tractVoice, guitarVoice, syncMode: syncModeParam, metronome, countIn, record, lyrics, singerBackend, melodyTrack, singerPromptWav, singerPromptMeta }, extra) => {
+  async (args, extra) => {
+    const { speed, tempo, mode, startMeasure, endMeasure, withSinging, withTeaching, singMode, keyboard, engine, tractVoice, guitarVoice, syncMode: syncModeParam, metronome, countIn, record, lyrics, singerBackend, melodyTrack, singerPromptWav, singerPromptMeta } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     if (activeVocalRender) {
       activeVocalRender.abort(new RequestCancelledError("Superseded by play_song"));
     }
@@ -1472,28 +1533,27 @@ registerTool(
     const voiceId = (keyboard ?? "grand") as PianoVoiceId;
     activeVoiceId = voiceId;
     activeNotes.clear();
-    const requestedEngine = (engine ?? preferredPianoEngineId()) as EngineId;
+    const requestedEngine = (engine ?? preferredPianoEngineId()) as PlaybackEngineId;
     const engineId = (lyrics
       ? accompanimentEngineForLyrics(requestedEngine)
-      : requestedEngine) as EngineId;
-    if (engineId === "sample") {
-      const samplesDir = resolvePianoSamplesDir();
-      if (!samplesDir) {
+      : requestedEngine) as PlaybackEngineId;
+    let connector: VmpkConnector;
+    try {
+      connector = createPlaybackEngine({
+        engine: engineId,
+        keyboard: keyboard as PianoVoiceId | undefined,
+        guitarVoice: guitarVoice as GuitarVoiceId | undefined,
+        tractVoice: tractVoice as TractVoiceId | undefined,
+      });
+    } catch (err) {
+      if (err instanceof SamplePackMissingError) {
         return {
           content: [{ type: "text", text: "Sampled piano is not installed. Set AI_JAM_SAMPLES_DIR to an Accurate-Salamander directory, or use engine: \"piano\" for the oscillator fallback." }],
           isError: true,
         };
       }
+      throw err;
     }
-    const connector = engineId === "tract"
-      ? createTractEngine({ voice: (tractVoice ?? "soprano") as TractVoiceId })
-      : engineId === "vocal"
-        ? createVocalEngine()
-        : engineId === "guitar"
-          ? createGuitarEngine({ voice: (guitarVoice ?? "steel-dreadnought") as GuitarVoiceId })
-          : engineId === "sample"
-            ? createSampleEngine({ samplesDir: resolvePianoSamplesDir()! })
-            : createAudioEngine(voiceId);
     // Native stdout hardening: on a host without a running JACK server /
     // libjack.so.0, node-web-audio-api's cpal layer prints a backend-probe
     // failure ("Failed to open client because of error:
@@ -1974,6 +2034,7 @@ registerTool(
     const lines = [
       `Now playing: **${song.title}** by ${song.composer ?? "Traditional"}`,
       ``,
+      `- **Engine:** ${engineId}`,
       `- **Keyboard:** ${voiceId}`,
       `- **Mode:** ${playbackMode}`,
       `- **Tempo:** ${baseTempo} BPM${speedLabel} → ${effectiveTempo} BPM effective`,
@@ -2059,15 +2120,22 @@ registerTool(
   "practice_loop",
   "Start a practice loop: drills a measure range at reduced tempo, ramping toward full speed one step at a time — but only after a CLEAN pass (accurate + complete), never on a fixed schedule. Metronome + a count-in are on by default, every pass is recorded and scored. Returns immediately with the first pass's micro-goal while it runs in the background — poll with practice_status, stop with stop_playback.",
   {
-    id: zSongId("Song ID from the library (e.g. 'fur-elise')"),
+    ...songIdentifierShape("id", "Song ID from the library (e.g. 'fur-elise')"),
     startMeasure: z.number().int().min(1).describe("First measure of the drilled range (1-based)"),
     endMeasure: z.number().int().min(1).describe("Last measure of the drilled range (1-based, inclusive)"),
     speedStartPct: z.number().min(1).max(400).optional().describe("Starting speed, percent of the song's tempo. Default: 70"),
     speedTargetPct: z.number().min(1).max(400).optional().describe("Target speed, percent of the song's tempo. Default: 100"),
     rampStepPct: z.number().min(0.1).max(100).optional().describe("Speed increase applied after each CLEAN pass. Default: 5"),
     maxPasses: z.number().int().min(1).optional().describe("Optional cap on total passes. Default: no cap — runs until a clean pass at speedTargetPct, or stop_playback."),
+    engine: z.enum(PLAYBACK_ENGINE_IDS as unknown as [string, ...string[]]).optional().describe("Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. Supports all 9 engines: piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth."),
+    keyboard: z.enum(VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Piano voice/keyboard: grand (default), upright, electric, honkytonk, musicbox, bright."),
+    guitarVoice: z.enum(GUITAR_VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz."),
+    tractVoice: z.enum(TRACT_VOICE_IDS as unknown as [string, ...string[]]).optional().describe("Voice preset for tract engine: soprano (default), alto, tenor, bass."),
   },
-  async ({ id, startMeasure, endMeasure, speedStartPct, speedTargetPct, rampStepPct, maxPasses }) => {
+  async (args) => {
+    const { startMeasure, endMeasure, speedStartPct, speedTargetPct, rampStepPct, maxPasses, engine, keyboard, guitarVoice, tractVoice } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     if (activeVocalRender) {
       activeVocalRender.abort(new RequestCancelledError("Superseded by practice_loop"));
     }
@@ -2092,17 +2160,31 @@ registerTool(
       };
     }
 
-    const samplesDir = resolvePianoSamplesDir();
-    const connector = samplesDir
-      ? createSampleEngine({ samplesDir })
-      : createAudioEngine("grand");
-    activeVoiceId = "grand";
+    const engineId = (engine ?? preferredPianoEngineId()) as PlaybackEngineId;
+    let connector: VmpkConnector;
+    try {
+      connector = createPlaybackEngine({
+        engine: engineId,
+        keyboard: keyboard as PianoVoiceId | undefined,
+        guitarVoice: guitarVoice as GuitarVoiceId | undefined,
+        tractVoice: tractVoice as TractVoiceId | undefined,
+      });
+    } catch (err) {
+      if (err instanceof SamplePackMissingError) {
+        return {
+          content: [{ type: "text", text: "Sampled piano is not installed. Set AI_JAM_SAMPLES_DIR to an Accurate-Salamander directory, or use engine: \"piano\" for the oscillator fallback." }],
+          isError: true,
+        };
+      }
+      throw err;
+    }
+    activeVoiceId = (keyboard ?? "grand") as PianoVoiceId;
     try {
       await connector.connect();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return {
-        content: [{ type: "text", text: `Couldn't start the piano engine: ${msg}` }],
+        content: [{ type: "text", text: `Couldn't start the ${ENGINE_LABELS[engineId]} engine: ${msg}` }],
         isError: true,
       };
     }
@@ -2111,7 +2193,12 @@ registerTool(
     const loop = new PracticeLoop(song, connector, config, {
       // Feedback timing (finding 29): only AFTER a pass finishes — never mid-take.
       onPassComplete: (pass, recording) => {
-        lastRecording = { recording, songId: song.id, range: [config.startMeasure, config.endMeasure] };
+        lastRecording = {
+          recording: snapshotRecording(recording),
+          songId: song.id,
+          range: [config.startMeasure, config.endMeasure],
+          recordedSpeed: pass.speedPct / 100,
+        };
         lastScoredTake = { song: windowSong(song, config.startMeasure, config.endMeasure), result: pass.result };
       },
     });
@@ -2141,6 +2228,7 @@ registerTool(
       ``,
       loop.getState().microGoal,
       ``,
+      `- **Engine:** ${engineId}`,
       `- **Range:** measures ${config.startMeasure}–${config.endMeasure}`,
       `- **Speed:** ${config.speedStartPct}% → ${config.speedTargetPct}% (ramp +${config.rampStepPct}% per clean pass)`,
       `- **Metronome:** on (count-in each pass)`,
@@ -2409,7 +2497,7 @@ registerTool(
   "ai_jam_sessions",
   "Start a jam session — get a 'jam brief' with chord progression, melody outline, structure, and style hints. Provide a songId for a specific song, or just a genre to jam on a random pick. Use the brief to create your own interpretation, then save with add_song and play with play_song.",
   {
-    songId: zSongId("Source song ID to jam on (e.g. 'autumn-leaves'). Optional if genre is provided.").optional(),
+    ...songIdentifierShape("songId", "Source song ID to jam on (e.g. 'autumn-leaves'). Optional if genre is provided.", { optional: true }),
     genre: zGenre("Pick a random song from this genre to jam on (e.g., 'jazz', 'blues'). Used when no songId is provided.").optional(),
     style: zGenre("Target genre for reinterpretation (e.g., turn a classical piece into jazz)").optional(),
     mood: z.string().optional()
@@ -2418,7 +2506,9 @@ registerTool(
     measures: z.string().optional()
       .describe("Measure range to focus on (e.g., '1-8' for just the opening)"),
   },
-  async ({ songId, genre, style, mood, difficulty, measures }) => {
+  async (args) => {
+    const { genre, style, mood, difficulty, measures } = args;
+    const songId = resolveSongId(args, "songId");
     if (!songId && !genre) {
       return {
         content: [{ type: "text", text: "I need either a song ID or a genre to jam. Try list_songs to browse, or just pass a genre like \"jazz\" for a random pick." }],
@@ -2469,7 +2559,7 @@ registerTool(
       'Voicings are note tokens (space or "+" separated, optional :duration suffixes). ' +
       "Supported chord suffixes: maj (empty), m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2.",
     ),
-    songId: zSongId("Verify against this library song's right-hand melody (e.g. 'fur-elise'). Combine with measures to select a range.").optional(),
+    ...songIdentifierShape("songId", "Verify against this library song's right-hand melody (e.g. 'fur-elise'). Combine with measures to select a range.", { optional: true }),
     measures: z.string().optional().describe(
       "Measure range within the song, e.g. '1-8'. Only used with songId.",
     ),
@@ -2483,7 +2573,9 @@ registerTool(
       "Max fraction of melody notes allowed to be chromatic before consonance fails (default 0.2)",
     ),
   },
-  async ({ reharmonization, songId, measures, melody, key, maxChromaticRatio }) => {
+  async (args) => {
+    const { reharmonization, measures, melody, key, maxChromaticRatio } = args;
+    const songId = resolveSongId(args, "songId");
     // Parse the proposed reharmonization
     let reharm: ReharmonizedMeasure[];
     try {
@@ -2588,15 +2680,24 @@ registerTool(
   "auto_reharmonize",
   "Reharmonize a section of a library song with the local inference maker. The Phase-C loop: a local model proposes chord symbols, a deterministic voicer renders each voicing (chord fidelity guaranteed), and verify_harmony admits or rejects — resampling best-of-n until a reharmonization passes. Returns the verified per-measure {measure, intendedChord, voicing} plus telemetry (samplesUsed, passedAtSample, verified). By default the model emits an ABC lead sheet ('abc' format), which is far more reliable than a JSON chord array (measured on the frozen E-R set: ABC 0% empty output vs JSON 50%). Needs a local Ollama model (default qwen2.5:7b); if Ollama is not running it returns a structured error instead of failing, and every OTHER tool in this server is unaffected. May take up to ~a minute at the default best-of-16 budget.",
   {
-    songId: zSongId("Library song to reharmonize (e.g. 'fur-elise'). Browse with list_songs."),
+    ...songIdentifierShape("songId", "Library song to reharmonize (e.g. 'fur-elise'). Browse with list_songs."),
     measures: z.string().optional().describe("Measure range (1-based), e.g. '1-8'. Default: measures 1-8."),
     style: z.string().optional().describe("Optional target style hint woven into the brief, e.g. 'jazz', 'bossa nova'."),
     maxSamples: z.number().int().min(1).max(64).optional().describe("Best-of-n budget (default 16, the measured knee). Higher = more coverage, more time."),
     model: z.string().optional().describe("Local Ollama model tag (default 'qwen2.5:7b')."),
     format: z.enum(["abc", "chords"]).optional().describe("How the model emits its choice: 'abc' (default — an ABC lead sheet, far fewer empty outputs) or 'chords' (a JSON chord array)."),
   },
-  async ({ songId, measures, style, maxSamples, model, format }, extra) => {
+  async (args, extra) => {
+    const { measures, style, maxSamples, model, format } = args;
     const structuredError = mcpStructuredError;
+    const songId = resolveSongId(args, "songId");
+    if (!songId) {
+      return structuredError(
+        "missing_input",
+        "Missing required song identifier: provide `songId` (or alias `id` / `song_id`).",
+        "Browse the library with list_songs, then pass an exact song id.",
+      );
+    }
     const signal = extra?.signal;
     const progressToken = extra?._meta?.progressToken;
 
@@ -2837,16 +2938,21 @@ registerTool(
 
 registerTool(
   "add_song",
-  "Add a new song to the library. Provide a complete SongEntry as JSON. The song is validated, registered, and saved to the user songs directory.",
+  "Add a new song to the library. Provide a structured SongEntry object via `entry` (preferred) or `song` (structured object or legacy JSON string). The song is validated, registered, and saved to the user songs directory.",
   {
-    song: z.string().describe("Complete SongEntry as a JSON string"),
+    entry: zSongEntryObject.optional().describe("Structured SongEntry object (preferred over stringified JSON)"),
+    song: z.union([zSongEntryObject, z.string().describe("Legacy JSON-serialized SongEntry string")]).optional().describe("Complete SongEntry as a structured object or legacy JSON string"),
   },
-  async ({ song: songJson }) => {
+  async ({ entry, song }) => {
     try {
-      const parsed = JSON.parse(songJson, (key, value) => {
-        if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
-        return value;
-      }) as SongEntry;
+      const rawInput = entry ?? song;
+      if (rawInput === undefined) {
+        return {
+          content: [{ type: "text", text: "Missing required song data: provide a structured SongEntry via `entry` (preferred) or `song`." }],
+          isError: true,
+        };
+      }
+      const parsed = sanitizeSongEntryInput(rawInput);
 
       // Song ID sanitization
       if (!isSafeSongId(parsed.id)) {
@@ -2928,7 +3034,7 @@ registerTool(
   "Import a MIDI file as a song. Provide the file path and metadata. The MIDI is parsed into measures with right/left hand separation, converted to a SongEntry JSON, and saved to ~/.ai-jam-sessions/songs/. User songs persist across server restarts and package updates.",
   {
     midi_path: z.string().describe("Path to .mid file"),
-    id: zSongId("Song ID (kebab-case, e.g. 'fur-elise')"),
+    ...songIdentifierShape("id", "Song ID (kebab-case, e.g. 'fur-elise')"),
     title: z.string().describe("Song title"),
     genre: zGenre("Genre"),
     difficulty: zDifficulty("Difficulty"),
@@ -2937,7 +3043,10 @@ registerTool(
     description: z.string().optional().describe("1-3 sentence description of the piece"),
     tags: z.array(z.string()).optional().describe("Tags for search (default: genre + difficulty)"),
   },
-  async ({ midi_path, id, title, genre, difficulty, key, composer, description, tags }) => {
+  async (args) => {
+    const { midi_path, title, genre, difficulty, key, composer, description, tags } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     try {
       // Path traversal protection + directory containment
       const resolvedMidiPath = pathResolve(midi_path);
@@ -3058,12 +3167,15 @@ registerTool(
   "view_piano_roll",
   "Render a piano roll visualization of a song as SVG. Returns an image showing note positions over time. Color modes: 'hand' (blue RH / coral LH, default) or 'pitch-class' (chromatic rainbow — each pitch class gets its own color, making harmonic patterns visible).",
   {
-    songId: zSongId("Song ID from the library (e.g. 'fur-elise')"),
+    ...songIdentifierShape("songId", "Song ID from the library (e.g. 'fur-elise')"),
     startMeasure: z.number().int().min(1).optional().describe("First measure to render (1-based). Default: 1"),
     endMeasure: z.number().int().min(1).optional().describe("Last measure to render (1-based). Default: last measure"),
     color_mode: z.enum(["hand", "pitch-class"]).optional().describe("Note coloring: 'hand' (RH/LH, default) or 'pitch-class' (chromatic rainbow)"),
   },
-  async ({ songId, startMeasure, endMeasure, color_mode }) => {
+  async (args) => {
+    const { startMeasure, endMeasure, color_mode } = args;
+    const songId = resolveSongId(args, "songId");
+    if (!songId) return missingSongIdResult("songId");
     const song = getSong(songId);
     if (!song) {
       return {
@@ -3444,10 +3556,13 @@ registerTool(
   "Grade a recorded performance against a song in the library, by ear rather than from MIDI capture. Transcribes the WAV, matches it to the score, and reports which notes landed, which drifted, and which were missed — then leaves the result ready for view_scored_piano_roll so you can SEE the comparison drawn over the score. This is the tool for grading a real instrument, a sung take, or rendered audio, where there is no MIDI to capture. Matches within 40 ms, stricter than the 50 ms convention published work reports.",
   {
     path: z.string().describe("Absolute path to an uncompressed WAV file of the performance."),
-    song_id: z.string().describe("Which song in the library to grade against. Use list_songs to browse."),
+    ...songIdentifierShape("song_id", "Which song in the library to grade against. Use list_songs to browse."),
     bpm: z.number().optional().describe("Tempo the take was played at, if it differs from the song's own."),
   },
-  async ({ path, song_id, bpm }: { path: string; song_id: string; bpm?: number }) => {
+  async (args) => {
+    const { path, bpm } = args;
+    const song_id = resolveSongId(args, "song_id");
+    if (!song_id) return missingSongIdResult("song_id");
     const song = getSong(song_id);
     if (!song) {
       return {
@@ -3531,16 +3646,15 @@ registerTool(
   "SEE a recording as a picture: a constant-Q spectrogram of a WAV file, with a piano keyboard down the left edge so pitch is readable at a glance. Use it to spot what is wrong and where — a smeared attack, a note that drifts, a bar that is muddier than the rest — then measure it with analyze_audio or score_audio_take. Describe what you see BEFORE asking for the overlay: with overlay set to true it draws the song's intended notes on top, and seeing them first makes it easy to agree with what you expected rather than with what is there. The picture localises; it does not measure. Every number belongs to the other tools.",
   {
     path: z.string().describe("Absolute path to an uncompressed WAV file."),
-    song_id: z.string().optional().describe("Song to draw intended notes from. Only used when overlay is true."),
+    ...songIdentifierShape("song_id", "Song to draw intended notes from. Only used when overlay is true.", { optional: true }),
     start_sec: z.number().optional().describe("Start of the window to draw. Defaults to 0."),
     end_sec: z.number().optional().describe("End of the window to draw. Defaults to 6 seconds after the start, which is one page."),
     overlay: z.boolean().optional().describe("Draw the song's intended notes over the audio. Defaults to false, so you look at the sound first."),
     colormap: z.enum(["viridis", "magma", "grey"]).optional().describe("Colour scheme. Defaults to viridis."),
   },
-  async (
-    { path, song_id, start_sec, end_sec, overlay, colormap }:
-    { path: string; song_id?: string; start_sec?: number; end_sec?: number; overlay?: boolean; colormap?: "viridis" | "magma" | "grey" },
-  ) => {
+  async (args) => {
+    const { path, start_sec, end_sec, overlay, colormap } = args;
+    const song_id = resolveSongId(args, "song_id");
     const loaded = loadAudioFile(path);
     if (!loaded.ok) return loaded.result;
     const { audio } = loaded;
@@ -3895,13 +4009,16 @@ registerTool(
   "view_guitar_tab",
   "Render an interactive guitar tablature editor for a song as a self-contained HTML page. Open the output file in a browser for real-time playback cursor, click-to-add notes, drag editing, string/fret reassignment, and JSON export. Supports configurable guitar tunings.",
   {
-    songId: zSongId("Song ID from the library (e.g. 'autumn-leaves')"),
+    ...songIdentifierShape("songId", "Song ID from the library (e.g. 'autumn-leaves')"),
     startMeasure: z.number().int().min(1).optional().describe("First measure to render (1-based). Default: 1"),
     endMeasure: z.number().int().min(1).optional().describe("Last measure to render (1-based). Default: last measure"),
     tuning: z.string().optional().describe("Guitar tuning: standard (default), drop-d, open-g, open-d, dadgad, open-e, half-step-down, full-step-down"),
     tempo: z.number().int().min(10).max(400).optional().describe("Override tempo in BPM. Default: song's tempo"),
   },
-  async ({ songId, startMeasure, endMeasure, tuning, tempo }) => {
+  async (args) => {
+    const { startMeasure, endMeasure, tuning, tempo } = args;
+    const songId = resolveSongId(args, "songId");
+    if (!songId) return missingSongIdResult("songId");
     const song = getSong(songId);
     if (!song) {
       return {
@@ -4412,9 +4529,11 @@ registerTool(
   "Save a practice journal entry. Combines your reflections with auto-captured session data (what you just played, speed, measures, duration). The journal persists across sessions — next time, use read_practice_journal to pick up where you left off.",
   {
     note: z.string().describe("Your reflection — what you learned, what you noticed, what to try next. Write naturally, like a musician's notebook."),
-    song_id: zSongId("Override which song this entry is about (defaults to the last song you played)").optional(),
+    ...songIdentifierShape("song_id", "Override which song this entry is about (defaults to the last song you played)", { optional: true }),
   },
-  async ({ note, song_id }) => {
+  async (args) => {
+    const { note } = args;
+    const song_id = resolveSongId(args, "song_id");
     // Resolve session: use override song_id or fall back to last played
     let session = lastCompletedSession;
 
@@ -4466,9 +4585,11 @@ registerTool(
   "Read your practice journal — reflections, observations, and session history from previous sessions. Use this at the start of a session to remember what you learned before, or to review notes on a specific song.",
   {
     days: z.number().int().min(1).max(90).optional().describe("How many days back to read (default: 7)"),
-    song_id: zSongId("Filter entries to a specific song").optional(),
+    ...songIdentifierShape("song_id", "Filter entries to a specific song", { optional: true }),
   },
-  async ({ days, song_id }) => {
+  async (args) => {
+    const { days } = args;
+    const song_id = resolveSongId(args, "song_id");
     // Entries name a song by its title, not its id, so filtering on the id
     // alone missed the song's own notes. A known id also matches its title;
     // an unknown one still filters as plain text.
@@ -4500,14 +4621,17 @@ registerTool(
   "annotate_song",
   "Annotate a raw song with musical language and promote it to 'ready' status. This is how you do your homework — study the exemplar in the genre, then write your own annotation for a raw song. Once annotated, the song becomes playable immediately.",
   {
-    song_id: zSongId("The song ID to annotate (must be a raw or annotated song in the library)"),
+    ...songIdentifierShape("song_id", "The song ID to annotate (must be a raw or annotated song in the library)"),
     description: z.string().describe("1-3 sentence musical description of the piece"),
     structure: z.string().describe("Form/structure description (e.g. 'AABA 32-bar form', '12-bar blues')"),
     key_moments: z.array(z.string()).min(1).max(5).describe("Notable musical moments (1-5 items)"),
     teaching_goals: z.array(z.string()).min(1).max(5).describe("What this song teaches (1-5 items)"),
     style_tips: z.array(z.string()).min(1).max(5).describe("How to play it authentically (1-5 items)"),
   },
-  async ({ song_id, description, structure, key_moments, teaching_goals, style_tips }) => {
+  async (args) => {
+    const { description, structure, key_moments, teaching_goals, style_tips } = args;
+    const song_id = resolveSongId(args, "song_id");
+    if (!song_id) return missingSongIdResult("song_id");
     // Find the config file in the library
     const { join, dirname } = await import("node:path");
     const { fileURLToPath } = await import("node:url");
@@ -4579,14 +4703,17 @@ registerTool(
   "score_performance",
   "Score a MIDI performance against a song from the library. Compares note-by-note: pitch accuracy, timing, missed notes, and extra notes. Returns a structured assessment with metrics and practice suggestions. Use this after recording yourself playing a song to see how you did.",
   {
-    song_id: zSongId("Song ID to compare against (e.g. 'fur-elise')"),
+    ...songIdentifierShape("song_id", "Song ID to compare against (e.g. 'fur-elise')"),
     midi_path: z.string().describe("Path to the recorded performance .mid file"),
     tolerance_ms: z.number().min(10).max(500).optional()
       .describe("Timing tolerance in ms (default 150). Lower = stricter grading."),
     bpm: z.number().min(10).max(400).optional()
       .describe("Override BPM for scoring (default: song's tempo). Use if you played at a different speed."),
   },
-  async ({ song_id, midi_path, tolerance_ms, bpm }) => {
+  async (args) => {
+    const { midi_path, tolerance_ms, bpm } = args;
+    const song_id = resolveSongId(args, "song_id");
+    if (!song_id) return missingSongIdResult("song_id");
     const song = getSong(song_id);
     if (!song) {
       return {
@@ -4730,9 +4857,11 @@ registerTool(
   "score_annotation",
   "Score the quality of a song's annotation (musicalLanguage) against exemplar standards. Evaluates completeness, depth, specificity, teaching value, and musical vocabulary. Use this after annotating a raw song to check your work before moving on.",
   {
-    song_id: zSongId("Song ID to evaluate (must have musicalLanguage)"),
+    ...songIdentifierShape("song_id", "Song ID to evaluate (must have musicalLanguage)"),
   },
-  async ({ song_id }) => {
+  async (args) => {
+    const song_id = resolveSongId(args, "song_id");
+    if (!song_id) return missingSongIdResult("song_id");
     const song = getSong(song_id);
     if (!song) {
       return {
@@ -4847,9 +4976,11 @@ registerTool(
   "list_sections",
   "List the structural sections of a song (Intro, Verse, Chorus, etc.). Sections help with navigation, practice planning, and understanding song form.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
   },
-  async ({ id }) => {
+  async (args) => {
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -4896,13 +5027,16 @@ registerTool(
   "add_section",
   "Add a structural section marker to a song. Sections label parts like Intro, Verse, Chorus, Bridge, Coda — useful for teaching, navigation, and practice planning.",
   {
-    id: zSongId("Song ID"),
+    ...songIdentifierShape("id", "Song ID"),
     name: z.string().min(1).max(50).describe("Section label (e.g., 'Intro', 'Verse 1', 'Chorus', 'Bridge')"),
     startMeasure: z.number().int().min(1).describe("First measure of this section (1-based)"),
     endMeasure: z.number().int().min(1).describe("Last measure of this section (1-based)"),
     description: z.string().max(200).optional().describe("Optional description for teaching context"),
   },
-  async ({ id, name: sectionName, startMeasure, endMeasure, description }) => {
+  async (args) => {
+    const { name: sectionName, startMeasure, endMeasure, description } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -4975,10 +5109,13 @@ registerTool(
   "transpose_song",
   "Transpose a song to a different key. Shifts all notes by the specified number of semitones and registers the transposed version as a new song. Useful for matching student range or practicing in different keys.",
   {
-    id: zSongId("Song ID to transpose"),
+    ...songIdentifierShape("id", "Song ID to transpose"),
     semitones: z.number().int().min(-12).max(12).describe("Semitones to shift: positive = up, negative = down (e.g., 2 = up a whole step, -3 = down a minor third)"),
   },
-  async ({ id, semitones }) => {
+  async (args) => {
+    const { semitones } = args;
+    const id = resolveSongId(args, "id");
+    if (!id) return missingSongIdResult("id");
     const song = getSong(id);
     if (!song) {
       return {
@@ -5070,7 +5207,7 @@ registerTool(
       ``,
       `**Genres:** ${GENRES.join(", ")}`,
       `**Difficulties:** ${DIFFICULTIES.join(", ")}`,
-      `**Sound engines:** ${ENGINE_IDS.join(", ")}`,
+      `**Sound engines:** ${PLAYBACK_ENGINE_IDS.join(", ")}`,
       `**Piano voices:** ${VOICE_IDS.join(", ")}`,
       `**Guitar voices:** ${GUITAR_VOICE_IDS.join(", ")}`,
       `**Tract voices:** ${TRACT_VOICE_IDS.join(", ")}`,
@@ -5089,17 +5226,22 @@ registerTool(
 
 registerTool(
   "validate_song_entry",
-  "Validate a SongEntry JSON without adding it to the registry. Use this to check if your song data is correct before calling add_song.",
+  "Validate a SongEntry without adding it to the registry. Provide a structured SongEntry object via `entry` (preferred) or `song` (structured object or legacy JSON string). Use this to check if your song data is correct before calling add_song.",
   {
-    song: z.string().describe("Full SongEntry JSON string to validate"),
+    entry: zSongEntryDraftObject.optional().describe("Structured SongEntry object (preferred over stringified JSON)"),
+    song: z.union([zSongEntryDraftObject, z.string().describe("Legacy JSON-serialized SongEntry string")]).optional().describe("Full SongEntry as a structured object or legacy JSON string to validate"),
   },
-  async ({ song: songJson }) => {
+  async ({ entry, song }) => {
+    const rawInput = entry ?? song;
+    if (rawInput === undefined) {
+      return {
+        content: [{ type: "text", text: "Missing required song data: provide a structured SongEntry via `entry` (preferred) or `song`." }],
+        isError: true,
+      };
+    }
     let parsed: SongEntry;
     try {
-      parsed = JSON.parse(songJson, (key, value) => {
-        if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
-        return value;
-      }) as SongEntry;
+      parsed = sanitizeSongEntryInput(rawInput);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return {

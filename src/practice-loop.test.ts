@@ -717,3 +717,88 @@ describe("PracticeLoop", () => {
     10000,
   );
 });
+
+describe("real library songs — measure-advance clock sync & multi-speed scoring (Bug 2)", () => {
+  it("scores Satie Gymnopedie No. 1 mm. 1-4 at 100/100 across 0.5x, 1.0x, 1.5x, 2.0x and interior range mm. 5-8", async () => {
+    const { initializeFromLibrary, getSong, getAllSongs } = await import("./songs/index.js");
+    const { createSession } = await import("./session.js");
+    const { scorePerformance } = await import("./score-performance.js");
+    const { dirname, resolve } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const libraryDir = resolve(dirname(fileURLToPath(import.meta.url)), "..", "songs", "library");
+    initializeFromLibrary(libraryDir);
+    const satie = getSong("satie-gymnopedie-no1");
+    expect(satie).toBeDefined();
+
+    // Multi-speed scoring on mm. 1-4 via PracticeLoop (including post-ramp!)
+    for (const pct of [50, 100, 150, 200]) {
+      const mock = createMockVmpkConnector();
+      await mock.connect();
+      let capturedRec: import("./types.js").Recording | null = null;
+      const loop = new PracticeLoop(
+        satie!,
+        mock,
+        { startMeasure: 1, endMeasure: 4, speedStartPct: pct, speedTargetPct: pct, maxPasses: 1 },
+        {
+          metronomeFactory: () => createFakeMetronome(),
+          onPassComplete: (_pass, rec) => {
+            capturedRec = rec;
+          },
+        },
+      );
+      loop.start();
+      await loop.done();
+      const pass = loop.getState().passes[0];
+      expect(pass, `pass at ${pct}%`).toBeDefined();
+      expect(pass.result.metrics.overallScore, `overallScore at ${pct}%`).toBe(100);
+      expect(pass.result.metrics.pitchAccuracy, `pitchAccuracy at ${pct}%`).toBe(100);
+      expect(pass.result.metrics.timingAccuracyMs, `timingAccuracyMs at ${pct}%`).toBe(0);
+      expect(pass.result.metrics.completeness, `completeness at ${pct}%`).toBe(100);
+      expect(pass.result.metrics.extraNoteCount, `extraNoteCount at ${pct}%`).toBe(0);
+      expect(pass.result.details.matched, `matched at ${pct}%`).toBe(16);
+      expect(pass.result.details.totalExpected, `totalExpected at ${pct}%`).toBe(16);
+      expect(pass.clean, `clean at ${pct}%`).toBe(true);
+
+      // Re-scoring the captured recording against the windowed song yields the exact same 100/100
+      const rescore = scorePerformance(windowSong(satie!, 1, 4), capturedRec!.events, {
+        bpm: capturedRec!.nominalBpm,
+      });
+      expect(rescore.metrics.overallScore).toBe(100);
+      expect(rescore.details.matched).toBe(16);
+    }
+
+    // Multi-pass ramp (70% -> 85% -> 100%) on interior range mm. 5-8
+    const mockRamp = createMockVmpkConnector();
+    await mockRamp.connect();
+    const rampLoop = new PracticeLoop(
+      satie!,
+      mockRamp,
+      { startMeasure: 5, endMeasure: 8, speedStartPct: 70, speedTargetPct: 100, rampStepPct: 15 },
+      { metronomeFactory: () => createFakeMetronome() },
+    );
+    rampLoop.start();
+    await rampLoop.done();
+    const rampState = rampLoop.getState();
+    expect(rampState.status).toBe("completed");
+    expect(rampState.passes.map((p) => p.speedPct)).toEqual([70, 85, 100]);
+    for (const p of rampState.passes) {
+      expect(p.result.metrics.overallScore).toBe(100);
+      expect(p.result.metrics.timingAccuracyMs).toBe(0);
+      expect(p.result.metrics.extraNoteCount).toBe(0);
+    }
+
+    // Full-mode recorded session on every shipped ready library song scores 100/100
+    for (const song of getAllSongs()) {
+      const sub = windowSong(song, 1, Math.min(4, song.measures.length));
+      const m = createMockVmpkConnector();
+      await m.connect();
+      const sc = createSession(sub, m, { mode: "full", record: true, speed: 1.5 });
+      await sc.play();
+      const rec = sc.getRecording();
+      const res = scorePerformance(sub, rec.events, { bpm: rec.nominalBpm });
+      expect(res.metrics.overallScore, `${song.id} mm.1-4`).toBe(100);
+      expect(res.metrics.extraNoteCount, `${song.id} extra`).toBe(0);
+      expect(res.metrics.timingAccuracyMs, `${song.id} timing`).toBe(0);
+    }
+  });
+});

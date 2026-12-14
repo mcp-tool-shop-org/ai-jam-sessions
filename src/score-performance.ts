@@ -141,8 +141,8 @@ function parseHandTokens(
   startTimeSec: number,
   bpm: number,
   measureNum: number,
-): ExpectedNote[] {
-  if (!handStr || handStr.trim() === "") return [];
+): { notes: ExpectedNote[]; durationSec: number } {
+  if (!handStr || handStr.trim() === "") return { notes: [], durationSec: 0 };
 
   const tokens = handStr.trim().split(/\s+/);
   const notes: ExpectedNote[] = [];
@@ -160,14 +160,22 @@ function parseHandTokens(
       }
     }
 
-    const durationMs = durationToMs(parseDuration(durationSuffix), bpm);
-    const durationSec = durationMs / 1000;
+    let durationSec: number;
+    try {
+      const durationMs = durationToMs(parseDuration(durationSuffix), bpm);
+      durationSec = durationMs / 1000;
+    } catch {
+      // Skip tokens with unknown duration suffix (mirrors safeParseHandString)
+      continue;
+    }
 
+    let validToken = false;
     for (const part of chordParts) {
       const noteStr = part.includes(":") ? part.split(":")[0] : part;
       try {
         const midi = parseNoteToMidi(noteStr);
-        if (midi === -1) continue; // skip rests
+        validToken = true;
+        if (midi === -1) continue; // skip rests (still advance time)
 
         notes.push({
           note: midi,
@@ -182,10 +190,12 @@ function parseHandTokens(
       }
     }
 
-    currentTime += durationSec;
+    if (validToken) {
+      currentTime += durationSec;
+    }
   }
 
-  return notes;
+  return { notes, durationSec: currentTime - startTimeSec };
 }
 
 /** Fallback tempo used when both the bpm override and song.tempo are invalid (<=0 or non-finite). */
@@ -215,11 +225,25 @@ export function resolveEffectiveBpm(song: SongEntry, bpm?: number): number {
 }
 
 /** Measure duration in seconds for a "N/D" time signature string at `effectiveBpm`. */
-function measureDurationSeconds(timeSignature: string, effectiveBpm: number): number {
+export function measureDurationSeconds(timeSignature: string, effectiveBpm: number): number {
   const [beatsNum, beatsDen] = timeSignature.split("/").map(Number);
   const beatsPerMeasure = beatsNum || 4;
   const beatUnit = beatsDen || 4;
   return (beatsPerMeasure * (4 / beatUnit) * 60) / effectiveBpm;
+}
+
+/**
+ * Canonical per-measure timeline advance in seconds: at least the meter bar
+ * duration, expanding when either hand's sequential parsed tokens exceed the
+ * meter (e.g. polyphonic MIDI-ingested bars). Mirrors SessionController's
+ * nominal clock advance so recording, scoring, and piano-roll grids stay aligned.
+ */
+function measureSpanSeconds(
+  meterDurationSec: number,
+  rhDurationSec: number,
+  lhDurationSec: number,
+): number {
+  return Math.max(meterDurationSec, rhDurationSec, lhDurationSec);
 }
 
 export function flattenSongToExpected(song: SongEntry, bpm?: number): ExpectedNote[] {
@@ -235,8 +259,8 @@ export function flattenSongToExpected(song: SongEntry, bpm?: number): ExpectedNo
     const lh = parseHandTokens(
       measure.leftHand, "left", measureStartTime, effectiveBpm, measure.number,
     );
-    notes.push(...rh, ...lh);
-    measureStartTime += measureDurationSec;
+    notes.push(...rh.notes, ...lh.notes);
+    measureStartTime += measureSpanSeconds(measureDurationSec, rh.durationSec, lh.durationSec);
   }
 
   // Sort by time
@@ -260,7 +284,9 @@ export function computeMeasureStartTimes(song: SongEntry, bpm?: number): Map<num
   let t = 0;
   for (const measure of song.measures) {
     starts.set(measure.number, t);
-    t += measureDurationSec;
+    const rh = parseHandTokens(measure.rightHand, "right", t, effectiveBpm, measure.number);
+    const lh = parseHandTokens(measure.leftHand, "left", t, effectiveBpm, measure.number);
+    t += measureSpanSeconds(measureDurationSec, rh.durationSec, lh.durationSec);
   }
   return starts;
 }
@@ -380,43 +406,82 @@ export function scorePerformance(
   // not influence `matches`/`missed`/`extras`/`metrics` in any way.
   const matchByExpectedIndex = new Map<number, NoteMatch>();
 
-  // For each expected note, find best matching played note
+  // Deterministic two-pass matcher:
+  //   Pass 1 — exact-pitch matches only (p.note === exp.note within toleranceSec),
+  //            choosing closest timing. Prevents an earlier-sorted expected note
+  //            from greedily stealing a played note whose exact pitch belongs to
+  //            another expected note at the same timestamp.
+  //   Pass 2 — wrong-pitch fallback matches among remaining unmatched expected
+  //            and played notes (closest timing within toleranceSec).
+  const recordMatch = (ei: number, pi: number): void => {
+    const exp = expected[ei];
+    const p = played[pi];
+    usedPlayed.add(pi);
+    matchedExpected.add(ei);
+    const match: NoteMatch = {
+      expected: exp,
+      played: p,
+      timingErrorMs: (p.time - exp.time) * 1000,
+      pitchCorrect: p.note === exp.note,
+    };
+    matches.push(match);
+    matchByExpectedIndex.set(ei, match);
+  };
+
+  // Pass 1: exact-pitch matches
+  let startPi = 0;
   for (let ei = 0; ei < expected.length; ei++) {
     const exp = expected[ei];
+    while (startPi < played.length && played[startPi].time < exp.time - toleranceSec - 1e-9) {
+      startPi++;
+    }
     let bestIdx = -1;
-    let bestError = Infinity;
+    let bestDiff = Infinity;
 
-    for (let pi = 0; pi < played.length; pi++) {
-      if (usedPlayed.has(pi)) continue;
-
+    for (let pi = startPi; pi < played.length; pi++) {
       const p = played[pi];
-      const timeDiff = Math.abs(p.time - exp.time);
+      if (p.time > exp.time + toleranceSec + 1e-9) break;
+      if (usedPlayed.has(pi)) continue;
+      if (p.note !== exp.note) continue;
 
+      const timeDiff = Math.abs(p.time - exp.time);
       if (timeDiff > toleranceSec) continue;
 
-      // Prefer exact pitch match, then closest timing
-      const pitchMatch = p.note === exp.note;
-      const error = pitchMatch ? timeDiff : timeDiff + 1000; // heavily penalize wrong pitch
-
-      if (error < bestError) {
-        bestError = error;
+      if (timeDiff < bestDiff) {
+        bestDiff = timeDiff;
         bestIdx = pi;
       }
     }
 
-    if (bestIdx >= 0) {
-      const p = played[bestIdx];
-      usedPlayed.add(bestIdx);
-      matchedExpected.add(ei);
-      const match: NoteMatch = {
-        expected: exp,
-        played: p,
-        timingErrorMs: (p.time - exp.time) * 1000,
-        pitchCorrect: p.note === exp.note,
-      };
-      matches.push(match);
-      matchByExpectedIndex.set(ei, match);
+    if (bestIdx >= 0) recordMatch(ei, bestIdx);
+  }
+
+  // Pass 2: wrong-pitch fallback matches among remaining unmatched notes
+  startPi = 0;
+  for (let ei = 0; ei < expected.length; ei++) {
+    if (matchedExpected.has(ei)) continue;
+    const exp = expected[ei];
+    while (startPi < played.length && played[startPi].time < exp.time - toleranceSec - 1e-9) {
+      startPi++;
     }
+    let bestIdx = -1;
+    let bestDiff = Infinity;
+
+    for (let pi = startPi; pi < played.length; pi++) {
+      const p = played[pi];
+      if (p.time > exp.time + toleranceSec + 1e-9) break;
+      if (usedPlayed.has(pi)) continue;
+
+      const timeDiff = Math.abs(p.time - exp.time);
+      if (timeDiff > toleranceSec) continue;
+
+      if (timeDiff < bestDiff) {
+        bestDiff = timeDiff;
+        bestIdx = pi;
+      }
+    }
+
+    if (bestIdx >= 0) recordMatch(ei, bestIdx);
   }
 
   // Collect missed and extra notes

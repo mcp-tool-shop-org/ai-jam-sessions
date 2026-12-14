@@ -67,24 +67,109 @@ export function loadKokoroSyllableClips(dir: string): { pcm: Float32Array; sampl
   });
 }
 
-/** Minimal PCM from a 16-bit mono WAV. */
+/** Minimum duration (seconds) required for a `JAM_KOKORO_LOCK_WAV` carrier. */
+export const MIN_KOKORO_CARRIER_DURATION_SEC = 0.5;
+
+/** Minimum RMS energy (dBFS) required for a `JAM_KOKORO_LOCK_WAV` carrier. */
+export const MIN_KOKORO_CARRIER_RMS_DBFS = -60;
+
+/** Minimal PCM from a 16-bit WAV, scanning RIFF/WAVE subchunks cleanly. */
 export function readMonoWav(path: string): { pcm: Float32Array; sampleRate: number } {
   const buf = readFileSync(path);
-  const sr = buf.readUInt32LE(24);
-  const ch = buf.readUInt16LE(22);
-  const bps = buf.readUInt16LE(34);
-  if (bps !== 16) {
-    throw new Error(`Kokoro lock WAV must be 16-bit PCM (got ${bps})`);
+  if (buf.length < 44 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE") {
+    throw new Error(`Kokoro lock WAV is not a valid RIFF/WAVE file: ${path}`);
   }
-  const dataOff = 44;
-  const frames = Math.floor((buf.length - dataOff) / 2 / ch);
+
+  let sampleRate = 0;
+  let channels = 0;
+  let bitsPerSample = 0;
+  let foundFmt = false;
+  let dataOffset = -1;
+  let dataLength = 0;
+
+  let offset = 12;
+  while (offset + 8 <= buf.length) {
+    const chunkId = buf.toString("ascii", offset, offset + 4);
+    const chunkSize = buf.readUInt32LE(offset + 4);
+    const bodyStart = offset + 8;
+    const bodyEnd = Math.min(buf.length, bodyStart + chunkSize);
+
+    if (chunkId === "fmt " && bodyEnd - bodyStart >= 16) {
+      channels = buf.readUInt16LE(bodyStart + 2);
+      sampleRate = buf.readUInt32LE(bodyStart + 4);
+      bitsPerSample = buf.readUInt16LE(bodyStart + 14);
+      foundFmt = true;
+    } else if (chunkId === "data") {
+      dataOffset = bodyStart;
+      dataLength = bodyEnd - bodyStart;
+    }
+
+    if (foundFmt && dataOffset >= 0) break;
+    // RIFF chunks are word-aligned (padded by 1 byte when chunkSize is odd).
+    offset = bodyStart + chunkSize + (chunkSize & 1);
+  }
+
+  if (!foundFmt || dataOffset < 0 || channels <= 0 || sampleRate <= 0) {
+    throw new Error(`Kokoro lock WAV is missing required fmt/data subchunks: ${path}`);
+  }
+  if (bitsPerSample !== 16) {
+    throw new Error(`Kokoro lock WAV must be 16-bit PCM (got ${bitsPerSample})`);
+  }
+
+  const frames = Math.floor(dataLength / 2 / channels);
   const pcm = new Float32Array(frames);
   for (let i = 0; i < frames; i++) {
     let s = 0;
-    for (let c = 0; c < ch; c++) s += buf.readInt16LE(dataOff + (i * ch + c) * 2);
-    pcm[i] = s / ch / 32768;
+    for (let c = 0; c < channels; c++) s += buf.readInt16LE(dataOffset + (i * channels + c) * 2);
+    pcm[i] = s / channels / 32768;
   }
-  return { pcm, sampleRate: sr };
+  return { pcm, sampleRate };
+}
+
+/**
+ * Acoustic preflight for a `JAM_KOKORO_LOCK_WAV` carrier: rejects truncated
+ * mock takes (< 500 ms) and silent files (RMS <= -60 dBFS) before retuning.
+ */
+export function validateKokoroCarrier(
+  pcm: Float32Array,
+  sampleRate: number,
+  sourcePath?: string,
+): { durationSec: number; rmsDbfs: number } {
+  const durationSec = sampleRate > 0 ? pcm.length / sampleRate : 0;
+  let sumSq = 0;
+  for (let i = 0; i < pcm.length; i++) {
+    sumSq += pcm[i] * pcm[i];
+  }
+  const rms = pcm.length > 0 ? Math.sqrt(sumSq / pcm.length) : 0;
+  const rmsDbfs = rms > 0 ? 20 * Math.log10(rms) : -Infinity;
+
+  const target = sourcePath ? ` ("${sourcePath}")` : "";
+  const guidance =
+    `Configure a real TTS backend via VOICE_SOUNDBOARD_TTS_URL or --voice-backend=python, ` +
+    `point JAM_KOKORO_LOCK_WAV at the built-in carrier samples/vocal/carrier-c4.wav, ` +
+    `or switch to --engine synth.`;
+
+  if (durationSec < MIN_KOKORO_CARRIER_DURATION_SEC) {
+    const ms = Math.round(durationSec * 1000);
+    throw new Error(
+      `Kokoro lock WAV${target} is too short (${ms} ms; minimum is ${Math.round(MIN_KOKORO_CARRIER_DURATION_SEC * 1000)} ms) — ` +
+      `this usually means it was captured from a mock TTS backend. ${guidance}`,
+    );
+  }
+  if (!Number.isFinite(rmsDbfs) || rmsDbfs <= MIN_KOKORO_CARRIER_RMS_DBFS) {
+    const level = Number.isFinite(rmsDbfs) ? `${rmsDbfs.toFixed(1)} dBFS` : "-Infinity dBFS (silent)";
+    throw new Error(
+      `Kokoro lock WAV${target} has insufficient acoustic energy (${level}; must exceed ${MIN_KOKORO_CARRIER_RMS_DBFS} dBFS). ${guidance}`,
+    );
+  }
+  return { durationSec, rmsDbfs };
+}
+
+/** Read and acoustically preflight-validate a `JAM_KOKORO_LOCK_WAV` carrier file. */
+export function loadKokoroLockWav(path: string): { pcm: Float32Array; sampleRate: number } {
+  const wav = readMonoWav(path);
+  validateKokoroCarrier(wav.pcm, wav.sampleRate, path);
+  return wav;
 }
 
 function fadeEdges(pcm: Float32Array, sr: number, fadeSec = 0.02): void {

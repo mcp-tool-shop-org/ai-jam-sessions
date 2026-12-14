@@ -82,7 +82,7 @@
         "src"
       ],
       "target": "songs/library/",
-      "tests": 7,
+      "tests": 8,
       "writers": [
         "scripts"
       ]
@@ -104,76 +104,46 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 9,
+      "added": 2,
       "assigned": 0,
-      "changed": 784,
+      "changed": 26,
       "moved": 0,
-      "parts": 11,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI runs 8 more files than before.",
+        "sentence": "CI runs 2 more files than before.",
         "subjects": [
           ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release runs 7 more files than before.",
+        "sentence": "Release runs 2 more files than before.",
         "subjects": [
           ".github/workflows/release.yml"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "apps/cockpit/ is now read by README.es.md, README.fr.md, README.hi.md, README.it.md, README.ja.md, README.md, README.pt-BR.md, README.zh.md, docs/openssf-silver-evidence.md and site/src/content/docs/handbook/getting-started.md.",
+        "sentence": "songs/library/ is now also read by src/practice-loop.test.ts.",
         "subjects": [
-          "apps/cockpit/",
-          "README.es.md",
-          "README.fr.md",
-          "README.hi.md",
-          "README.it.md",
-          "README.ja.md",
-          "README.md",
-          "README.pt-BR.md",
-          "README.zh.md",
-          "docs/openssf-silver-evidence.md",
-          "site/src/content/docs/handbook/getting-started.md"
+          "songs/library/",
+          "src/practice-loop.test.ts"
         ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "datasets/jam-actions-v0-public/records.jsonl is now also read by spaces/jam-actions-live/extract-demo-data.mjs.",
-        "subjects": [
-          "datasets/jam-actions-v0-public/records.jsonl",
-          "spaces/jam-actions-live/extract-demo-data.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "experiments/finetune-arc-v2/evals/ is now also read by spaces/jam-actions-live/gen-divergence.mjs.",
-        "subjects": [
-          "experiments/finetune-arc-v2/evals/",
-          "spaces/jam-actions-live/gen-divergence.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 5 more new writers and readers of places.",
-        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "9 files added and 784 changed content, across 11 parts.",
+        "sentence": "2 files added and 26 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7190c3301f3d8ebd8366484da2be746e0516df56",
-      "generatedAt": "2026-12-08T00:41:56.984Z"
+      "commit": "b56652c36b281719afcaeb86e7fc42f41a4c84ca",
+      "generatedAt": "2026-12-13T19:30:49.967Z"
     },
     "unchanged": false
   },
@@ -200,9 +170,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 5,
-  "commit": "b56652c36b281719afcaeb86e7fc42f41a4c84ca",
+  "commit": "ae24997eee1f107577b8fef36b2e6d113295e4bd",
   "defaultBranch": "main",
-  "derived": "14 parts, mostly TypeScript (637 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
+  "derived": "14 parts, mostly TypeScript (639 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
   "doors": [
     {
       "builds": [
@@ -346,7 +316,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 434
+          "files": 436
         }
       ],
       "runs": [
@@ -446,8 +416,8 @@
         "src/vocal/g2p.stage4.test.ts",
         "src/vocal/g2p.test.ts"
       ],
-      "runsCount": 379,
-      "runsMore": 412,
+      "runsCount": 381,
+      "runsMore": 414,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -596,7 +566,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 434
+          "files": 436
         }
       ],
       "runs": [
@@ -709,8 +679,8 @@
         "src/vocal/g2p.stage4.test.ts",
         "src/vocal/g2p.test.ts"
       ],
-      "runsCount": 384,
-      "runsMore": 381,
+      "runsCount": 386,
+      "runsMore": 383,
       "sends": [
         "publishes to npm and a container image",
         "creates a GitHub release on a tag push"
@@ -904,7 +874,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 87
+          "files": 88
         }
       ],
       "runs": [
@@ -930,7 +900,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 88
+          "files": 89
         }
       ],
       "runs": [
@@ -956,7 +926,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 147
+          "files": 150
         }
       ],
       "runs": [
@@ -1759,7 +1729,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-13T19:30:49.967Z",
+  "generatedAt": "2026-12-14T12:45:17.354Z",
   "limits": [
     "5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.",
     "2 imports could not be resolved: `scripts/cast-kokoro-lock.mjs` imports a path built at run time; `scripts/cast-kokoro-lock.mjs` probes `kokoro-js`, which is not declared.",
@@ -1775,8 +1745,8 @@
     "17 commands are built at run time and not followed, 2 of them in tests.",
     "There is a docker-compose.yml that no workflow runs; what deploys from it does so from outside this repository, and is not on this page.",
     "There is a Hugging Face Space under spaces/jam-actions-live/; what ships from it goes from outside this repository, and is not on this page.",
-    "CI runs or checks 542 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 542.",
-    "Release runs or checks 476 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 476.",
+    "CI runs or checks 544 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 544.",
+    "Release runs or checks 478 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 478.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -1883,13 +1853,13 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 264,
+  "testFiles": 265,
   "testedBy": {
     "cockpit": 17,
     "experiments": 10,
     "scripts": 29,
     "spaces": 0,
-    "src": 222
+    "src": 223
   },
   "testedCodeParts": 5,
   "unnamedWrites": 59,

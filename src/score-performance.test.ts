@@ -530,3 +530,72 @@ describe("scorePerformance — details.scoredAtBpm", () => {
     expect(result.details.scoredAtBpm).toBe(90);
   });
 });
+
+describe("over-full measure span alignment & two-pass matcher (Bug 2)", () => {
+  it("expands measure span when sequential hand tokens exceed meter (e.g. Satie 3/4 with G2:h. B3:h = 5 beats)", () => {
+    const satieLike = makeSong({
+      tempo: 60,
+      timeSignature: "3/4",
+      measures: [
+        { number: 1, rightHand: "D4+F#4:h", leftHand: "G2:h. B3:h" },
+        { number: 2, rightHand: "C#4+F#4:h", leftHand: "D2:h. A3:h" },
+      ],
+    });
+    const starts = computeMeasureStartTimes(satieLike);
+    expect(starts.get(1)).toBeCloseTo(0, 5);
+    // LH is h. (3 beats = 3s) + h (2 beats = 2s) = 5.0s > 3.0s meter
+    expect(starts.get(2)).toBeCloseTo(5.0, 5);
+
+    const expected = flattenSongToExpected(satieLike);
+    const m2Notes = expected.filter((n) => n.measure === 2);
+    expect(m2Notes.every((n) => n.time >= 5.0 - 1e-9)).toBe(true);
+    expect(m2Notes.find((n) => n.note === 38)?.time).toBeCloseTo(5.0, 5); // D2
+    expect(m2Notes.find((n) => n.note === 57)?.time).toBeCloseTo(8.0, 5); // A3
+  });
+
+  it("keeps meter duration for under-full bars and safely skips malformed tokens", () => {
+    const underFull = makeSong({
+      tempo: 120,
+      timeSignature: "4/4",
+      measures: [
+        { number: 1, rightHand: "C4:q INVALID:q C4:badDur", leftHand: "" },
+        { number: 2, rightHand: "E4:q", leftHand: "" },
+      ],
+    });
+    const starts = computeMeasureStartTimes(underFull);
+    expect(starts.get(1)).toBeCloseTo(0, 5);
+    expect(starts.get(2)).toBeCloseTo(2.0, 5);
+    const expected = flattenSongToExpected(underFull);
+    expect(expected).toHaveLength(2);
+    expect(expected[1].time).toBeCloseTo(2.0, 5);
+  });
+
+  it("two-pass matcher prevents an earlier-sorted expected note from greedily stealing another note's exact pitch", () => {
+    // Expected chord at t=0: D2 (38) and B3 (59). Player plays only B3 (59) at t=0.
+    // A single greedy pass sorted by pitch visits D2 first and steals B3 as a wrong-pitch match!
+    const song = makeSong({
+      tempo: 60,
+      timeSignature: "4/4",
+      measures: [{ number: 1, rightHand: "B3:q", leftHand: "D2:q" }],
+    });
+    const result = scorePerformance(song, [makeEvent(59, 0)]);
+    expect(result.details.matched).toBe(1);
+    expect(result.metrics.pitchAccuracy).toBe(100);
+    expect(result.details.missed).toHaveLength(1);
+    expect(result.details.missed[0].notation).toBe("D2:q");
+    expect(result.metrics.extraNoteCount).toBe(0);
+  });
+
+  it("two-pass matcher still falls back to wrong-pitch matching when no exact-pitch match exists", () => {
+    const song = makeSong({
+      tempo: 60,
+      timeSignature: "4/4",
+      measures: [{ number: 1, rightHand: "C4:q", leftHand: "" }],
+    });
+    const result = scorePerformance(song, [makeEvent(61, 0.01)]); // C#4 instead of C4
+    expect(result.details.matched).toBe(1);
+    expect(result.metrics.pitchAccuracy).toBe(0);
+    expect(result.details.missed).toHaveLength(0);
+    expect(result.metrics.extraNoteCount).toBe(0);
+  });
+});

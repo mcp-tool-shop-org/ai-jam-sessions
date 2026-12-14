@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   kokoroLeadHint,
+  loadKokoroLockWav,
   loadKokoroSyllableClips,
   readMonoWav,
   renderKokoroLead,
   resolveKokoroLockDir,
   resolveKokoroLockWav,
+  validateKokoroCarrier,
 } from "./kokoro-lead.js";
 import { midiToHz, estimateF0 } from "./voice-changer.js";
 import { scoreDurationSec, type BuiltVocalScore } from "./score-locked.js";
@@ -165,6 +167,111 @@ describe("readMonoWav", () => {
     buf.writeUInt16LE(24, 34);
     writeFileSync(wav, buf);
     expect(() => readMonoWav(wav)).toThrow("Kokoro lock WAV must be 16-bit PCM (got 24)");
+  });
+
+  it("scans RIFF subchunks cleanly past JUNK/LIST chunks and ignores trailing metadata chunks", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kokoro-chunks-"));
+    const wav = join(dir, "chunked.wav");
+    const fmt = Buffer.alloc(24);
+    fmt.write("fmt ", 0);
+    fmt.writeUInt32LE(16, 4);
+    fmt.writeUInt16LE(1, 8);
+    fmt.writeUInt16LE(1, 10);
+    fmt.writeUInt32LE(16000, 12);
+    fmt.writeUInt32LE(32000, 16);
+    fmt.writeUInt16LE(2, 20);
+    fmt.writeUInt16LE(16, 22);
+
+    // Odd-sized JUNK chunk (5 bytes + 1 pad byte = 6 bytes body) before data
+    const junk = Buffer.alloc(14);
+    junk.write("JUNK", 0);
+    junk.writeUInt32LE(5, 4);
+    junk.write("abcde", 8);
+
+    const data = Buffer.alloc(12);
+    data.write("data", 0);
+    data.writeUInt32LE(4, 4);
+    data.writeInt16LE(16384, 8);
+    data.writeInt16LE(-16384, 10);
+
+    // Trailing LIST metadata chunk that must NOT be read as PCM
+    const trailing = Buffer.alloc(16);
+    trailing.write("LIST", 0);
+    trailing.writeUInt32LE(8, 4);
+    trailing.write("INFOxxxx", 8);
+
+    const body = Buffer.concat([fmt, junk, data, trailing]);
+    const riff = Buffer.alloc(12);
+    riff.write("RIFF", 0);
+    riff.writeUInt32LE(4 + body.length, 4);
+    riff.write("WAVE", 8);
+    writeFileSync(wav, Buffer.concat([riff, body]));
+
+    const decoded = readMonoWav(wav);
+    expect(decoded.sampleRate).toBe(16000);
+    expect(Array.from(decoded.pcm)).toEqual([0.5, -0.5]);
+
+    const bad = join(dir, "not-wav.bin");
+    writeFileSync(bad, Buffer.from("not a wav file at all"));
+    expect(() => readMonoWav(bad)).toThrow(/not a valid RIFF\/WAVE file/);
+
+    const missingData = join(dir, "no-data.wav");
+    const riffNoData = Buffer.alloc(12);
+    riffNoData.write("RIFF", 0);
+    riffNoData.writeUInt32LE(4 + fmt.length + junk.length, 4);
+    riffNoData.write("WAVE", 8);
+    writeFileSync(missingData, Buffer.concat([riffNoData, fmt, junk]));
+    expect(() => readMonoWav(missingData)).toThrow(/missing required fmt\/data subchunks/);
+  });
+});
+
+describe("validateKokoroCarrier & loadKokoroLockWav acoustic preflight (Bug 4)", () => {
+  it("rejects a 100 ms mock TTS WAV immediately with actionable guidance", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kokoro-preflight-short-"));
+    const wav = join(dir, "mock-100ms.wav");
+    const sr = 24000;
+    const samples = Array.from({ length: Math.floor(sr * 0.1) }, (_, i) =>
+      Math.round(12000 * Math.sin((2 * Math.PI * 261.63 * i) / sr)),
+    );
+    writeFileSync(wav, monoWav(sr, samples));
+
+    expect(() => loadKokoroLockWav(wav)).toThrow(/too short \(100 ms; minimum is 500 ms\)/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/VOICE_SOUNDBOARD_TTS_URL/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/--voice-backend=python/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/samples\/vocal\/carrier-c4\.wav/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/--engine synth/);
+  });
+
+  it("rejects a silent 1.0 s WAV (RMS <= -60 dBFS) immediately with actionable guidance", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kokoro-preflight-silent-"));
+    const wav = join(dir, "silent-1s.wav");
+    const sr = 16000;
+    writeFileSync(wav, monoWav(sr, Array.from({ length: sr }, () => 0)));
+
+    expect(() => loadKokoroLockWav(wav)).toThrow(/insufficient acoustic energy/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/-60 dBFS/);
+    expect(() => loadKokoroLockWav(wav)).toThrow(/VOICE_SOUNDBOARD_TTS_URL/);
+
+    // Quiet -70 dBFS noise floor also rejected
+    const quiet = new Float32Array(sr).fill(1e-4);
+    expect(() => validateKokoroCarrier(quiet, sr)).toThrow(/insufficient acoustic energy/);
+  });
+
+  it("accepts a valid 2.0 s voiced sine carrier WAV and reports duration & RMS", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kokoro-preflight-valid-"));
+    const wav = join(dir, "carrier-2s.wav");
+    const sr = 24000;
+    const samples = Array.from({ length: sr * 2 }, (_, i) =>
+      Math.round(14000 * Math.sin((2 * Math.PI * 261.63 * i) / sr)),
+    );
+    writeFileSync(wav, monoWav(sr, samples));
+
+    const loaded = loadKokoroLockWav(wav);
+    expect(loaded.sampleRate).toBe(sr);
+    expect(loaded.pcm.length).toBe(sr * 2);
+    const stats = validateKokoroCarrier(loaded.pcm, loaded.sampleRate, wav);
+    expect(stats.durationSec).toBeCloseTo(2.0, 4);
+    expect(stats.rmsDbfs).toBeGreaterThan(-20);
   });
 });
 

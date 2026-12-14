@@ -276,7 +276,7 @@ describe("createScoreSinger", () => {
   it("plays a kokoro lock on an owned context and stops it", async () => {
     const dir = mkdtempSync(join(tmpdir(), "score-lock-"));
     const wav = join(dir, "lock.wav");
-    const samples = Array.from({ length: 80 }, () => 12000);
+    const samples = Array.from({ length: 4000 }, () => 12000);
     writeFileSync(wav, monoWav(8000, samples));
     process.env.JAM_KOKORO_LOCK_WAV = wav;
     delete process.env.JAM_KOKORO_LOCK_DIR;
@@ -313,7 +313,7 @@ describe("createScoreSinger", () => {
   it("uses a shared context and leaves it in place on stop", async () => {
     const dir = mkdtempSync(join(tmpdir(), "score-lock-"));
     const wav = join(dir, "lock.wav");
-    writeFileSync(wav, monoWav(8000, Array.from({ length: 80 }, () => 12000)));
+    writeFileSync(wav, monoWav(8000, Array.from({ length: 4000 }, () => 12000)));
     process.env.JAM_KOKORO_LOCK_WAV = wav;
     delete process.env.JAM_KOKORO_LOCK_DIR;
     const started: number[] = [];
@@ -379,7 +379,7 @@ describe("createScoreSinger", () => {
   it("start does nothing when AudioContext is missing after connect", async () => {
     const dir = mkdtempSync(join(tmpdir(), "score-lock-"));
     const wav = join(dir, "lock.wav");
-    writeFileSync(wav, monoWav(8000, Array.from({ length: 80 }, () => 12000)));
+    writeFileSync(wav, monoWav(8000, Array.from({ length: 4000 }, () => 12000)));
     process.env.JAM_KOKORO_LOCK_WAV = wav;
     delete process.env.JAM_KOKORO_LOCK_DIR;
     audio.failImport = true;
@@ -394,7 +394,7 @@ describe("createScoreSinger", () => {
   it("swallows stop errors from the source, gain, and context", async () => {
     const dir = mkdtempSync(join(tmpdir(), "score-lock-"));
     const wav = join(dir, "lock.wav");
-    writeFileSync(wav, monoWav(8000, Array.from({ length: 80 }, () => 12000)));
+    writeFileSync(wav, monoWav(8000, Array.from({ length: 4000 }, () => 12000)));
     process.env.JAM_KOKORO_LOCK_WAV = wav;
     delete process.env.JAM_KOKORO_LOCK_DIR;
     const singer = createScoreSinger(shortScore(), {});
@@ -442,4 +442,14 @@ describe("createScoreSinger", () => {
     await singer.stop();
     expect(getSharedAudioContext()).toBe(null);
   }, 20_000);
+
+  it("rejects a 100 ms mock JAM_KOKORO_LOCK_WAV in connect() via acoustic preflight", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "score-lock-short-"));
+    const wav = join(dir, "mock-100ms.wav");
+    writeFileSync(wav, monoWav(8000, Array.from({ length: 800 }, () => 12000)));
+    process.env.JAM_KOKORO_LOCK_WAV = wav;
+    delete process.env.JAM_KOKORO_LOCK_DIR;
+    const singer = createScoreSinger(shortScore(), {});
+    await expect(singer.connect()).rejects.toThrow(/too short \(100 ms; minimum is 500 ms\)/);
+  });
 });

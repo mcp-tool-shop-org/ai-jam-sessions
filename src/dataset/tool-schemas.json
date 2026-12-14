@@ -1,7 +1,7 @@
 {
   "server_name": "ai-jam-sessions",
   "derived_from": "dist/mcp-server.js via MCP tools/list",
-  "derived_at": "2026-10-06T15:26:06.362Z",
+  "derived_at": "2026-12-14T12:44:35.371Z",
   "tool_count": 56,
   "tools": [
     {
@@ -12,7 +12,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "name": {
             "type": "string",
@@ -39,7 +47,6 @@
           }
         },
         "required": [
-          "id",
           "name",
           "startMeasure",
           "endMeasure"
@@ -49,18 +56,463 @@
     },
     {
       "name": "add_song",
-      "description": "Add a new song to the library. Provide a complete SongEntry as JSON. The song is validated, registered, and saved to the user songs directory.",
+      "description": "Add a new song to the library. Provide a structured SongEntry object via `entry` (preferred) or `song` (structured object or legacy JSON string). The song is validated, registered, and saved to the user songs directory.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "entry": {
+            "description": "Structured SongEntry object (preferred over stringified JSON)",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique kebab-case song slug (e.g. 'amazing-grace')"
+              },
+              "title": {
+                "type": "string",
+                "description": "Human-readable song title"
+              },
+              "genre": {
+                "type": "string",
+                "enum": [
+                  "classical",
+                  "jazz",
+                  "pop",
+                  "blues",
+                  "rock",
+                  "rnb",
+                  "soul",
+                  "latin",
+                  "film",
+                  "ragtime",
+                  "new-age",
+                  "folk"
+                ],
+                "description": "Canonical song genre"
+              },
+              "difficulty": {
+                "type": "string",
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ],
+                "description": "Difficulty level"
+              },
+              "key": {
+                "type": "string",
+                "description": "Key signature (e.g. 'C major', 'A minor')"
+              },
+              "tempo": {
+                "type": "number",
+                "description": "Default tempo in BPM"
+              },
+              "timeSignature": {
+                "type": "string",
+                "description": "Time signature (e.g. '4/4', '3/4', '6/8')"
+              },
+              "durationSeconds": {
+                "type": "number",
+                "description": "Approximate duration in seconds at default tempo"
+              },
+              "composer": {
+                "description": "Composer or artist",
+                "type": "string"
+              },
+              "arranger": {
+                "description": "Arranger name",
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Search/filter tags"
+              },
+              "source": {
+                "description": "Source or attribution",
+                "type": "string"
+              },
+              "status": {
+                "description": "Library readiness status",
+                "type": "string",
+                "enum": [
+                  "raw",
+                  "annotated",
+                  "ready"
+                ]
+              },
+              "measures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "1-based measure number"
+                    },
+                    "rightHand": {
+                      "type": "string",
+                      "description": "Right-hand note tokens (e.g. 'C4:q E4:q G4:h')"
+                    },
+                    "leftHand": {
+                      "type": "string",
+                      "description": "Left-hand note tokens (e.g. 'C3:w')"
+                    },
+                    "fingering": {
+                      "description": "Suggested fingering (e.g. '1-2-3-5')",
+                      "type": "string"
+                    },
+                    "teachingNote": {
+                      "description": "Per-measure teaching guidance",
+                      "type": "string"
+                    },
+                    "dynamics": {
+                      "description": "Dynamics marking (e.g. 'p', 'mf', 'f', 'crescendo')",
+                      "type": "string"
+                    },
+                    "tempoOverride": {
+                      "description": "Optional tempo override for this measure in BPM",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "rightHand",
+                    "leftHand"
+                  ],
+                  "additionalProperties": {}
+                },
+                "description": "Ordered array of playable measures"
+              },
+              "sections": {
+                "description": "Optional structural section markers",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Section label (e.g. 'Intro', 'Verse 1', 'Chorus')"
+                    },
+                    "startMeasure": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "First measure of this section (1-based, inclusive)"
+                    },
+                    "endMeasure": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Last measure of this section (1-based, inclusive)"
+                    },
+                    "description": {
+                      "description": "Optional description for teaching context",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "startMeasure",
+                    "endMeasure"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "musicalLanguage": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "description": "1-3 sentence overview of the piece"
+                  },
+                  "structure": {
+                    "type": "string",
+                    "description": "Musical structure/form (e.g. 'ABA', 'AABA 32-bar')"
+                  },
+                  "keyMoments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Notable musical moments for teaching"
+                  },
+                  "teachingGoals": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Pedagogical goals for the student"
+                  },
+                  "styleTips": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Performance and style hints"
+                  }
+                },
+                "required": [
+                  "description",
+                  "structure",
+                  "keyMoments",
+                  "teachingGoals",
+                  "styleTips"
+                ],
+                "additionalProperties": {},
+                "description": "Human-readable musical context for teaching"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "genre",
+              "difficulty",
+              "key",
+              "tempo",
+              "timeSignature",
+              "durationSeconds",
+              "tags",
+              "measures",
+              "musicalLanguage"
+            ],
+            "additionalProperties": {}
+          },
           "song": {
-            "type": "string",
-            "description": "Complete SongEntry as a JSON string"
+            "description": "Complete SongEntry as a structured object or legacy JSON string",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Unique kebab-case song slug (e.g. 'amazing-grace')"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Human-readable song title"
+                  },
+                  "genre": {
+                    "type": "string",
+                    "enum": [
+                      "classical",
+                      "jazz",
+                      "pop",
+                      "blues",
+                      "rock",
+                      "rnb",
+                      "soul",
+                      "latin",
+                      "film",
+                      "ragtime",
+                      "new-age",
+                      "folk"
+                    ],
+                    "description": "Canonical song genre"
+                  },
+                  "difficulty": {
+                    "type": "string",
+                    "enum": [
+                      "beginner",
+                      "intermediate",
+                      "advanced"
+                    ],
+                    "description": "Difficulty level"
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Key signature (e.g. 'C major', 'A minor')"
+                  },
+                  "tempo": {
+                    "type": "number",
+                    "description": "Default tempo in BPM"
+                  },
+                  "timeSignature": {
+                    "type": "string",
+                    "description": "Time signature (e.g. '4/4', '3/4', '6/8')"
+                  },
+                  "durationSeconds": {
+                    "type": "number",
+                    "description": "Approximate duration in seconds at default tempo"
+                  },
+                  "composer": {
+                    "description": "Composer or artist",
+                    "type": "string"
+                  },
+                  "arranger": {
+                    "description": "Arranger name",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Search/filter tags"
+                  },
+                  "source": {
+                    "description": "Source or attribution",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "Library readiness status",
+                    "type": "string",
+                    "enum": [
+                      "raw",
+                      "annotated",
+                      "ready"
+                    ]
+                  },
+                  "measures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "number": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "1-based measure number"
+                        },
+                        "rightHand": {
+                          "type": "string",
+                          "description": "Right-hand note tokens (e.g. 'C4:q E4:q G4:h')"
+                        },
+                        "leftHand": {
+                          "type": "string",
+                          "description": "Left-hand note tokens (e.g. 'C3:w')"
+                        },
+                        "fingering": {
+                          "description": "Suggested fingering (e.g. '1-2-3-5')",
+                          "type": "string"
+                        },
+                        "teachingNote": {
+                          "description": "Per-measure teaching guidance",
+                          "type": "string"
+                        },
+                        "dynamics": {
+                          "description": "Dynamics marking (e.g. 'p', 'mf', 'f', 'crescendo')",
+                          "type": "string"
+                        },
+                        "tempoOverride": {
+                          "description": "Optional tempo override for this measure in BPM",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "number",
+                        "rightHand",
+                        "leftHand"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "description": "Ordered array of playable measures"
+                  },
+                  "sections": {
+                    "description": "Optional structural section markers",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Section label (e.g. 'Intro', 'Verse 1', 'Chorus')"
+                        },
+                        "startMeasure": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "First measure of this section (1-based, inclusive)"
+                        },
+                        "endMeasure": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "Last measure of this section (1-based, inclusive)"
+                        },
+                        "description": {
+                          "description": "Optional description for teaching context",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "startMeasure",
+                        "endMeasure"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "musicalLanguage": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string",
+                        "description": "1-3 sentence overview of the piece"
+                      },
+                      "structure": {
+                        "type": "string",
+                        "description": "Musical structure/form (e.g. 'ABA', 'AABA 32-bar')"
+                      },
+                      "keyMoments": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Notable musical moments for teaching"
+                      },
+                      "teachingGoals": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Pedagogical goals for the student"
+                      },
+                      "styleTips": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Performance and style hints"
+                      }
+                    },
+                    "required": [
+                      "description",
+                      "structure",
+                      "keyMoments",
+                      "teachingGoals",
+                      "styleTips"
+                    ],
+                    "additionalProperties": {},
+                    "description": "Human-readable musical context for teaching"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "genre",
+                  "difficulty",
+                  "key",
+                  "tempo",
+                  "timeSignature",
+                  "durationSeconds",
+                  "tags",
+                  "measures",
+                  "musicalLanguage"
+                ],
+                "additionalProperties": {}
+              },
+              {
+                "type": "string",
+                "description": "Legacy JSON-serialized SongEntry string"
+              }
+            ]
           }
         },
-        "required": [
-          "song"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -72,7 +524,15 @@
         "properties": {
           "songId": {
             "type": "string",
-            "description": "Source song ID to jam on (e.g. 'autumn-leaves'). Optional if genre is provided."
+            "description": "Source song ID to jam on (e.g. 'autumn-leaves'). Optional if genre is provided. (also accepts id / song_id)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for songId (optional)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for songId (optional)"
           },
           "genre": {
             "type": "string",
@@ -164,7 +624,15 @@
         "properties": {
           "song_id": {
             "type": "string",
-            "description": "The song ID to annotate (must be a raw or annotated song in the library)"
+            "description": "The song ID to annotate (must be a raw or annotated song in the library) (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
           },
           "description": {
             "type": "string",
@@ -203,7 +671,6 @@
           }
         },
         "required": [
-          "song_id",
           "description",
           "structure",
           "key_moments",
@@ -230,7 +697,15 @@
         "properties": {
           "songId": {
             "type": "string",
-            "description": "Library song to reharmonize (e.g. 'fur-elise'). Browse with list_songs."
+            "description": "Library song to reharmonize (e.g. 'fur-elise'). Browse with list_songs. (also accepts id / song_id)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
           },
           "measures": {
             "description": "Measure range (1-based), e.g. '1-8'. Default: measures 1-8.",
@@ -259,9 +734,6 @@
             ]
           }
         },
-        "required": [
-          "songId"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -459,7 +931,15 @@
           },
           "id": {
             "type": "string",
-            "description": "Song ID (kebab-case, e.g. 'fur-elise')"
+            "description": "Song ID (kebab-case, e.g. 'fur-elise') (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "title": {
             "type": "string",
@@ -514,7 +994,6 @@
         },
         "required": [
           "midi_path",
-          "id",
           "title",
           "genre",
           "difficulty",
@@ -558,7 +1037,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "startMeasure": {
             "description": "Start measure (1-based, default: 1)",
@@ -573,9 +1060,6 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -587,18 +1071,23 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
       "name": "list_songs",
-      "description": "Browse and search the piano song library. Filter by genre, difficulty, composer, or search query.",
+      "description": "List and browse songs in the built-in song library by genre, difficulty, composer, readiness status (ready or raw), redistributable license, or keyword.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -689,7 +1178,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID (e.g. 'autumn-leaves', 'let-it-be') OR path to a .mid file"
+            "description": "Song ID (e.g. 'autumn-leaves', 'let-it-be') OR path to a .mid file (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "speed": {
             "description": "Speed multiplier (0.5 = half speed, 1.0 = normal, 2.0 = double)",
@@ -756,14 +1253,18 @@
             ]
           },
           "engine": {
-            "description": "Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. 'sample' is the Concert Grand pack; 'piano' is the oscillator fallback; 'vocal' / 'tract' / 'guitar' as before.",
+            "description": "Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. Supports all 9 engines: piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth.",
             "type": "string",
             "enum": [
               "piano",
               "sample",
               "vocal",
               "tract",
-              "guitar"
+              "synth",
+              "piano+synth",
+              "vocal+synth",
+              "guitar",
+              "guitar+synth"
             ]
           },
           "tractVoice": {
@@ -777,7 +1278,7 @@
             ]
           },
           "guitarVoice": {
-            "description": "Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz. Only used when engine='guitar'.",
+            "description": "Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz. Used when engine='guitar' or 'guitar+synth'.",
             "type": "string",
             "enum": [
               "classical-nylon",
@@ -835,9 +1336,6 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -858,7 +1356,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID from the library (e.g. 'fur-elise')"
+            "description": "Song ID from the library (e.g. 'fur-elise') (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "startMeasure": {
             "type": "integer",
@@ -895,10 +1401,56 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "engine": {
+            "description": "Sound engine: omitted picks sampled piano when Accurate-Salamander is installed, else oscillator piano. Supports all 9 engines: piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth.",
+            "type": "string",
+            "enum": [
+              "piano",
+              "sample",
+              "vocal",
+              "tract",
+              "synth",
+              "piano+synth",
+              "vocal+synth",
+              "guitar",
+              "guitar+synth"
+            ]
+          },
+          "keyboard": {
+            "description": "Piano voice/keyboard: grand (default), upright, electric, honkytonk, musicbox, bright.",
+            "type": "string",
+            "enum": [
+              "grand",
+              "upright",
+              "electric",
+              "honkytonk",
+              "musicbox",
+              "bright"
+            ]
+          },
+          "guitarVoice": {
+            "description": "Guitar voice preset: classical-nylon, steel-dreadnought (default), electric-clean, electric-jazz.",
+            "type": "string",
+            "enum": [
+              "classical-nylon",
+              "steel-dreadnought",
+              "electric-clean",
+              "electric-jazz"
+            ]
+          },
+          "tractVoice": {
+            "description": "Voice preset for tract engine: soprano (default), alto, tenor, bass.",
+            "type": "string",
+            "enum": [
+              "soprano",
+              "alto",
+              "tenor",
+              "bass"
+            ]
           }
         },
         "required": [
-          "id",
           "startMeasure",
           "endMeasure"
         ],
@@ -913,7 +1465,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "playerLevel": {
             "description": "Player's skill level (overrides song-based suggestion)",
@@ -923,11 +1483,23 @@
               "intermediate",
               "advanced"
             ]
+          },
+          "engine": {
+            "description": "Optional preferred playback engine to include in the suggested CLI command (piano, sample, vocal, tract, synth, piano+synth, vocal+synth, guitar, guitar+synth)",
+            "type": "string",
+            "enum": [
+              "piano",
+              "sample",
+              "vocal",
+              "tract",
+              "synth",
+              "piano+synth",
+              "vocal+synth",
+              "guitar",
+              "guitar+synth"
+            ]
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -948,7 +1520,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "types": {
             "description": "Filter by cue type (default: all). Options: teaching, dynamics, fingering",
@@ -963,9 +1543,6 @@
             }
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -983,7 +1560,15 @@
           },
           "song_id": {
             "type": "string",
-            "description": "Filter entries to a specific song"
+            "description": "Filter entries to a specific song (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1058,7 +1643,15 @@
           },
           "song_id": {
             "type": "string",
-            "description": "Override which song this entry is about (defaults to the last song you played)"
+            "description": "Override which song this entry is about (defaults to the last song you played) (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
           }
         },
         "required": [
@@ -1075,12 +1668,17 @@
         "properties": {
           "song_id": {
             "type": "string",
-            "description": "Song ID to evaluate (must have musicalLanguage)"
+            "description": "Song ID to evaluate (must have musicalLanguage) (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
           }
         },
-        "required": [
-          "song_id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1096,7 +1694,15 @@
           },
           "song_id": {
             "type": "string",
-            "description": "Which song in the library to grade against. Use list_songs to browse."
+            "description": "Which song in the library to grade against. Use list_songs to browse. (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
           },
           "bpm": {
             "description": "Tempo the take was played at, if it differs from the song's own.",
@@ -1104,8 +1710,7 @@
           }
         },
         "required": [
-          "path",
-          "song_id"
+          "path"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
@@ -1127,7 +1732,15 @@
         "properties": {
           "song_id": {
             "type": "string",
-            "description": "Song ID to compare against (e.g. 'fur-elise')"
+            "description": "Song ID to compare against (e.g. 'fur-elise') (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (accepted interchangeably)"
           },
           "midi_path": {
             "type": "string",
@@ -1147,7 +1760,6 @@
           }
         },
         "required": [
-          "song_id",
           "midi_path"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1189,7 +1801,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "startMeasure": {
             "description": "Start measure (1-based, default: 1)",
@@ -1235,9 +1855,6 @@
             ]
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1249,12 +1866,17 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID (kebab-case, e.g. 'moonlight-sonata-mvt1')"
+            "description": "Song ID (kebab-case, e.g. 'moonlight-sonata-mvt1') (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           }
         },
-        "required": [
-          "id"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1316,7 +1938,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID"
+            "description": "Song ID (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "measure": {
             "type": "integer",
@@ -1326,7 +1956,6 @@
           }
         },
         "required": [
-          "id",
           "measure"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1361,7 +1990,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Song ID to transpose"
+            "description": "Song ID to transpose (also accepts songId / song_id)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for id (accepted interchangeably)"
           },
           "semitones": {
             "type": "integer",
@@ -1371,7 +2008,6 @@
           }
         },
         "required": [
-          "id",
           "semitones"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1601,18 +2237,355 @@
     },
     {
       "name": "validate_song_entry",
-      "description": "Validate a SongEntry JSON without adding it to the registry. Use this to check if your song data is correct before calling add_song.",
+      "description": "Validate a SongEntry without adding it to the registry. Provide a structured SongEntry object via `entry` (preferred) or `song` (structured object or legacy JSON string). Use this to check if your song data is correct before calling add_song.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "entry": {
+            "description": "Structured SongEntry object (preferred over stringified JSON)",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Unique kebab-case song slug (e.g. 'amazing-grace')",
+                "type": "string"
+              },
+              "title": {
+                "description": "Human-readable song title",
+                "type": "string"
+              },
+              "genre": {
+                "description": "Canonical song genre (classical, jazz, pop, blues, rock, rnb, soul, latin, film, ragtime, new-age, folk)",
+                "type": "string"
+              },
+              "difficulty": {
+                "description": "Difficulty level (beginner, intermediate, advanced)",
+                "type": "string"
+              },
+              "key": {
+                "description": "Key signature (e.g. 'C major', 'A minor')",
+                "type": "string"
+              },
+              "tempo": {
+                "description": "Default tempo in BPM",
+                "type": "number"
+              },
+              "timeSignature": {
+                "description": "Time signature (e.g. '4/4', '3/4', '6/8')",
+                "type": "string"
+              },
+              "durationSeconds": {
+                "description": "Approximate duration in seconds at default tempo",
+                "type": "number"
+              },
+              "composer": {
+                "description": "Composer or artist",
+                "type": "string"
+              },
+              "arranger": {
+                "description": "Arranger name",
+                "type": "string"
+              },
+              "tags": {
+                "description": "Search/filter tags",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "description": "Source or attribution",
+                "type": "string"
+              },
+              "status": {
+                "description": "Library readiness status (raw, annotated, ready)",
+                "type": "string"
+              },
+              "measures": {
+                "description": "Ordered array of playable measures",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "1-based measure number"
+                    },
+                    "rightHand": {
+                      "type": "string",
+                      "description": "Right-hand note tokens (e.g. 'C4:q E4:q G4:h')"
+                    },
+                    "leftHand": {
+                      "type": "string",
+                      "description": "Left-hand note tokens (e.g. 'C3:w')"
+                    },
+                    "fingering": {
+                      "description": "Suggested fingering (e.g. '1-2-3-5')",
+                      "type": "string"
+                    },
+                    "teachingNote": {
+                      "description": "Per-measure teaching guidance",
+                      "type": "string"
+                    },
+                    "dynamics": {
+                      "description": "Dynamics marking (e.g. 'p', 'mf', 'f', 'crescendo')",
+                      "type": "string"
+                    },
+                    "tempoOverride": {
+                      "description": "Optional tempo override for this measure in BPM",
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "sections": {
+                "description": "Optional structural section markers",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Section label (e.g. 'Intro', 'Verse 1', 'Chorus')"
+                    },
+                    "startMeasure": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "First measure of this section (1-based, inclusive)"
+                    },
+                    "endMeasure": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Last measure of this section (1-based, inclusive)"
+                    },
+                    "description": {
+                      "description": "Optional description for teaching context",
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "musicalLanguage": {
+                "description": "Human-readable musical context for teaching",
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "description": "1-3 sentence overview of the piece"
+                  },
+                  "structure": {
+                    "type": "string",
+                    "description": "Musical structure/form (e.g. 'ABA', 'AABA 32-bar')"
+                  },
+                  "keyMoments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Notable musical moments for teaching"
+                  },
+                  "teachingGoals": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Pedagogical goals for the student"
+                  },
+                  "styleTips": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Performance and style hints"
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {}
+          },
           "song": {
-            "type": "string",
-            "description": "Full SongEntry JSON string to validate"
+            "description": "Full SongEntry as a structured object or legacy JSON string to validate",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Unique kebab-case song slug (e.g. 'amazing-grace')",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Human-readable song title",
+                    "type": "string"
+                  },
+                  "genre": {
+                    "description": "Canonical song genre (classical, jazz, pop, blues, rock, rnb, soul, latin, film, ragtime, new-age, folk)",
+                    "type": "string"
+                  },
+                  "difficulty": {
+                    "description": "Difficulty level (beginner, intermediate, advanced)",
+                    "type": "string"
+                  },
+                  "key": {
+                    "description": "Key signature (e.g. 'C major', 'A minor')",
+                    "type": "string"
+                  },
+                  "tempo": {
+                    "description": "Default tempo in BPM",
+                    "type": "number"
+                  },
+                  "timeSignature": {
+                    "description": "Time signature (e.g. '4/4', '3/4', '6/8')",
+                    "type": "string"
+                  },
+                  "durationSeconds": {
+                    "description": "Approximate duration in seconds at default tempo",
+                    "type": "number"
+                  },
+                  "composer": {
+                    "description": "Composer or artist",
+                    "type": "string"
+                  },
+                  "arranger": {
+                    "description": "Arranger name",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "description": "Search/filter tags",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "description": "Source or attribution",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "Library readiness status (raw, annotated, ready)",
+                    "type": "string"
+                  },
+                  "measures": {
+                    "description": "Ordered array of playable measures",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "number": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "1-based measure number"
+                        },
+                        "rightHand": {
+                          "type": "string",
+                          "description": "Right-hand note tokens (e.g. 'C4:q E4:q G4:h')"
+                        },
+                        "leftHand": {
+                          "type": "string",
+                          "description": "Left-hand note tokens (e.g. 'C3:w')"
+                        },
+                        "fingering": {
+                          "description": "Suggested fingering (e.g. '1-2-3-5')",
+                          "type": "string"
+                        },
+                        "teachingNote": {
+                          "description": "Per-measure teaching guidance",
+                          "type": "string"
+                        },
+                        "dynamics": {
+                          "description": "Dynamics marking (e.g. 'p', 'mf', 'f', 'crescendo')",
+                          "type": "string"
+                        },
+                        "tempoOverride": {
+                          "description": "Optional tempo override for this measure in BPM",
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "sections": {
+                    "description": "Optional structural section markers",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Section label (e.g. 'Intro', 'Verse 1', 'Chorus')"
+                        },
+                        "startMeasure": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "First measure of this section (1-based, inclusive)"
+                        },
+                        "endMeasure": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "Last measure of this section (1-based, inclusive)"
+                        },
+                        "description": {
+                          "description": "Optional description for teaching context",
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "musicalLanguage": {
+                    "description": "Human-readable musical context for teaching",
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string",
+                        "description": "1-3 sentence overview of the piece"
+                      },
+                      "structure": {
+                        "type": "string",
+                        "description": "Musical structure/form (e.g. 'ABA', 'AABA 32-bar')"
+                      },
+                      "keyMoments": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Notable musical moments for teaching"
+                      },
+                      "teachingGoals": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Pedagogical goals for the student"
+                      },
+                      "styleTips": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Performance and style hints"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "string",
+                "description": "Legacy JSON-serialized SongEntry string"
+              }
+            ]
           }
         },
-        "required": [
-          "song"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1628,7 +2601,15 @@
           },
           "songId": {
             "type": "string",
-            "description": "Verify against this library song's right-hand melody (e.g. 'fur-elise'). Combine with measures to select a range."
+            "description": "Verify against this library song's right-hand melody (e.g. 'fur-elise'). Combine with measures to select a range. (also accepts id / song_id)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for songId (optional)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for songId (optional)"
           },
           "measures": {
             "description": "Measure range within the song, e.g. '1-8'. Only used with songId.",
@@ -1663,7 +2644,15 @@
         "properties": {
           "songId": {
             "type": "string",
-            "description": "Song ID from the library (e.g. 'autumn-leaves')"
+            "description": "Song ID from the library (e.g. 'autumn-leaves') (also accepts id / song_id)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
           },
           "startMeasure": {
             "description": "First measure to render (1-based). Default: 1",
@@ -1688,9 +2677,6 @@
             "maximum": 400
           }
         },
-        "required": [
-          "songId"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1702,7 +2688,15 @@
         "properties": {
           "songId": {
             "type": "string",
-            "description": "Song ID from the library (e.g. 'fur-elise')"
+            "description": "Song ID from the library (e.g. 'fur-elise') (also accepts id / song_id)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
+          },
+          "song_id": {
+            "type": "string",
+            "description": "Alias for songId (accepted interchangeably)"
           },
           "startMeasure": {
             "description": "First measure to render (1-based). Default: 1",
@@ -1725,9 +2719,6 @@
             ]
           }
         },
-        "required": [
-          "songId"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -1751,8 +2742,16 @@
             "description": "Absolute path to an uncompressed WAV file."
           },
           "song_id": {
-            "description": "Song to draw intended notes from. Only used when overlay is true.",
-            "type": "string"
+            "type": "string",
+            "description": "Song to draw intended notes from. Only used when overlay is true. (also accepts id / songId)"
+          },
+          "id": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
+          },
+          "songId": {
+            "type": "string",
+            "description": "Alias for song_id (optional)"
           },
           "start_sec": {
             "description": "Start of the window to draw. Defaults to 0.",

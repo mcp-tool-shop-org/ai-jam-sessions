@@ -107,6 +107,10 @@ vi.mock("./guitar-engine.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./guitar-engine.js")>();
   return { ...actual, createGuitarEngine: () => fakeConnector("guitar") };
 });
+vi.mock("./vocal-synth-adapter.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./vocal-synth-adapter.js")>();
+  return { ...actual, createVocalSynthEngine: () => fakeConnector("synth") };
+});
 vi.mock("./vocal/prepare.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./vocal/prepare.js")>();
   return {
@@ -763,6 +767,35 @@ describe("mcp-server.ts — tool success and error paths", () => {
     ok(await call("play_song", { id: "coverage-one-note", engine: "vocal" }), "Now playing:");
     expect(audioDouble.connectedEngine).toBe("vocal");
     await waitForGatedNote();
+    ok(await call("stop_playback", {}), "Stopped:", "Coverage One Note");
+
+    ok(await call("play_song", { id: "coverage-one-note", engine: "synth" }), "Now playing:", "**Engine:** synth");
+    expect(audioDouble.connectedEngine).toBe("synth");
+    await waitForGatedNote();
+    ok(await call("stop_playback", {}), "Stopped:", "Coverage One Note");
+
+    for (const layered of ["piano+synth", "vocal+synth", "guitar+synth"] as const) {
+      ok(await call("play_song", { id: "coverage-one-note", engine: layered }), "Now playing:", `**Engine:** ${layered}`);
+      await waitForGatedNote();
+      ok(await call("stop_playback", {}), "Stopped:", "Coverage One Note");
+    }
+
+    ok(
+      await call("practice_loop", { id: "coverage-one-note", startMeasure: 1, endMeasure: 1, maxPasses: 1, engine: "guitar+synth", guitarVoice: "electric-jazz" }),
+      "Practice loop started:",
+      "**Engine:** guitar+synth",
+    );
+    await waitForGatedNote();
+    ok(await call("stop_playback", {}), "Stopped:");
+    err(
+      await call("practice_loop", { id: "coverage-one-note", startMeasure: 1, endMeasure: 1, engine: "sample" }),
+      "Sampled piano is not installed",
+    );
+
+    ok(
+      await call("practice_setup", { id: "coverage-one-note", engine: "piano+synth" }),
+      "--engine piano+synth",
+    );
 
     err(await call("play_song", { id: "coverage-one-note", engine: "sample" }), "Sampled piano is not installed");
     audioDouble.connectError = "device missing";
@@ -972,6 +1005,93 @@ describe("mcp-server.ts — tool success and error paths", () => {
     const broken = join(tmpHome, "coverage-score-broken.mid");
     writeFileSync(broken, Buffer.from("nope"));
     err(await call("score_performance", { song_id: "coverage-one-note", midi_path: broken }), "Failed to score performance:");
+  });
+
+  it("accepts id, songId, and song_id interchangeably on song tools, structured SongEntry on add/validate, and enriches list_songs (Bug 3)", async () => {
+    const { tools } = await client.listTools();
+
+    // 1. list_songs description enrichment
+    const listSongsTool = tools.find((t) => t.name === "list_songs");
+    expect(listSongsTool?.description).toBe(
+      "List and browse songs in the built-in song library by genre, difficulty, composer, readiness status (ready or raw), redistributable license, or keyword.",
+    );
+
+    // 2. Voice tools MUST NOT carry songId / song_id aliases
+    for (const voiceTool of ["tune_keyboard", "get_keyboard_config", "reset_keyboard", "tune_guitar", "get_guitar_config", "reset_guitar"]) {
+      const t = tools.find((x) => x.name === voiceTool);
+      const props = Object.keys((t?.inputSchema.properties ?? {}) as Record<string, unknown>);
+      expect(props, `${voiceTool} must not alias songId`).not.toContain("songId");
+      expect(props, `${voiceTool} must not alias song_id`).not.toContain("song_id");
+    }
+
+    // 3. Interchangeable aliases across tools with different canonical keys
+    ok(await call("song_info", { songId: BACH }), "Prelude");
+    ok(await call("song_info", { song_id: BACH }), "Prelude");
+    err(await call("song_info", {}), "Missing required song identifier");
+
+    ok(await call("teaching_note", { song_id: BACH, measure: 1 }), "Measure 1");
+    err(await call("teaching_note", { measure: 1 }), "Missing required song identifier");
+
+    ok(await call("list_measures", { songId: BACH, startMeasure: 1, endMeasure: 1 }), "Measure 1");
+    err(await call("list_measures", {}), "Missing required song identifier");
+
+    ok(await call("preview_teaching_cues", { song_id: BACH }), "Prelude");
+    err(await call("preview_teaching_cues", {}), "Missing required song identifier");
+
+    ok(await call("practice_setup", { songId: BACH }), "Practice Setup");
+    err(await call("practice_setup", {}), "Missing required song identifier");
+
+    ok(await call("sing_along", { song_id: BACH, startMeasure: 1, endMeasure: 1 }), "Sing Along");
+    err(await call("sing_along", {}), "Missing required song identifier");
+
+    err(await call("play_song", {}), "Missing required song identifier");
+    err(await call("practice_loop", { startMeasure: 1, endMeasure: 1 }), "Missing required song identifier");
+
+    ok(await call("ai_jam_sessions", { id: BACH }), "Jam Brief");
+    ok(await call("ai_jam_sessions", { song_id: BACH }), "Jam Brief");
+
+    ok(await call("view_piano_roll", { id: BACH, startMeasure: 1, endMeasure: 1 }), "");
+    ok(await call("view_piano_roll", { song_id: BACH, startMeasure: 1, endMeasure: 1 }), "");
+    err(await call("view_piano_roll", {}), "Missing required song identifier");
+
+    ok(await call("view_guitar_tab", { id: BACH, startMeasure: 1, endMeasure: 1 }), "Guitar tab editor");
+    err(await call("view_guitar_tab", {}), "Missing required song identifier");
+
+    err(await call("import_midi", { midi_path: "x.mid", title: "X", genre: "classical", difficulty: "beginner", key: "C major" }), "Missing required song identifier");
+    err(await call("score_audio_take", { path: "x.wav" }), "Missing required song identifier");
+    err(await call("annotate_song", { description: "d", structure: "s", key_moments: ["k"], teaching_goals: ["g"], style_tips: ["t"] }), "Missing required song identifier");
+    err(await call("score_performance", { midi_path: "x.mid" }), "Missing required song identifier");
+    ok(await call("score_annotation", { id: BACH }), "Annotation");
+    err(await call("score_annotation", {}), "Missing required song identifier");
+
+    ok(await call("list_sections", { song_id: BACH }), "measures");
+    err(await call("list_sections", {}), "Missing required song identifier");
+    err(await call("add_section", { name: "Intro", startMeasure: 1, endMeasure: 1 }), "Missing required song identifier");
+    err(await call("transpose_song", { semitones: 2 }), "Missing required song identifier");
+    err(await call("auto_reharmonize", {}), "missing_input");
+
+    // Optional song-ID tools accept all aliases cleanly
+    ok(await call("save_practice_note", { note: "alias check", id: BACH }), "Journal entry saved");
+    ok(await call("read_practice_journal", { songId: BACH }), "Practice journal");
+
+    // 4. Structured SongEntry object on validate_song_entry and add_song (both `entry` and object `song`)
+    const structuredEntry = {
+      ...ONE_NOTE,
+      id: "coverage-structured-entry",
+      title: "Coverage Structured Entry",
+    };
+    ok(await call("validate_song_entry", { entry: structuredEntry }), `Song "coverage-structured-entry" is valid!`);
+    ok(await call("validate_song_entry", { song: structuredEntry }), `Song "coverage-structured-entry" is valid!`);
+    err(await call("validate_song_entry", { entry: { id: "incomplete-draft" } }), "Validation found");
+    err(await call("validate_song_entry", {}), "Missing required song data");
+
+    ok(await call("add_song", { entry: structuredEntry }), "added to the library.", "coverage-structured-entry");
+    ok(
+      await call("add_song", { song: { ...structuredEntry, id: "coverage-structured-song-arg", title: "Coverage Structured Song Arg" } }),
+      "added to the library.",
+      "coverage-structured-song-arg",
+    );
+    err(await call("add_song", {}), "Missing required song data");
   });
 });
 

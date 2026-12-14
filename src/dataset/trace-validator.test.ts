@@ -52,15 +52,21 @@ describe("loadToolSchemaCatalog", () => {
     expect(catalog.tools.length).toBe(catalog.tool_count);
   });
 
-  it("includes view_piano_roll with a required songId string property (used by fixtures below)", () => {
+  it("includes view_piano_roll with songId/id/song_id string aliases and teaching_note with required measure", () => {
     const tool = catalog.tools.find((t) => t.name === "view_piano_roll");
     expect(tool).toBeDefined();
     const schema = tool!.inputSchema as {
       required?: string[];
       properties?: Record<string, { type?: string }>;
     };
-    expect(schema.required).toContain("songId");
     expect(schema.properties?.songId?.type).toBe("string");
+    expect(schema.properties?.id?.type).toBe("string");
+    expect(schema.properties?.song_id?.type).toBe("string");
+
+    const tn = catalog.tools.find((t) => t.name === "teaching_note");
+    expect(tn).toBeDefined();
+    const tnSchema = tn!.inputSchema as { required?: string[] };
+    expect(tnSchema.required).toContain("measure");
   });
 });
 
@@ -88,19 +94,47 @@ describe("validateTrace — unknown_tool", () => {
   });
 
   it("does not flag a real catalogued tool called with valid arguments", () => {
-    const trace = baseTrace({
+    for (const aliasArg of [{ songId: "fur-elise" }, { id: "fur-elise" }, { song_id: "fur-elise" }]) {
+      const trace = baseTrace({
+        session: [
+          {
+            turn: 1,
+            role: "assistant",
+            content: "Viewing the piano roll.",
+            tool_calls: [{ tool: "view_piano_roll", arguments: aliasArg }],
+          },
+        ],
+      });
+      const report = validateTrace(trace, catalog);
+      expect(report.ok).toBe(true);
+      expect(report.mismatches).toEqual([]);
+    }
+  });
+
+  it("flags omitting all song-ID aliases on a required song tool, while permitting omission on optional ones", () => {
+    const missingRequired = baseTrace({
       session: [
         {
           turn: 1,
           role: "assistant",
-          content: "Viewing the piano roll.",
-          tool_calls: [{ tool: "view_piano_roll", arguments: { songId: "fur-elise" } }],
+          content: "Missing song ID.",
+          tool_calls: [{ tool: "view_piano_roll", arguments: { startMeasure: 1, endMeasure: 4 } }],
         },
       ],
     });
-    const report = validateTrace(trace, catalog);
-    expect(report.ok).toBe(true);
-    expect(report.mismatches).toEqual([]);
+    expect(validateTrace(missingRequired, catalog).ok).toBe(false);
+
+    const optionalOmitted = baseTrace({
+      session: [
+        {
+          turn: 1,
+          role: "assistant",
+          content: "Genre-only jam session.",
+          tool_calls: [{ tool: "ai_jam_sessions", arguments: { genre: "jazz" } }],
+        },
+      ],
+    });
+    expect(validateTrace(optionalOmitted, catalog).ok).toBe(true);
   });
 });
 

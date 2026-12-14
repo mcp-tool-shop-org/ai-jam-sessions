@@ -118,9 +118,8 @@ describe.skipIf(!haveServer)("/tool forwards to the real MCP server", () => {
     expect(mine.body.text).toMatch(new RegExp(`Measures 1 to ${MAX_LIST_WINDOW}`));
   });
 
-  it("the wrong argument name is a -32602, which is why the happy paths assert on isError", async () => {
-    const c = env.corpus.cases[0];
-    const wrong = await post("/tool", { name: "list_measures", arguments: { songId: c.song_id, startMeasure: 1, endMeasure: 4 } });
+  it("a schema-invalid argument is a -32602, which is why the happy paths assert on isError", async () => {
+    const wrong = await post("/tool", { name: "list_measures", arguments: { id: 123, startMeasure: 1, endMeasure: 4 } });
     expect(wrong.body.isError).toBe(true);
     expect(wrong.body.text).toContain("-32602");
   });

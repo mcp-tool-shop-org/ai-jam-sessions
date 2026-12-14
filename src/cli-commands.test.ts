@@ -1159,10 +1159,39 @@ describe("cli.ts — commands through runCli", () => {
     expect(Object.keys(parsedPrinted.backends)).toEqual(["jam"]);
 
     const outPath = join(scratch, "compass_config.json");
-    const wroteOnly = await run(["compass", "--out", outPath]);
-    expect(wroteOnly.code).toBe(0);
-    expect(wroteOnly.out).toContain("Wrote Tool Compass config (jam, voice, humor, intern)");
-    expect(existsSync(outPath)).toBe(true);
+    const savedTtsUrl = process.env.VOICE_SOUNDBOARD_TTS_URL;
+    const savedVoicePy = process.env.VOICE_SOUNDBOARD_PYTHON;
+    delete process.env.VOICE_SOUNDBOARD_TTS_URL;
+    delete process.env.VOICE_SOUNDBOARD_PYTHON;
+    try {
+      const wroteOnly = await run(["compass", "--out", outPath]);
+      expect(wroteOnly.code).toBe(0);
+      expect(wroteOnly.out).toContain("Wrote Tool Compass config (jam, voice, humor, intern)");
+      expect(wroteOnly.err).toContain("voice-soundboard-mcp will fall back to its mock backend");
+      expect(existsSync(outPath)).toBe(true);
+
+      const configured = await run([
+        "compass",
+        "--tts-url",
+        "http://127.0.0.1:8880",
+        "--voice-backend",
+        "http",
+        "--out",
+        outPath,
+      ]);
+      expect(configured.code).toBe(0);
+      expect(configured.err).not.toContain("mock backend");
+      const writtenCfg = JSON.parse(readFileSync(outPath, "utf8")) as {
+        backends: { voice: { args: string[]; env: Record<string, string> } };
+      };
+      expect(writtenCfg.backends.voice.args).toContain("--backend=http");
+      expect(writtenCfg.backends.voice.env.VOICE_SOUNDBOARD_TTS_URL).toBe("http://127.0.0.1:8880");
+    } finally {
+      if (savedTtsUrl === undefined) delete process.env.VOICE_SOUNDBOARD_TTS_URL;
+      else process.env.VOICE_SOUNDBOARD_TTS_URL = savedTtsUrl;
+      if (savedVoicePy === undefined) delete process.env.VOICE_SOUNDBOARD_PYTHON;
+      else process.env.VOICE_SOUNDBOARD_PYTHON = savedVoicePy;
+    }
 
     const wroteWithClient = await run([
       "compass",
@@ -1177,6 +1206,7 @@ describe("cli.ts — commands through runCli", () => {
       "npx",
     ]);
     expect(wroteWithClient.code).toBe(0);
+    expect(wroteWithClient.err).not.toContain("mock backend");
     const clientJson = JSON.parse(wroteWithClient.out) as {
       mcpServers: Record<string, { command: string; args: string[]; env: { TOOL_COMPASS_CONFIG: string } }>;
     };

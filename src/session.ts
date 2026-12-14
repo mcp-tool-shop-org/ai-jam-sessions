@@ -25,6 +25,7 @@ import type {
 } from "./types.js";
 import type { MidiNoteEvent } from "./midi/types.js";
 import { parseMeasure, safeParseMeasure } from "./note-parser.js";
+import { measureDurationSeconds } from "./score-performance.js";
 import { createSilentTeachingHook, detectKeyMoments } from "./teaching.js";
 import { createMetronome, type MetronomeEngine } from "./playback/metronome.js";
 
@@ -624,8 +625,13 @@ export class SessionController {
 
       // measureDurationSec() is at effective/played tempo; _recordCursorSec
       // is a NOMINAL-time cursor — convert, same as playHandsSeparate's
-      // advances and playBeats' per-beat cursor (see toNominalSec).
-      this._recordCursorSec = measureStartSec + this.toNominalSec(measureDurationSec(pm));
+      // advances and playBeats' per-beat cursor (see toNominalSec). Use the
+      // max of the meter bar duration and the parsed hand span so under-full
+      // AND over-full measures stay 100% aligned with score-performance.ts's
+      // flattenSongToExpected / computeMeasureStartTimes.
+      const nominalBpm = this._recording.nominalBpm || this.baseTempo();
+      const meterNominalSec = measureDurationSeconds(this.session.song.timeSignature, nominalBpm);
+      this._recordCursorSec = measureStartSec + Math.max(meterNominalSec, this.toNominalSec(measureDurationSec(pm)));
       this.session.measuresPlayed++;
 
       // ── Progress notification ──
