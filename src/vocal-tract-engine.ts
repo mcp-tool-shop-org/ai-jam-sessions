@@ -340,7 +340,8 @@ export function createTractEngine(options?: TractEngineOptions): VmpkConnector &
         master.gain.value = preset.masterGain;
 
         // 4. ScriptProcessorNode: bridge Pink Trombone DSP → Web Audio graph
-        scriptNode = ctx.createScriptProcessor(BUFFER_SIZE, 0, 1);
+        // node-web-audio-api requires inputChannels in [1, 32] (0 throws RangeError).
+        scriptNode = ctx.createScriptProcessor(BUFFER_SIZE, 1, 1);
         scriptNode.onaudioprocess = processAudio;
 
         // Chain: scriptNode → compressor → master → speakers

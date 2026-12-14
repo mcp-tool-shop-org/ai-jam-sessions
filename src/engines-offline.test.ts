@@ -68,7 +68,10 @@ vi.mock("node-web-audio-api", async (importOriginal) => {
       (offline as OfflineAudioContext & { __schedule?: (time: number, run: () => void) => void }).__schedule = (time, run) => {
         jobs.push({ frame: quantize(time), seq: jobSeq++, run });
       };
-      offline.createScriptProcessor = ((bufferSize: number, _inputChannels: number, outputChannels: number) => {
+      offline.createScriptProcessor = ((bufferSize: number, inputChannels: number, outputChannels: number) => {
+        if (inputChannels < 1 || inputChannels > 32) {
+          throw new RangeError(`Invalid number of channels: ${inputChannels} is outside range [1, 32]`);
+        }
         const gain = offline.createGain();
         gain.gain.value = 1;
         const outputCount = outputChannels > 0 ? outputChannels : 1;

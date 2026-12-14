@@ -224,9 +224,9 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       gainNode.gain.value = masterGain;
       gainNode.connect(ctx.destination);
 
-      // Script processor: pump engine blocks into Web Audio
-      // 0 input channels, 1 output channel
-      scriptNode = ctx.createScriptProcessor(blockSize, 0, 1);
+      // Script processor: pump engine blocks into Web Audio.
+      // node-web-audio-api requires inputChannels in [1, 32] (0 throws RangeError).
+      scriptNode = ctx.createScriptProcessor(blockSize, 1, 1);
       let synthAudioErrorLogged = false;
       scriptNode.onaudioprocess = (event: any) => {
         if (!engine) return;
