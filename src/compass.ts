@@ -31,6 +31,21 @@ export type CompassRunner = (typeof COMPASS_RUNNERS)[number];
 export const JAM_STUDIO_SERVER_IDS = ["jam", "voice", "humor", "intern"] as const;
 export type JamStudioServerId = (typeof JAM_STUDIO_SERVER_IDS)[number];
 
+export const VOICE_BACKEND_TYPES = ["http", "python", "mock", "none"] as const;
+export type VoiceBackendType = (typeof VOICE_BACKEND_TYPES)[number];
+
+/**
+ * Non-secret Voice Soundboard environment variables forwarded into
+ * `backends.voice.env` when present. `VOICE_SOUNDBOARD_TTS_TOKEN` is
+ * intentionally excluded so secrets are never written to generated configs.
+ */
+export const VOICE_SOUNDBOARD_ENV_KEYS = [
+  "VOICE_SOUNDBOARD_TTS_URL",
+  "VOICE_SOUNDBOARD_PYTHON",
+  "VOICE_SOUNDBOARD_PYTHON_MODULE",
+  "VOICE_SOUNDBOARD_OUTPUT_DIR",
+] as const;
+
 /**
  * Curated domain keywords spanning all eight AI Jam Sessions MCP categories
  * (Learn, Play, Practice, Sing, Guitar, Build, Score, Listen) and native
@@ -120,6 +135,14 @@ export interface BuildCompassConfigOptions {
   local?: boolean;
   /** Explicit path used when `local: true`. Defaults to `<packageRoot>/dist/mcp-server.js`. */
   localServerPath?: string;
+  /** Explicit Voice Soundboard HTTP TTS endpoint (`VOICE_SOUNDBOARD_TTS_URL`). Overrides env. */
+  ttsUrl?: string;
+  /** Explicit Voice Soundboard backend (`http`, `python`, `mock`, `none`). Passed as `--backend=<type>`. */
+  voiceBackend?: VoiceBackendType;
+  /** Explicit Python executable path for Voice Soundboard (`VOICE_SOUNDBOARD_PYTHON`). Overrides env. */
+  voicePython?: string;
+  /** Optional environment map for pure testing (defaults to `process.env`). */
+  env?: NodeJS.ProcessEnv;
 }
 
 export interface BuildCompassClientConfigOptions {
@@ -145,6 +168,9 @@ export interface ParsedCompassCliArgs {
   outPath?: string;
   client?: CompassClient;
   runner: CompassRunner;
+  ttsUrl?: string;
+  voiceBackend?: VoiceBackendType;
+  voicePython?: string;
 }
 
 export const COMPASS_HELP_TEXT = `Usage: ai-jam-sessions compass [options]
@@ -162,6 +188,10 @@ Options:
   --embed-url <url>                    Override embedding base URL
   --embed-model <model>                Override embedding model name
   --inline-schemas <0..10>             Top-N compass() matches with inlined schemas (default: 2)
+  --tts-url <url>                      Voice Soundboard TTS HTTP endpoint (VOICE_SOUNDBOARD_TTS_URL)
+  --voice-backend <http|python|mock|none>
+                                       Voice Soundboard backend (--backend=<type>)
+  --voice-python <path>                Python executable for Voice Soundboard (VOICE_SOUNDBOARD_PYTHON)
   --local                              Point jam backend at local dist/mcp-server.js
   --out <file.json>                    Write compass_config.json to disk
   --client <claude|antigravity|cursor|vscode>
@@ -171,6 +201,8 @@ Options:
 
 Examples:
   ai-jam-sessions compass --out compass_config.json
+  ai-jam-sessions compass --tts-url http://127.0.0.1:8880 --out compass_config.json
+  ai-jam-sessions compass --voice-backend python --voice-python /path/to/python --out compass_config.json
   ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json
   ai-jam-sessions compass --out compass_config.json --client antigravity
   ai-jam-sessions compass --mode solo --local --embedder hash --client claude
@@ -181,7 +213,40 @@ function defaultLocalMcpServerPath(): string {
   return resolve(join(here, "..", "dist", "mcp-server.js"));
 }
 
-function buildStudioBackendCatalog(local: boolean, localServerPath?: string): Record<JamStudioServerId, CompassStdioBackend> {
+function buildVoiceBackendOptions(options: BuildCompassConfigOptions): {
+  args: string[];
+  env: Record<string, string>;
+} {
+  const sourceEnv = options.env ?? process.env;
+  const env: Record<string, string> = {};
+  for (const key of VOICE_SOUNDBOARD_ENV_KEYS) {
+    const val = sourceEnv[key];
+    if (typeof val === "string" && val.trim().length > 0) {
+      env[key] = val.trim();
+    }
+  }
+  if (options.ttsUrl !== undefined && options.ttsUrl.trim().length > 0) {
+    env.VOICE_SOUNDBOARD_TTS_URL = options.ttsUrl.trim();
+  }
+  if (options.voicePython !== undefined && options.voicePython.trim().length > 0) {
+    env.VOICE_SOUNDBOARD_PYTHON = options.voicePython.trim();
+  }
+
+  const args = ["-y", "@mcptoolshop/voice-soundboard-mcp"];
+  if (options.voiceBackend !== undefined) {
+    args.push(`--backend=${options.voiceBackend}`);
+  }
+  return { args, env };
+}
+
+function buildStudioBackendCatalog(
+  local: boolean,
+  localServerPath?: string,
+  voiceOverrides: { args: string[]; env: Record<string, string> } = {
+    args: ["-y", "@mcptoolshop/voice-soundboard-mcp"],
+    env: {},
+  },
+): Record<JamStudioServerId, CompassStdioBackend> {
   const jamCommand = local ? "node" : "npx";
   const jamArgs = local
     ? [localServerPath ?? defaultLocalMcpServerPath()]
@@ -202,8 +267,8 @@ function buildStudioBackendCatalog(local: boolean, localServerPath?: string): Re
     voice: {
       type: "stdio",
       command: "npx",
-      args: ["-y", "@mcptoolshop/voice-soundboard-mcp"],
-      env: {},
+      args: voiceOverrides.args,
+      env: voiceOverrides.env,
       default_timeout: 30.0,
       category: "voice",
       description:
@@ -252,6 +317,10 @@ export function buildCompassConfig(options: BuildCompassConfigOptions = {}): Com
     throw new Error(`Invalid --inline-schemas: "${String(inlineSchemasTopN)}". Must be an integer between 0 and 10.`);
   }
 
+  if (options.voiceBackend !== undefined && !VOICE_BACKEND_TYPES.includes(options.voiceBackend)) {
+    throw new Error(`Unknown --voice-backend: "${String(options.voiceBackend)}". Available: ${VOICE_BACKEND_TYPES.join(", ")}`);
+  }
+
   let selectedIds: JamStudioServerId[];
   if (options.servers !== undefined) {
     if (options.servers.length === 0) {
@@ -269,7 +338,8 @@ export function buildCompassConfig(options: BuildCompassConfigOptions = {}): Com
     selectedIds = mode === "solo" ? ["jam"] : [...JAM_STUDIO_SERVER_IDS];
   }
 
-  const catalog = buildStudioBackendCatalog(Boolean(options.local), options.localServerPath);
+  const voiceOverrides = buildVoiceBackendOptions(options);
+  const catalog = buildStudioBackendCatalog(Boolean(options.local), options.localServerPath, voiceOverrides);
   const backends: Record<string, CompassStdioBackend> = {};
   for (const id of selectedIds) {
     backends[id] = catalog[id];
@@ -388,6 +458,20 @@ export function writeCompassConfigFile(outPath: string, config: CompassGatewayCo
   return resolved;
 }
 
+/**
+ * Return true when the generated config includes the `voice` backend without
+ * any explicit backend selection (`--backend=...`), TTS HTTP URL
+ * (`VOICE_SOUNDBOARD_TTS_URL`), or Python interpreter (`VOICE_SOUNDBOARD_PYTHON`).
+ */
+export function isVoiceBackendUnconfigured(config: CompassGatewayConfig): boolean {
+  const voice = config.backends.voice;
+  if (!voice) return false;
+  const hasExplicitBackend = voice.args.some((arg) => arg.startsWith("--backend="));
+  const hasTtsUrl = Boolean(voice.env.VOICE_SOUNDBOARD_TTS_URL);
+  const hasPython = Boolean(voice.env.VOICE_SOUNDBOARD_PYTHON);
+  return !hasExplicitBackend && !hasTtsUrl && !hasPython;
+}
+
 const VALUE_FLAGS = new Set([
   "--mode",
   "--servers",
@@ -395,6 +479,9 @@ const VALUE_FLAGS = new Set([
   "--embed-url",
   "--embed-model",
   "--inline-schemas",
+  "--tts-url",
+  "--voice-backend",
+  "--voice-python",
   "--out",
   "--client",
   "--runner",
@@ -491,6 +578,15 @@ export function parseCompassCliArgs(args: string[]): ParsedCompassCliArgs {
     }
   }
 
+  let voiceBackend: VoiceBackendType | undefined;
+  const rawVoiceBackend = values.get("--voice-backend");
+  if (rawVoiceBackend !== undefined) {
+    if (!VOICE_BACKEND_TYPES.includes(rawVoiceBackend as VoiceBackendType)) {
+      throw new Error(`Unknown --voice-backend: "${rawVoiceBackend}". Available: ${VOICE_BACKEND_TYPES.join(", ")}`);
+    }
+    voiceBackend = rawVoiceBackend as VoiceBackendType;
+  }
+
   return {
     help: false,
     mode,
@@ -503,5 +599,8 @@ export function parseCompassCliArgs(args: string[]): ParsedCompassCliArgs {
     outPath: values.get("--out"),
     client,
     runner,
+    ttsUrl: values.get("--tts-url"),
+    voiceBackend,
+    voicePython: values.get("--voice-python"),
   };
 }

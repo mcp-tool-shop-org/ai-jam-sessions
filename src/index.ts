@@ -100,6 +100,10 @@ export type { VocalSynthOptions, VocalSynthTelemetry } from "./vocal-synth-adapt
 export { createLayeredEngine } from "./layered-engine.js";
 export type { LayeredEngineOptions } from "./layered-engine.js";
 
+// Export unified playback engine factory (all 9 canonical engines)
+export { createPlaybackEngine, SamplePackMissingError } from "./playback-engines.js";
+export type { CreatePlaybackEngineOptions } from "./playback-engines.js";
+
 // Export MIDI connector (optional — for routing to external MIDI software)
 export { createVmpkConnector, createMockVmpkConnector } from "./vmpk.js";
 
@@ -285,9 +289,11 @@ export type {
   AsideSink,
   LiveFeedbackHookOptions,
   Recording,
+  PlaybackEngineId,
+  EngineId,
 } from "./types.js";
 
-export { DURATION_MAP, NOTE_OFFSETS } from "./types.js";
+export { DURATION_MAP, NOTE_OFFSETS, PLAYBACK_ENGINE_IDS, ENGINE_IDS, ENGINE_LABELS } from "./types.js";
 
 // Export the maker harmony verifier (the maker loop's verification gate)
 export {
@@ -318,10 +324,13 @@ export {
   COMPASS_CLIENTS,
   COMPASS_RUNNERS,
   JAM_STUDIO_SERVER_IDS,
+  VOICE_BACKEND_TYPES,
+  VOICE_SOUNDBOARD_ENV_KEYS,
   JAM_COMPASS_KEYWORDS,
   COMPASS_HELP_TEXT,
   buildCompassConfig,
   buildCompassClientConfig,
+  isVoiceBackendUnconfigured,
   writeCompassConfigFile,
   parseCompassCliArgs,
 } from "./compass.js";
@@ -331,6 +340,7 @@ export type {
   CompassClient,
   CompassRunner,
   JamStudioServerId,
+  VoiceBackendType,
   CompassStdioBackend,
   CompassGatewayConfig,
   BuildCompassConfigOptions,

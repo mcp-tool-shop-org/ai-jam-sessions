@@ -227,17 +227,19 @@ Songs progress from **raw** (MIDI only) → **annotated** → **ready** (fully p
 
 ## Sound Engines
 
-Six engines, plus a layered combinator that runs any two simultaneously:
+Nine canonical engines — six solo engines plus three layered combinations — available identically across both the CLI (`--engine`) and MCP (`play_song` / `practice_loop`):
 
-| Engine | Type | What it sounds like |
-|--------|------|---------------------|
-| **Oscillator Piano** | Additive synthesis | Multi-harmonic piano with hammer noise, inharmonicity, velocity-shaped brightness, 48-voice polyphony, stereo imaging. Zero dependencies. |
-| **Sample Piano** | Sample playback | Salamander Grand Piano — the real thing. **The default engine whenever a pack is installed** (`samples/AccurateSalamander` or `AI_JAM_SAMPLES_DIR`); the npm tarball stays sample-free, so you supply the [Salamander](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) download. The browser cockpit ships its own pruned 8 MB pack (90 OGGs, CC-BY 3.0 Alexander Holm) — no setup at all on the web. |
-| **Vocal (Sample)** | Pitch-shifted samples | Sustained vowel tones with portamento and legato mode. |
-| **Vocal Tract** | Physical model | Pink Trombone — LF glottal waveform through a 44-cell digital waveguide. Four presets: soprano, alto, tenor, bass. |
-| **Vocal Synth** | Additive synthesis | 15 Kokoro voice presets with formant shaping, breathiness, vibrato. Deterministic (seeded RNG). |
-| **Guitar** | Additive synthesis | Physically-modeled plucked string — 4 presets (steel dreadnought, nylon classical, jazz archtop, twelve-string), 8 tunings, 17 tunable parameters. |
-| **Layered** | Combinator | Wraps two engines and dispatches every MIDI event to both — piano+synth, vocal+synth, etc. |
+| Engine ID | Type | What it sounds like |
+|-----------|------|---------------------|
+| `piano` | Additive synthesis | Multi-harmonic oscillator piano with hammer noise, inharmonicity, velocity-shaped brightness, 48-voice polyphony, stereo imaging. Zero dependencies. |
+| `sample` | Sample playback | Salamander Grand Piano — the real thing. **The default engine whenever a pack is installed** (`samples/AccurateSalamander` or `AI_JAM_SAMPLES_DIR`); the npm tarball stays sample-free, so you supply the [Salamander](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) download. The browser cockpit ships its own pruned 8 MB pack (90 OGGs, CC-BY 3.0 Alexander Holm) — no setup at all on the web. |
+| `vocal` | Pitch-shifted samples | Sustained vowel tones with portamento and legato mode. |
+| `tract` | Physical model | Pink Trombone — LF glottal waveform through a 44-cell digital waveguide. Four presets: soprano, alto, tenor, bass. |
+| `synth` | Additive vocal synth | 15 Kokoro voice presets with formant shaping, breathiness, vibrato. Deterministic (seeded RNG). |
+| `guitar` | Plucked string synthesis | Physically-modeled plucked string — 4 presets (steel dreadnought, nylon classical, electric clean, electric jazz), 8 tunings, 17 tunable parameters. |
+| `piano+synth` | Layered combinator | Piano (sampled Concert Grand when installed, or chosen `--keyboard` voice) layered with `synth`; `ensemble_now` tracks each voice separately. |
+| `vocal+synth` | Layered combinator | Sampled vowel `vocal` engine layered with `synth`; `ensemble_now` tracks each voice separately. |
+| `guitar+synth` | Layered combinator | Plucked `guitar` engine layered with `synth`; `ensemble_now` tracks each voice separately. |
 
 ### Keyboard Voices
 
@@ -448,7 +450,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 
 | Tool | What it does |
 |------|--------------|
-| `play_song` | Play through speakers — library songs or raw .mid files. Five engines (`piano`, `sample`, `vocal`, `tract`, `guitar`), any speed, mode, measure range — plus a metronome with count-in and a `record` flag that captures the session for scoring. The `synth` and `layered` engines are CLI-only. |
+| `play_song` | Play through speakers — library songs or raw .mid files. All nine engines (`piano`, `sample`, `vocal`, `tract`, `synth`, `guitar`, `piano+synth`, `vocal+synth`, `guitar+synth`), any speed, mode, measure range — plus a metronome with count-in and a `record` flag that captures the session for scoring. |
 | `stop_playback` | Stop playback, or a SoulX vocal render in progress |
 | `pause_playback` | Pause or resume |
 | `set_speed` | Change speed mid-playback (0.1×–4.0×) |
@@ -463,7 +465,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 
 | Tool | What it does |
 |------|--------------|
-| `practice_loop` | The drill a real teacher assigns: loop measures 5–8 slower, and the tempo ramps up (+5%) only after a *clean* pass — each pass recorded, scored, and summarized |
+| `practice_loop` | The drill a real teacher assigns: loop measures 5–8 slower on any of the nine playback engines, and the tempo ramps up (+5%) only after a *clean* pass — each pass recorded, scored, and summarized |
 | `practice_status` | Where the drill stands: current pass, speed, and a per-measure diagnostic of the last take |
 | `score_last_take` | Score the most recent recorded take — pitch accuracy, timing, completeness, per-note verdicts |
 | `view_scored_piano_roll` | The marked-up score every teacher uses: the piano roll overlaid with per-note verdicts in a colorblind-safe palette (solid = correct, dashed = timing, ✕ = missed) |

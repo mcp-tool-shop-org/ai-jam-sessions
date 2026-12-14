@@ -11,7 +11,7 @@ import { getSharedAudioContext, setSharedAudioContext } from "../audio-shared.js
 import { renderTractScore } from "./tract-render.js";
 import {
   kokoroLeadHint,
-  readMonoWav,
+  loadKokoroLockWav,
   renderKokoroLead,
   resolveKokoroLockWav,
 } from "./kokoro-lead.js";
@@ -166,7 +166,7 @@ export function createScoreSinger(
         if (!lockPath) {
           throw new Error(kokoroLeadHint());
         }
-        const lock = readMonoWav(lockPath);
+        const lock = loadKokoroLockWav(lockPath);
         rendered = renderKokoroLead(score, lock.pcm, lock.sampleRate);
       } else if (backend === "additive") {
         rendered = await renderScoreLockedPcm(score, options);

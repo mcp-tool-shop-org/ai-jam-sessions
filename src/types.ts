@@ -72,23 +72,39 @@ export type SyncMode =
   | "before";     // Voice speaks notes before piano plays (lecture style)
 
 /**
- * Sound engine identifiers (play_song's `engine` parameter). Single source
- * of truth — mcp-server.ts used to spell this list out at 3 separate sites
- * (the tool's zod enum, an error-message lookup, and server_info's summary
- * line) and they drifted out of sync with each other once already
- * (B-B1-004). Derive from this constant everywhere instead of re-typing
- * the literals.
+ * Canonical playback engine identifiers shared by CLI (`--engine`), MCP
+ * (`play_song` / `practice_loop` / `practice_setup`), `server_info`, and
+ * `ensemble_now`. Single source of truth — derive from this constant
+ * everywhere instead of re-typing the literals.
  */
-export const ENGINE_IDS = ["piano", "sample", "vocal", "tract", "guitar"] as const;
-export type EngineId = (typeof ENGINE_IDS)[number];
+export const PLAYBACK_ENGINE_IDS = [
+  "piano",
+  "sample",
+  "vocal",
+  "tract",
+  "synth",
+  "piano+synth",
+  "vocal+synth",
+  "guitar",
+  "guitar+synth",
+] as const;
+export type PlaybackEngineId = (typeof PLAYBACK_ENGINE_IDS)[number];
 
-/** Human-readable label for each engine id (e.g. for error messages). */
+/** Back-compat alias for {@link PLAYBACK_ENGINE_IDS}. */
+export const ENGINE_IDS = PLAYBACK_ENGINE_IDS;
+export type EngineId = PlaybackEngineId;
+
+/** Human-readable label for each engine id (e.g. for error messages & roster). */
 export const ENGINE_LABELS: Record<EngineId, string> = {
   piano: "piano",
   sample: "sampled piano",
   vocal: "vocal",
   tract: "vocal tract",
+  synth: "vocal synth",
+  "piano+synth": "piano + vocal synth",
+  "vocal+synth": "vocal + vocal synth",
   guitar: "guitar",
+  "guitar+synth": "guitar + vocal synth",
 };
 
 /** A practice session. */

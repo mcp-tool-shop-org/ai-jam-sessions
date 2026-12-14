@@ -10,8 +10,11 @@ import {
   COMPASS_RUNNERS,
   JAM_COMPASS_KEYWORDS,
   JAM_STUDIO_SERVER_IDS,
+  VOICE_BACKEND_TYPES,
+  VOICE_SOUNDBOARD_ENV_KEYS,
   buildCompassClientConfig,
   buildCompassConfig,
+  isVoiceBackendUnconfigured,
   parseCompassCliArgs,
   writeCompassConfigFile,
 } from "./compass.js";
@@ -199,5 +202,78 @@ describe("compass.ts — Tool Compass v2.6+ gateway & client generator", () => {
     expect(() => parseCompassCliArgs(["--inline-schemas", "12"])).toThrow(/Invalid --inline-schemas/);
     expect(() => parseCompassCliArgs(["--servers", ",,,"])).toThrow(/at least one server/);
     expect(() => parseCompassCliArgs(["--servers", "jam,unknown"])).toThrow(/Unknown studio server/);
+    expect(() => parseCompassCliArgs(["--voice-backend", "bogus"])).toThrow(/Unknown --voice-backend/);
+  });
+
+  it("wires voice backend flags & non-secret env vars and never writes VOICE_SOUNDBOARD_TTS_TOKEN (Bug 4)", () => {
+    expect([...VOICE_BACKEND_TYPES]).toEqual(["http", "python", "mock", "none"]);
+    expect(VOICE_SOUNDBOARD_ENV_KEYS).not.toContain("VOICE_SOUNDBOARD_TTS_TOKEN");
+
+    // Clean env -> voice is unconfigured
+    const unconfigured = buildCompassConfig({ env: {} });
+    expect(isVoiceBackendUnconfigured(unconfigured)).toBe(true);
+    expect(unconfigured.backends.voice.env).toEqual({});
+    expect(unconfigured.backends.voice.args).toEqual(["-y", "@mcptoolshop/voice-soundboard-mcp"]);
+
+    // Solo mode (no voice backend) -> never flagged as unconfigured
+    expect(isVoiceBackendUnconfigured(buildCompassConfig({ mode: "solo", env: {} }))).toBe(false);
+
+    // Non-secret env forwarding + secret token strictly excluded
+    const fromEnv = buildCompassConfig({
+      env: {
+        VOICE_SOUNDBOARD_TTS_URL: "http://127.0.0.1:8880",
+        VOICE_SOUNDBOARD_PYTHON: "/opt/venv/bin/python",
+        VOICE_SOUNDBOARD_PYTHON_MODULE: "voice_soundboard.bridge",
+        VOICE_SOUNDBOARD_OUTPUT_DIR: "/tmp/voice-out",
+        VOICE_SOUNDBOARD_TTS_TOKEN: "super-secret-bearer-token",
+      },
+    });
+    expect(isVoiceBackendUnconfigured(fromEnv)).toBe(false);
+    expect(fromEnv.backends.voice.env).toEqual({
+      VOICE_SOUNDBOARD_TTS_URL: "http://127.0.0.1:8880",
+      VOICE_SOUNDBOARD_PYTHON: "/opt/venv/bin/python",
+      VOICE_SOUNDBOARD_PYTHON_MODULE: "voice_soundboard.bridge",
+      VOICE_SOUNDBOARD_OUTPUT_DIR: "/tmp/voice-out",
+    });
+    expect(JSON.stringify(fromEnv)).not.toContain("super-secret-bearer-token");
+    expect(JSON.stringify(fromEnv)).not.toContain("VOICE_SOUNDBOARD_TTS_TOKEN");
+
+    // Explicit CLI flags override env and emit --backend=<type>
+    const parsedVoice = parseCompassCliArgs([
+      "--tts-url",
+      "http://127.0.0.1:9999",
+      "--voice-backend",
+      "python",
+      "--voice-python",
+      "/custom/python3",
+    ]);
+    expect(parsedVoice.ttsUrl).toBe("http://127.0.0.1:9999");
+    expect(parsedVoice.voiceBackend).toBe("python");
+    expect(parsedVoice.voicePython).toBe("/custom/python3");
+
+    const fromFlags = buildCompassConfig({
+      ttsUrl: parsedVoice.ttsUrl,
+      voiceBackend: parsedVoice.voiceBackend,
+      voicePython: parsedVoice.voicePython,
+      env: {
+        VOICE_SOUNDBOARD_TTS_URL: "http://env-should-be-overridden",
+        VOICE_SOUNDBOARD_PYTHON: "/env-python",
+        VOICE_SOUNDBOARD_TTS_TOKEN: "still-never-written",
+      },
+    });
+    expect(isVoiceBackendUnconfigured(fromFlags)).toBe(false);
+    expect(fromFlags.backends.voice.args).toEqual(["-y", "@mcptoolshop/voice-soundboard-mcp", "--backend=python"]);
+    expect(fromFlags.backends.voice.env).toEqual({
+      VOICE_SOUNDBOARD_TTS_URL: "http://127.0.0.1:9999",
+      VOICE_SOUNDBOARD_PYTHON: "/custom/python3",
+    });
+
+    // Explicit --voice-backend=mock marks voice backend configured (no false warning)
+    const explicitMock = buildCompassConfig({ voiceBackend: "mock", env: {} });
+    expect(isVoiceBackendUnconfigured(explicitMock)).toBe(false);
+    expect(explicitMock.backends.voice.args).toContain("--backend=mock");
+
+    // Invalid voiceBackend rejected by buildCompassConfig
+    expect(() => buildCompassConfig({ voiceBackend: "invalid" as never, env: {} })).toThrow(/Unknown --voice-backend/);
   });
 });

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.1] - 2026-12-14
+
+### Fixed — unified 9 playback engines, scoring alignment, song-ID aliases, and voice/Kokoro preflight
+- **Unified 9 playback engines across CLI, MCP, and `ensemble_now`**: export canonical `PLAYBACK_ENGINE_IDS` (`piano`, `sample`, `vocal`, `tract`, `synth`, `piano+synth`, `vocal+synth`, `guitar`, `guitar+synth`) and shared `createPlaybackEngine()` (`src/playback-engines.ts`), wire all 9 engines onto MCP `play_song`, `practice_loop`, `practice_setup`, and `server_info`, and attach explicit `children` metadata to layered engines so `rosterFor()` and `ensemble_now` inspect and tap each voice independently. Updated `README.md` sound-engine docs and added schema-parity tests.
+- **Measure-advance clock sync & deterministic two-pass scorer**: align `SessionController.playRange()` (`src/session.ts`) with `flattenSongToExpected()` / `computeMeasureStartTimes()` (`src/score-performance.ts`) using `Math.max(meterDurationSec, rhSpanSec, lhSpanSec)` so over-full MIDI-ingested bars (e.g., Satie *Gymnopédie No. 1* `G2:h. B3:h` = 5 beats in `3/4`) and under-full bars stay aligned across playback, scoring, and scored piano rolls. Replaced the single greedy matcher with a deterministic two-pass matcher (exact pitch first, wrong-pitch fallback only among remaining unmatched notes) and added immutable `lastRecording` snapshotting with `recordedSpeed` in `src/mcp-server.ts`. Satie mm. 1–4 now scores `100/100` (`16/16 matched`, `0 extra`, `±0ms`) across `0.5×`–`2.0×`.
+- **Zero-breakage song-ID aliases, structured `SongEntry`, and `list_songs` enrichment**: added `songIdentifierShape` and `resolveSongId` (`src/mcp-schema.ts`) accepting `id`, `songId`, and `song_id` interchangeably across all 24 song-ID MCP tools (excluding the 6 keyboard/guitar voice tools), added structured `zSongEntryObject` / `zSongEntryDraftObject` + recursive prototype-pollution sanitization on `add_song` and `validate_song_entry` (preserving legacy JSON-string input), enriched `list_songs` description for discovery, and refreshed `src/dataset/tool-schemas.json`.
+- **Tool Compass voice backend wiring & `JAM_KOKORO_LOCK_WAV` acoustic preflight**: added `--tts-url`, `--voice-backend <http|python|mock|none>`, `--voice-python`, non-secret `VOICE_SOUNDBOARD_*` env forwarding (strictly excluding `VOICE_SOUNDBOARD_TTS_TOKEN`), and an unconfigured-voice stderr warning in `src/compass.ts` and `ai-jam-sessions compass`. Hardened `readMonoWav()` in `src/vocal/kokoro-lead.ts` to scan RIFF/WAVE subchunks cleanly and wired `validateKokoroCarrier()` / `loadKokoroLockWav()` into `createScoreSinger()` to reject `< 500 ms` mock takes and `<= -60 dBFS` silent carriers with actionable guidance.
+
 ## [2.11.0] - 2026-12-13
 
 ### Added — progressive MCP discovery (`tool-compass` v2.6+)

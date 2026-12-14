@@ -27,13 +27,13 @@ import { readdirSync, existsSync } from "node:fs";
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export interface VocalSynthOptions {
-  /** Preset ID (directory name under presets/). Default: "default-voice". */
+  /** Preset ID (directory name under presets/). Default: "kokoro-af-heart" (falls back to "default-voice"). */
   preset?: string;
   /** Maximum simultaneous voices. Default: 8. */
   maxPolyphony?: number;
   /** Sample rate in Hz. Default: 48000. */
   sampleRate?: number;
-  /** Block size for rendering. Default: 256. */
+  /** Block size for rendering. Default: 1024 (~21.3ms at 48kHz — prevents ScriptProcessorNode overruns). */
   blockSize?: number;
   /** RNG seed for deterministic output. Default: 42. */
   seed?: number;
@@ -41,6 +41,14 @@ export interface VocalSynthOptions {
   defaultTimbre?: string;
   /** Global breathiness override (0–1). Default: preset default. */
   breathiness?: number;
+  /** Vibrato override passed to noteOn(). Keeps pitch tight when layered with fixed-pitch instruments. */
+  vibrato?: { rateHz: number; depthCents: number; onsetSec: number };
+  /** Warmth lowpass cutoff in Hz (0 or Infinity disables filtering). Default: 2400 Hz. */
+  lowpassHz?: number;
+  /** Minimum MIDI note sounded by this synth (lower notes are ignored, e.g. bass accompaniment in layered mode). */
+  minMidi?: number;
+  /** Note release tail in ms for smooth choral decay. Default: 280 ms. */
+  releaseMs?: number;
   /** Master gain (0–1). Default: 0.7. */
   masterGain?: number;
   /** If true, log note events. Default: false. */
@@ -141,20 +149,26 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
   setTimbreWeights(weights: Record<string, number> | null): void;
 } {
   const {
-    preset: presetId = "default-voice",
+    preset: requestedPreset,
     maxPolyphony = 8,
     sampleRate = 48000,
-    blockSize = 256,
+    blockSize = 1024,
     seed = 42,
     defaultTimbre,
     breathiness,
+    vibrato = { rateHz: 4.8, depthCents: 6, onsetSec: 0.35 },
+    lowpassHz = 2200,
+    minMidi,
+    releaseMs = 280,
     masterGain = 0.7,
     debug = false,
   } = options ?? {};
+  let presetId = requestedPreset ?? "kokoro-af-heart";
 
   let engine: LiveSynthEngineType | null = null;
   let ctx: any = null;
   let scriptNode: any = null;
+  let filterNode: any = null;
   let gainNode: any = null;
   /** Dedicated fan-out for observers. Never sits between gainNode and destination. */
   let tapBus: any = null;
@@ -187,9 +201,16 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       // Load synth modules
       const { LiveSynthEngine, loadVoicePreset } = await loadSynthEngine();
 
-      // Load preset
+      // Load preset (graceful fallback to default-voice only when preset was omitted)
       const presetsDir = findPresetsDir();
-      const manifestPath = join(presetsDir, presetId, "voicepreset.json");
+      let manifestPath = join(presetsDir, presetId, "voicepreset.json");
+      if (!existsSync(manifestPath) && requestedPreset === undefined) {
+        const fallbackPath = join(presetsDir, "default-voice", "voicepreset.json");
+        if (existsSync(fallbackPath)) {
+          presetId = "default-voice";
+          manifestPath = fallbackPath;
+        }
+      }
       if (!existsSync(manifestPath)) {
         const available = listVocalSynthPresets();
         throw new Error(
@@ -224,9 +245,9 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       gainNode.gain.value = masterGain;
       gainNode.connect(ctx.destination);
 
-      // Script processor: pump engine blocks into Web Audio
-      // 0 input channels, 1 output channel
-      scriptNode = ctx.createScriptProcessor(blockSize, 0, 1);
+      // Script processor: pump engine blocks into Web Audio.
+      // node-web-audio-api requires inputChannels in [1, 32] (0 throws RangeError).
+      scriptNode = ctx.createScriptProcessor(blockSize, 1, 1);
       let synthAudioErrorLogged = false;
       scriptNode.onaudioprocess = (event: any) => {
         if (!engine) return;
@@ -247,7 +268,17 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
           }
         }
       };
-      scriptNode.connect(gainNode);
+      // Warmth lowpass filter (rolls off harsh upper-mid additive buzz while keeping vowel formants clear)
+      if (typeof lowpassHz === "number" && Number.isFinite(lowpassHz) && lowpassHz > 0 && typeof ctx.createBiquadFilter === "function") {
+        filterNode = ctx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = lowpassHz;
+        filterNode.Q.value = 0.707;
+        scriptNode.connect(filterNode);
+        filterNode.connect(gainNode);
+      } else {
+        scriptNode.connect(gainNode);
+      }
 
       connectTime = ctx.currentTime;
       currentStatus = "connected";
@@ -266,6 +297,10 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       if (scriptNode) {
         try { scriptNode.disconnect(); } catch { /* ok */ }
         scriptNode = null;
+      }
+      if (filterNode) {
+        try { filterNode.disconnect(); } catch { /* ok */ }
+        filterNode = null;
       }
       if (gainNode) {
         try { gainNode.disconnect(); } catch { /* ok */ }
@@ -308,6 +343,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
 
     noteOn(note: number, velocity: number, _channel?: number): void {
       if (!engine || currentStatus !== "connected") return;
+      if (typeof minMidi === "number" && note < minMidi) return;
 
       // Bounded overlap instead of an unconditional release — a same-pitch
       // noteOn/noteOff pair can legitimately overlap another same-pitch
@@ -334,6 +370,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
         midi: number;
         velocity: number;
         breathiness?: number;
+        vibrato?: { rateHz: number; depthCents: number; onsetSec: number };
       } = {
         noteId,
         midi: note,
@@ -342,6 +379,9 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
 
       if (typeof breathiness === "number" && Number.isFinite(breathiness)) {
         noteOnConfig.breathiness = Math.max(0, Math.min(1, breathiness));
+      }
+      if (vibrato) {
+        noteOnConfig.vibrato = vibrato;
       }
 
       engine.noteOn(noteOnConfig);
@@ -360,7 +400,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       if (queue && queue.length > 0) {
         const noteId = queue.shift()!;
         if (queue.length === 0) activeNoteIds.delete(note);
-        engine.noteOff(noteId);
+        engine.noteOff(noteId, releaseMs);
       }
 
       if (debug) {

@@ -76,6 +76,15 @@ export function loadToolSchemaCatalog(
  * uses Zod strict-object at runtime, which the published draft-07 schema does
  * not preserve.
  */
+function isRequiredSongIdAliasGroup(props: Record<string, unknown>): boolean {
+  const keys = ["id", "songId", "song_id"] as const;
+  if (!keys.every((k) => props[k] !== null && typeof props[k] === "object")) return false;
+  return keys.some((k) => {
+    const desc = (props[k] as Record<string, unknown>).description;
+    return typeof desc === "string" && desc.includes("accepted interchangeably");
+  });
+}
+
 function harden(schema: unknown): unknown {
   if (schema === null || typeof schema !== "object") return schema;
   if (Array.isArray(schema)) return schema.map(harden);
@@ -87,6 +96,19 @@ function harden(schema: unknown): unknown {
   }
   if (obj.type === "object" && obj.additionalProperties === undefined) {
     out.additionalProperties = false;
+  }
+  if (
+    obj.type === "object" &&
+    out.anyOf === undefined &&
+    obj.properties !== null &&
+    typeof obj.properties === "object" &&
+    isRequiredSongIdAliasGroup(obj.properties as Record<string, unknown>)
+  ) {
+    out.anyOf = [
+      { required: ["id"] },
+      { required: ["songId"] },
+      { required: ["song_id"] },
+    ];
   }
   return out;
 }

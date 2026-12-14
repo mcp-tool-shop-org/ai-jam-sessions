@@ -26,23 +26,28 @@ import {
   getLibraryProgress,
 } from "./songs/index.js";
 import type { SongEntry, Genre, Difficulty } from "./songs/types.js";
-import type { PlaybackProgress, PlaybackMode, SyncMode, VoiceDirective, AsideDirective, VmpkConnector } from "./types.js";
+import {
+  PLAYBACK_ENGINE_IDS,
+  type PlaybackEngineId,
+  type PlaybackProgress,
+  type PlaybackMode,
+  type SyncMode,
+  type VoiceDirective,
+  type AsideDirective,
+  type VmpkConnector,
+} from "./types.js";
+import { createPlaybackEngine, SamplePackMissingError } from "./playback-engines.js";
 import type { SingAlongMode } from "./note-parser.js";
 import type { SingVoiceFilter } from "./teaching/sing-on-midi.js";
 import { createAudioEngine } from "./audio-engine.js";
-import { createSampleEngine } from "./sample-engine.js";
-import { preferredPianoEngineId, resolvePianoSamplesDir } from "./sample-paths.js";
-import { createVocalEngine } from "./vocal-engine.js";
-import { createTractEngine, TRACT_VOICE_IDS, type TractVoiceId } from "./vocal-tract-engine.js";
-import { createGuitarEngine } from "./guitar-engine.js";
+import { preferredPianoEngineId } from "./sample-paths.js";
+import { TRACT_VOICE_IDS, type TractVoiceId } from "./vocal-tract-engine.js";
 import {
   GUITAR_VOICE_IDS, GUITAR_TUNING_PARAMS,
   listGuitarVoices, getGuitarVoice, getMergedGuitarVoice,
   loadGuitarUserTuning, saveGuitarUserTuning, resetGuitarUserTuning,
   type GuitarVoiceId, type GuitarUserTuning,
 } from "./guitar-voices.js";
-import { createVocalSynthEngine } from "./vocal-synth-adapter.js";
-import { createLayeredEngine } from "./layered-engine.js";
 import { accompanimentEngineForLyrics, prepareScoreLocked } from "./vocal/prepare.js";
 import { getVocalTune } from "./vocal/tunes.js";
 import { renderOfflineSvs } from "./vocal/svs-offline.js";
@@ -89,6 +94,7 @@ import {
   COMPASS_HELP_TEXT,
   buildCompassClientConfig,
   buildCompassConfig,
+  isVoiceBackendUnconfigured,
   parseCompassCliArgs,
   writeCompassConfigFile,
 } from "./compass.js";
@@ -433,9 +439,8 @@ async function cmdPlay(args: string[], libraryDir?: string): Promise<void> {
   }
 
   // Validate engine
-  const VALID_ENGINES = ["piano", "sample", "vocal", "tract", "synth", "piano+synth", "vocal+synth", "guitar", "guitar+synth"];
-  if (!VALID_ENGINES.includes(engineStr)) {
-    console.error(`Unknown engine: "${engineStr}". Available: ${VALID_ENGINES.join(", ")}`);
+  if (!PLAYBACK_ENGINE_IDS.includes(engineStr as PlaybackEngineId)) {
+    console.error(`Unknown engine: "${engineStr}". Available: ${PLAYBACK_ENGINE_IDS.join(", ")}`);
     halt(1);
   }
 
@@ -516,26 +521,20 @@ async function cmdPlay(args: string[], libraryDir?: string): Promise<void> {
   }
 
   function buildEngine(engine: string): VmpkConnector {
-    switch (engine) {
-      case "tract":  return createTractEngine({ voice: tractVoiceStr as TractVoiceId });
-      case "vocal":  return createVocalEngine();
-      case "synth":  return createVocalSynthEngine();
-      case "sample": {
-        const samplesDir = resolvePianoSamplesDir();
-        if (!samplesDir) {
-          console.error("Sampled piano is not installed. Set AI_JAM_SAMPLES_DIR to an Accurate-Salamander directory, or use --engine piano.");
-          halt(1);
-        }
-        return createSampleEngine({ samplesDir });
+    try {
+      return createPlaybackEngine({
+        engine: engine as PlaybackEngineId,
+        keyboard: keyboardId,
+        guitarVoice: guitarVoiceStr as GuitarVoiceId,
+        tractVoice: tractVoiceStr as TractVoiceId,
+        preferSampleForLayered: false,
+      });
+    } catch (err) {
+      if (err instanceof SamplePackMissingError) {
+        console.error("Sampled piano is not installed. Set AI_JAM_SAMPLES_DIR to an Accurate-Salamander directory, or use --engine piano.");
+        halt(1);
       }
-      case "guitar": return createGuitarEngine({ voice: guitarVoiceStr as GuitarVoiceId });
-      case "piano+synth":
-        return createLayeredEngine([createAudioEngine(keyboardId), createVocalSynthEngine()]);
-      case "vocal+synth":
-        return createLayeredEngine([createVocalEngine(), createVocalSynthEngine()]);
-      case "guitar+synth":
-        return createLayeredEngine([createGuitarEngine({ voice: guitarVoiceStr as GuitarVoiceId }), createVocalSynthEngine()]);
-      default:       return createAudioEngine(keyboardId);
+      throw err;
     }
   }
 
@@ -970,11 +969,11 @@ async function cmdSing(args: string[]): Promise<void> {
   }
 
   function buildSingEngine(engine: string): VmpkConnector {
-    switch (engine) {
-      case "synth":      return createVocalSynthEngine();
-      case "piano+synth": return createLayeredEngine([createAudioEngine(singKeyboardId), createVocalSynthEngine()]);
-      default:            return createAudioEngine(singKeyboardId);
-    }
+    return createPlaybackEngine({
+      engine: engine as PlaybackEngineId,
+      keyboard: singKeyboardId,
+      preferSampleForLayered: false,
+    });
   }
 
   const connector: VmpkConnector = useMidi
@@ -1726,7 +1725,7 @@ Play options:
   --tempo <bpm>              Override tempo (10-400 BPM, library songs only)
   --mode <mode>              Playback mode: full, measure, hands, loop (library songs only)
   --keyboard <voice>         Piano voice: grand, upright, electric, honkytonk, musicbox, bright
-  --engine <engine>          Sound engine: piano, sample, vocal, tract, guitar, synth, piano+synth, guitar+synth
+  --engine <engine>          Sound engine: ${PLAYBACK_ENGINE_IDS.join(", ")}
   --lyrics <text>            Sung lead (English): align lyrics to the RH melody (vowel on the beat)
   --lyrics-file <path>       Read sung lyrics from a UTF-8 text file
   --measures <start-end>     With --lyrics, clip melody + accompaniment to this range (e.g. 1-8)
@@ -1924,7 +1923,16 @@ function cmdCompass(args: string[]): void {
     embedModel: parsed.embedModel,
     inlineSchemasTopN: parsed.inlineSchemasTopN,
     local: parsed.local,
+    ttsUrl: parsed.ttsUrl,
+    voiceBackend: parsed.voiceBackend,
+    voicePython: parsed.voicePython,
   });
+
+  if (isVoiceBackendUnconfigured(gatewayConfig)) {
+    console.error(
+      "Note: voice backend has no TTS endpoint or Python backend configured — voice-soundboard-mcp will fall back to its mock backend until you pass --tts-url / VOICE_SOUNDBOARD_TTS_URL, --voice-backend, or --voice-python / VOICE_SOUNDBOARD_PYTHON.",
+    );
+  }
 
   let resolvedConfigPath = "./compass_config.json";
   if (parsed.outPath) {
