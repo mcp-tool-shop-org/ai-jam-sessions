@@ -27,7 +27,7 @@ import { readdirSync, existsSync } from "node:fs";
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export interface VocalSynthOptions {
-  /** Preset ID (directory name under presets/). Default: "default-voice". */
+  /** Preset ID (directory name under presets/). Default: "kokoro-af-heart" (falls back to "default-voice"). */
   preset?: string;
   /** Maximum simultaneous voices. Default: 8. */
   maxPolyphony?: number;
@@ -47,6 +47,8 @@ export interface VocalSynthOptions {
   lowpassHz?: number;
   /** Minimum MIDI note sounded by this synth (lower notes are ignored, e.g. bass accompaniment in layered mode). */
   minMidi?: number;
+  /** Note release tail in ms for smooth choral decay. Default: 280 ms. */
+  releaseMs?: number;
   /** Master gain (0–1). Default: 0.7. */
   masterGain?: number;
   /** If true, log note events. Default: false. */
@@ -147,7 +149,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
   setTimbreWeights(weights: Record<string, number> | null): void;
 } {
   const {
-    preset: presetId = "default-voice",
+    preset: requestedPreset,
     maxPolyphony = 8,
     sampleRate = 48000,
     blockSize = 1024,
@@ -155,11 +157,13 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
     defaultTimbre,
     breathiness,
     vibrato = { rateHz: 4.8, depthCents: 6, onsetSec: 0.35 },
-    lowpassHz = 2400,
+    lowpassHz = 2200,
     minMidi,
+    releaseMs = 280,
     masterGain = 0.7,
     debug = false,
   } = options ?? {};
+  let presetId = requestedPreset ?? "kokoro-af-heart";
 
   let engine: LiveSynthEngineType | null = null;
   let ctx: any = null;
@@ -197,9 +201,16 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       // Load synth modules
       const { LiveSynthEngine, loadVoicePreset } = await loadSynthEngine();
 
-      // Load preset
+      // Load preset (graceful fallback to default-voice only when preset was omitted)
       const presetsDir = findPresetsDir();
-      const manifestPath = join(presetsDir, presetId, "voicepreset.json");
+      let manifestPath = join(presetsDir, presetId, "voicepreset.json");
+      if (!existsSync(manifestPath) && requestedPreset === undefined) {
+        const fallbackPath = join(presetsDir, "default-voice", "voicepreset.json");
+        if (existsSync(fallbackPath)) {
+          presetId = "default-voice";
+          manifestPath = fallbackPath;
+        }
+      }
       if (!existsSync(manifestPath)) {
         const available = listVocalSynthPresets();
         throw new Error(
@@ -389,7 +400,7 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
       if (queue && queue.length > 0) {
         const noteId = queue.shift()!;
         if (queue.length === 0) activeNoteIds.delete(note);
-        engine.noteOff(noteId);
+        engine.noteOff(noteId, releaseMs);
       }
 
       if (debug) {

@@ -26,10 +26,12 @@ import { ENGINE_LABELS, type PlaybackEngineId, type VmpkConnector } from "./type
  * sub-vocal bass notes (`minMidi: 48`, C3) on harmonic accompaniments.
  */
 const LAYERED_SYNTH_OPTIONS: VocalSynthOptions = {
+  preset: "kokoro-af-heart",
   blockSize: 1024,
-  masterGain: 0.26,
-  lowpassHz: 1800,
+  masterGain: 0.45,
+  lowpassHz: 1600,
   minMidi: 48,
+  releaseMs: 350,
   vibrato: { rateHz: 4.5, depthCents: 4, onsetSec: 0.4 },
 };
 

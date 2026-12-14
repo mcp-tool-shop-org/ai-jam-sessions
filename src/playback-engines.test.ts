@@ -187,10 +187,12 @@ describe("playback-engines unified 9-engine factory", () => {
     const synthCalls = created.calls.filter((c) => c.factory === "synth");
     const lastSynthOpts = synthCalls[synthCalls.length - 1]?.args[0] as Record<string, unknown>;
     expect(lastSynthOpts).toMatchObject({
+      preset: "kokoro-af-heart",
       blockSize: 1024,
-      masterGain: 0.26,
-      lowpassHz: 1800,
+      masterGain: 0.45,
+      lowpassHz: 1600,
       minMidi: 48,
+      releaseMs: 350,
       vibrato: { rateHz: 4.5, depthCents: 4, onsetSec: 0.4 },
     });
   });
