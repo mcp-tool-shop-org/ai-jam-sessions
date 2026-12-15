@@ -6361,6 +6361,10 @@
           "path": "docs/rollout-layer-dispatch.md"
         },
         {
+          "hash": "a54b2f8fcb4649b4b199a2985ffdbfa5b4a9920a819ca05223f3ccd77354d9a5",
+          "path": "docs/soul-vocal-prosody-playbook.md"
+        },
+        {
           "hash": "a75bd546ddccca939845aaeee06497171dd55d4951d4688405129c07cf2405e9",
           "path": "docs/spectrogram-surface-study-2026-09.md"
         },
@@ -17990,7 +17994,7 @@
           "path": "site/src/content/docs/handbook/troubleshooting.md"
         },
         {
-          "hash": "36f2eee1d17499b61619bf04f8106e0be9829d1c7c69d429dc315f1f0927ab94",
+          "hash": "b6ad7040eccab80b22ff51d4c210df79f2277134474c0ef8b77fde28ff83c551",
           "path": "site/src/content/docs/handbook/vocals.md"
         },
         {
@@ -46915,10 +46919,10 @@
       "to": "scripts"
     }
   ],
-  "engine": "1.28.0",
+  "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "292d57dfc5d30b207264b17b17896ff27ea5eb1f",
-    "tracked": 3117
+    "commit": "9abba90bda55d78590032f02fc8f72f908d1def3",
+    "tracked": 3118
   },
   "landings": [
     {

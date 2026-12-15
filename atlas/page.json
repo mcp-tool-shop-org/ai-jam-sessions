@@ -104,24 +104,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
       "changed": 1,
       "moved": 0,
-      "parts": 1,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-15; 1 file changed content.",
+        "sentence": "Nothing structural changed since 2026-12-15; 1 file added and 1 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "612bc9118e47a47ef2eabe7bed77fab666713695",
-      "generatedAt": "2026-12-15T05:38:06.027Z"
+      "commit": "292d57dfc5d30b207264b17b17896ff27ea5eb1f",
+      "generatedAt": "2026-12-15T05:41:43.578Z"
     },
     "unchanged": true
   },
@@ -148,7 +148,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 5,
-  "commit": "292d57dfc5d30b207264b17b17896ff27ea5eb1f",
+  "commit": "9abba90bda55d78590032f02fc8f72f908d1def3",
   "defaultBranch": "main",
   "derived": "14 parts, mostly TypeScript (641 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
   "doors": [
@@ -1030,7 +1030,7 @@
       "to": "scripts"
     }
   ],
-  "engine": "1.28.0",
+  "engine": "1.29.0",
   "generated": [
     {
       "into": true,
@@ -1707,7 +1707,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-15T05:41:43.578Z",
+  "generatedAt": "2026-12-15T18:49:37.808Z",
   "limits": [
     "5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.",
     "4 imports could not be resolved: `apps/cockpit/src/panel.test.ts` imports `../index.html?raw`, which is not in this repository; `apps/cockpit/src/review.test.ts` imports `../index.html?raw`, which is not in this repository; `scripts/cast-kokoro-lock.mjs` imports a path built at run time; and 1 more.",

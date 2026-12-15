@@ -217,3 +217,7 @@ made the stutter the Director heard. Most of its timing misses are those notes.
 - The listener is faithful on clear singing but fills a famous line in from memory on unclear singing, so it ranks takes and never passes or fails one.
 - Speech-to-text word starts are ±100–700 ms on sung audio: good for order, useless for timing.
 - Feeding a take's timing errors back into the next target does not converge; the errors are stochastic, not a bias.
+
+## Expressive Soul, Gospel & Blues Singing
+
+For slow `6/8` & `12/8` Soul ballads and quartal minor blues — covering `--control score` vs. `--control melody`, real-human raspy bass-baritone conditioning (`CC BY 4.0` `VocalSet v1.2` `vocal_fry + breathy + vibrato` at `cfg = 2.25`), pitch-synchronous `96 kHz` `F0/2` ventricular chest rasp, `205 ms` `/st/` sibilant pre-leads, unbroken `/h/`-initial holds, and full-song guardrails against `60+ s` vocal deserts, sub-`220 Hz` proximity boom, and `1–3.5 kHz` horn/organ midrange glare — see [`docs/soul-vocal-prosody-playbook.md`](https://github.com/mcp-tool-shop-org/ai-jam-sessions/blob/main/docs/soul-vocal-prosody-playbook.md).
