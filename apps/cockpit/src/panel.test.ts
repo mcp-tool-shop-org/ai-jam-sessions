@@ -100,7 +100,14 @@ class FakeElement {
       const attrs = m[1] ?? "";
       const body = m[2] ?? "";
       const btn = new FakeElement("button");
-      btn.textContent = body.replace(/<[^>]+>/g, "");
+      let plainText = "";
+      let insideTag = false;
+      for (const ch of body) {
+        if (ch === "<") insideTag = true;
+        else if (ch === ">") insideTag = false;
+        else if (!insideTag) plainText += ch;
+      }
+      btn.textContent = plainText;
       const classMatch = /\bclass="([^"]*)"/.exec(attrs);
       if (classMatch) btn.className = classMatch[1]!;
       if (/\bdata-drill\b/.test(attrs)) {

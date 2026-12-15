@@ -838,7 +838,7 @@
           "path": "apps/cockpit/src/panel-clip.ts"
         },
         {
-          "hash": "0370e38498b16c59d17428bb45d905f84eca9f6ea8236d98f9de11e97ba57204",
+          "hash": "a909d6fe0684d1f63c2e0a74ba7b49a57ef6865733fde42cea2ab2cff0e3a7b2",
           "importNames": [
             {
               "form": "import",
@@ -46917,7 +46917,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "612bc9118e47a47ef2eabe7bed77fab666713695",
+    "commit": "292d57dfc5d30b207264b17b17896ff27ea5eb1f",
     "tracked": 3117
   },
   "landings": [
