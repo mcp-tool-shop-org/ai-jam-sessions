@@ -56,10 +56,41 @@ import {
   type ClipRender,
 } from "./panel-clip.js";
 import { samplerHandlesVoice } from "./salamander-logic.js";
+import {
+  SESSION_SAVE_BLOCKED_MESSAGE,
+  storageSaveFailureStatus,
+  writeStorageItem,
+} from "./platform-status.js";
 import type { SamplerPack } from "./salamander-sampler.js";
 import type { Synth, VoiceId } from "./synth.js";
 
 export type CockpitUiMode = "instrument" | "vocal" | "panel";
+
+export const DEFAULT_OLLAMA_CHAT_TIMEOUT_MS = 45_000;
+export const RUN_CANCELLED_MESSAGE = "Run cancelled.";
+export const OVERWRITE_RUN_CONFIRM_MESSAGE =
+  "A human-audio run is still in progress. Start a new run and discard the unfinished trial progress?";
+
+export function ollamaTimeoutMessage(timeoutMs = DEFAULT_OLLAMA_CHAT_TIMEOUT_MS): string {
+  const secs = Math.max(1, Math.round(timeoutMs / 1000));
+  return `Local Ollama request timed out after ${secs}s — check ollama ps or model load.`;
+}
+
+class RunCancelledError extends Error {
+  constructor() {
+    super(RUN_CANCELLED_MESSAGE);
+    this.name = "RunCancelledError";
+  }
+}
+
+class OllamaTimeoutError extends Error {
+  readonly timeoutMs: number;
+  constructor(timeoutMs: number) {
+    super(ollamaTimeoutMessage(timeoutMs));
+    this.name = "OllamaTimeoutError";
+    this.timeoutMs = timeoutMs;
+  }
+}
 
 export interface PanelHost {
   getSynth(): Synth;
@@ -67,6 +98,12 @@ export interface PanelHost {
   samplerReady(): boolean;
   ensureAudio(): Promise<AudioContext>;
   voiceId(): VoiceId;
+  /** Per-request timeout ceiling (ms) for local Ollama /api/chat calls (default 45_000). */
+  ollamaChatTimeoutMs?: number;
+  /** Confirmation guard before overwriting an in-progress human A/B trial run (defaults to window.confirm). */
+  confirmOverwriteRun?: (message: string) => boolean;
+  /** Optional offline clip renderer override (defaults to renderClipOffline). */
+  renderClip?: typeof renderClipOffline;
 }
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -81,12 +118,158 @@ let pair: { a: ClipRender; b: ClipRender; ref: ClipRender; gainA: number; gainB:
 let realizations = new Map<string, Realization>();
 let engineProbe: EngineProbe = { reachable: false, reason: "not probed" };
 let lastScoreMode: "instrument" | "vocal" = "instrument";
+let boundPanelRoot: HTMLElement | null = null;
 let preparing = false;
+let drilling = false;
+let activeRunAbort: AbortController | null = null;
 let subMode: "human" | "llm" = "human";
 let llmRun: LlmPanelRunRecord | null = null;
 let judgeSeats: JudgeSeat[] = [];
 
 const ENGINE_URL = "http://127.0.0.1:11434";
+
+function raceSignal<T>(
+  promise: Promise<T>,
+  signal: AbortSignal | undefined,
+  onAbortError: () => Error,
+): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    void promise.catch(() => {});
+    return Promise.reject(onAbortError());
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      reject(onAbortError());
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (val) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(val);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        if (signal.aborted) {
+          reject(onAbortError());
+        } else {
+          reject(err);
+        }
+      },
+    );
+  });
+}
+
+function throwIfCancelled(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw new RunCancelledError();
+  }
+}
+
+function syncCancelButton(active: boolean): void {
+  const cancelBtn = document.getElementById("panel-cancel") as HTMLButtonElement | null;
+  if (!cancelBtn) return;
+  cancelBtn.hidden = !active;
+  cancelBtn.disabled = !active;
+}
+
+function beginRunFlight(triggerBtn?: HTMLButtonElement): AbortController {
+  preparing = true;
+  const ctrl = new AbortController();
+  activeRunAbort = ctrl;
+  const startBtn = $("panel-start") as HTMLButtonElement;
+  const llmStartBtn = $("panel-llm-start") as HTMLButtonElement;
+  startBtn.disabled = true;
+  llmStartBtn.disabled = true;
+  if (triggerBtn) {
+    triggerBtn.setAttribute("aria-busy", "true");
+  }
+  syncCancelButton(true);
+  return ctrl;
+}
+
+function endRunFlight(ctrl: AbortController): void {
+  if (activeRunAbort === ctrl) {
+    activeRunAbort = null;
+  }
+  preparing = false;
+  const startBtn = $("panel-start") as HTMLButtonElement;
+  const llmStartBtn = $("panel-llm-start") as HTMLButtonElement;
+  startBtn.disabled = false;
+  startBtn.removeAttribute("aria-busy");
+  llmStartBtn.disabled = judgeSeats.length === 0;
+  llmStartBtn.removeAttribute("aria-busy");
+  syncCancelButton(false);
+}
+
+export function cancelActiveRun(): void {
+  if (!preparing || !activeRunAbort) return;
+  activeRunAbort.abort(new RunCancelledError());
+}
+
+function confirmOverwriteActiveRun(): boolean {
+  if (!run || run.votes.length === 0 || trialIndex >= run.trials.length) {
+    return true;
+  }
+  const confirmFn =
+    host?.confirmOverwriteRun ??
+    (typeof window !== "undefined" && typeof window.confirm === "function"
+      ? (msg: string) => window.confirm(msg)
+      : undefined);
+  return confirmFn ? confirmFn(OVERWRITE_RUN_CONFIRM_MESSAGE) : true;
+}
+
+async function fetchOllamaChatJson<T>(body: unknown, runSignal?: AbortSignal): Promise<T | null> {
+  throwIfCancelled(runSignal);
+  const timeoutMs = host?.ollamaChatTimeoutMs ?? DEFAULT_OLLAMA_CHAT_TIMEOUT_MS;
+  const reqCtrl = new AbortController();
+  let timedOut = false;
+  let cancelled = false;
+
+  const abortError = (): Error =>
+    cancelled || runSignal?.aborted
+      ? new RunCancelledError()
+      : timedOut
+        ? new OllamaTimeoutError(timeoutMs)
+        : new Error("Ollama request aborted");
+
+  const onRunAbort = () => {
+    cancelled = true;
+    reqCtrl.abort(new RunCancelledError());
+  };
+  runSignal?.addEventListener("abort", onRunAbort, { once: true });
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    reqCtrl.abort(new OllamaTimeoutError(timeoutMs));
+  }, timeoutMs);
+
+  try {
+    const res = await raceSignal(
+      fetch(`${ENGINE_URL}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: reqCtrl.signal,
+      }),
+      reqCtrl.signal,
+      abortError,
+    );
+    if (!res.ok) return null;
+    return await raceSignal(res.json() as Promise<T>, reqCtrl.signal, abortError);
+  } catch (err) {
+    if (cancelled || runSignal?.aborted) {
+      throw new RunCancelledError();
+    }
+    if (timedOut) {
+      throw new OllamaTimeoutError(timeoutMs);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    runSignal?.removeEventListener("abort", onRunAbort);
+  }
+}
 
 export function getLastScoreMode(): "instrument" | "vocal" {
   return lastScoreMode;
@@ -98,27 +281,51 @@ export function rememberScoreMode(m: "instrument" | "vocal"): void {
 
 export function bindPanel(h: PanelHost): void {
   host = h;
-  $("panel-start").addEventListener("click", () => { void startRun(); });
-  $("panel-export").addEventListener("click", exportRun);
-  $("panel-ref").addEventListener("click", () => { void playSide("ref"); });
-  $("panel-a").addEventListener("click", () => { void playSide("A"); });
-  $("panel-b").addEventListener("click", () => { void playSide("B"); });
-  $("panel-play").addEventListener("click", () => { void togglePlay(); });
-  $("panel-stop").addEventListener("click", stopPlayback);
-  $("panel-restart").addEventListener("click", () => { void restartClip(); });
-  $("panel-vote-a").addEventListener("click", () => vote("A"));
-  $("panel-vote-b").addEventListener("click", () => vote("B"));
-  $("panel-seed").addEventListener("click", rerollSeed);
+  run = null;
+  trialIndex = 0;
+  player = null;
+  audition = null;
+  playhead = 0;
+  pair = null;
+  realizations = new Map();
+  engineProbe = { reachable: false, reason: "not probed" };
+  preparing = false;
+  drilling = false;
+  activeRunAbort = null;
+  subMode = "human";
+  llmRun = null;
+  judgeSeats = [];
+  const root = $("panel-view");
+  if (boundPanelRoot !== root) {
+    boundPanelRoot = root;
+    $("panel-start").addEventListener("click", () => { void startRun(); });
+    $("panel-export").addEventListener("click", exportRun);
+    const cancelBtn = document.getElementById("panel-cancel") as HTMLButtonElement | null;
+    cancelBtn?.addEventListener("click", cancelActiveRun);
+    $("panel-ref").addEventListener("click", () => { void playSide("ref"); });
+    $("panel-a").addEventListener("click", () => { void playSide("A"); });
+    $("panel-b").addEventListener("click", () => { void playSide("B"); });
+    $("panel-play").addEventListener("click", () => { void togglePlay(); });
+    $("panel-stop").addEventListener("click", stopPlayback);
+    $("panel-restart").addEventListener("click", () => { void restartClip(); });
+    $("panel-vote-a").addEventListener("click", () => vote("A"));
+    $("panel-vote-b").addEventListener("click", () => vote("B"));
+    $("panel-seed").addEventListener("click", rerollSeed);
+    $("panel-sub-human").addEventListener("click", () => setSubMode("human"));
+    $("panel-sub-llm").addEventListener("click", () => setSubMode("llm"));
+    $("panel-llm-start").addEventListener("click", () => { void startLlmRun(); });
+    $("panel-llm-export").addEventListener("click", exportLlmRun);
+    $("panel-cmp-go").addEventListener("click", renderCompare);
+    $("panel-llm-view").addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLButtonElement>("[data-drill]");
+      if (btn && !btn.disabled) {
+        void playDrillDown(btn.dataset.drillSong ?? "", btn.dataset.drillSys ?? "", btn);
+      }
+    });
+  }
+  syncCancelButton(false);
   ($("panel-seed-value") as HTMLInputElement).value = String((Math.random() * 1e9) | 0);
-  $("panel-sub-human").addEventListener("click", () => setSubMode("human"));
-  $("panel-sub-llm").addEventListener("click", () => setSubMode("llm"));
-  $("panel-llm-start").addEventListener("click", () => { void startLlmRun(); });
-  $("panel-llm-export").addEventListener("click", exportLlmRun);
-  $("panel-cmp-go").addEventListener("click", renderCompare);
-  $("panel-llm-view").addEventListener("click", (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-drill]");
-    if (btn) void playDrillDown(btn.dataset.drillSong ?? "", btn.dataset.drillSys ?? "");
-  });
   renderConfigRail();
   renderHistory();
 }
@@ -149,6 +356,10 @@ export function leavePanelMode(): void {
 /** @returns true when the event was handled (caller should preventDefault). */
 export function handlePanelKey(e: KeyboardEvent): boolean {
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (preparing && e.key === "Escape") {
+    cancelActiveRun();
+    return true;
+  }
   if (subMode === "llm") {
     if (e.key === "Escape") { stopPlayback(); return true; }
     return false;
@@ -171,16 +382,31 @@ function loadAllRuns(): PanelStoredRun[] {
   }
 }
 
-function saveStoredRun(rec: PanelStoredRun): void {
+function saveStoredRun(rec: PanelStoredRun): boolean {
+  let json: string;
   try {
     const prev = loadAllRuns().filter((r) => r.createdAt !== rec.createdAt);
-    localStorage.setItem(PANEL_RUNS_STORAGE_KEY, serializeAllPanelRuns([rec, ...prev].slice(0, 20)));
-    renderHistory();
-  } catch { /* private mode / quota */ }
+    json = serializeAllPanelRuns([rec, ...prev].slice(0, 20));
+  } catch {
+    return false;
+  }
+  const ok = writeStorageItem((k, v) => localStorage.setItem(k, v), PANEL_RUNS_STORAGE_KEY, json);
+  if (ok) renderHistory();
+  return ok;
 }
 
-function saveCurrentRun(): void {
-  if (run) saveStoredRun(run);
+function saveCurrentRun(): boolean {
+  return run ? saveStoredRun(run) : true;
+}
+
+function surfaceSaveFailure(saved: boolean): void {
+  const warning = storageSaveFailureStatus(saved);
+  if (!warning) return;
+  const current = $("panel-status").textContent?.trim() ?? "";
+  const combined = current && !current.includes(SESSION_SAVE_BLOCKED_MESSAGE)
+    ? `${current} ${warning}`
+    : warning;
+  setStatus(combined, "failed");
 }
 
 function selectedSongIds(): string[] {
@@ -221,10 +447,20 @@ function countIndependentListeners(): number {
 
 async function startRun(): Promise<void> {
   if (preparing) return;
-  preparing = true;
+  if (!confirmOverwriteActiveRun()) return;
+  const prevRun = run;
+  const prevTrialIndex = trialIndex;
+  const prevPair = pair;
+  const prevRealizations = realizations;
+  const ctrl = beginRunFlight($("panel-start") as HTMLButtonElement);
   try {
     setStatus("Probing the local model and building trials…", "loading");
-    engineProbe = await probeLocalModel(fetch);
+    engineProbe = await raceSignal(
+      probeLocalModel(fetch),
+      ctrl.signal,
+      () => new RunCancelledError(),
+    );
+    throwIfCancelled(ctrl.signal);
     const systems = detectSystems(engineProbe.reachable);
     const seed = Number(($("panel-seed-value") as HTMLInputElement).value) >>> 0;
     const songIds = selectedSongIds();
@@ -241,14 +477,35 @@ async function startRun(): Promise<void> {
     trialIndex = 0;
     realizations = new Map();
     renderConfigRail();
-    await prepareCurrentTrial();
-    saveCurrentRun();
+    await prepareCurrentTrial(ctrl.signal);
+    throwIfCancelled(ctrl.signal);
+    const saved = saveCurrentRun();
+    surfaceSaveFailure(saved);
+  } catch (err) {
+    if (err instanceof RunCancelledError) {
+      run = prevRun;
+      trialIndex = prevTrialIndex;
+      pair = prevPair;
+      realizations = prevRealizations;
+      renderTrial();
+      renderOutcome();
+      setStatus(RUN_CANCELLED_MESSAGE, "failed");
+    } else if (err instanceof OllamaTimeoutError) {
+      pair = null;
+      renderTrial();
+      setStatus(err.message, "failed");
+    } else {
+      pair = null;
+      renderTrial();
+      setStatus(`Run halted: ${err instanceof Error ? err.message : String(err)}. Start a new run.`, "failed");
+    }
   } finally {
-    preparing = false;
+    endRunFlight(ctrl);
   }
 }
 
-async function realize(songId: string, system: HumanAudioSystemId): Promise<Realization> {
+async function realize(songId: string, system: HumanAudioSystemId, runSignal?: AbortSignal): Promise<Realization> {
+  throwIfCancelled(runSignal);
   const key = `${songId}:${system}`;
   const hit = realizations.get(key);
   if (hit) return hit;
@@ -264,7 +521,7 @@ async function realize(songId: string, system: HumanAudioSystemId): Promise<Real
     // Never silently substitute another system for the engine — a faked
     // engine clip would poison the ranking. Failing loudly is the honest path,
     // and marking the engine unusable makes the next run's k=3 detection true.
-    const engine = await realizeEngine(progression);
+    const engine = await realizeEngine(progression, runSignal);
     if (!engine) {
       engineProbe = { reachable: false, reason: "the local model answered but returned no usable voicing" };
       throw new Error(
@@ -277,7 +534,7 @@ async function realize(songId: string, system: HumanAudioSystemId): Promise<Real
   return real;
 }
 
-async function realizeEngine(progression: ChordProgression): Promise<Realization | null> {
+async function realizeEngine(progression: ChordProgression, runSignal?: AbortSignal): Promise<Realization | null> {
   if (!engineProbe.reachable) return null;
   // Ollama's format:"json" forbids a bare array, so the contract is a single
   // wrapper object the model can actually emit. One bounded retry for a flaky
@@ -295,10 +552,8 @@ async function realizeEngine(progression: ChordProgression): Promise<Realization
   ].join("\n");
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(`${ENGINE_URL}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const data = await fetchOllamaChatJson<{ message?: { content?: string } }>(
+        {
           model: "qwen2.5:7b",
           stream: false,
           format: "json",
@@ -306,10 +561,10 @@ async function realizeEngine(progression: ChordProgression): Promise<Realization
             { role: "system", content: 'You are a keyboard part-writer. Reply with ONE JSON object of the form {"specs": [{"measure": n, "degrees": [...]}, ...]} — one entry per measure, degrees are chord-tone indices low to high. No prose.' },
             { role: "user", content: user },
           ],
-        }),
-      });
-      if (!res.ok) continue;
-      const data = await res.json() as { message?: { content?: string } };
+        },
+        runSignal,
+      );
+      if (!data) continue;
       const specs = parseEngineSpecArray(data.message?.content ?? "");
       if (specs.length < progression.chords.length) continue;
       // The engine system is RefiningProposer(OllamaSpecRealizer): the model
@@ -319,30 +574,40 @@ async function realizeEngine(progression: ChordProgression): Promise<Realization
       // the panel claims to rank.
       const proposed = renderSpecRealization(progression, specs, 4);
       return refineRealization(proposed, { voices: 4, style: "lead-sheet" }).realization;
-    } catch {
+    } catch (err) {
+      if (err instanceof RunCancelledError || err instanceof OllamaTimeoutError) {
+        throw err;
+      }
       // fall through to the retry, then to null
     }
   }
   return null;
 }
 
-async function prepareCurrentTrial(): Promise<void> {
+async function prepareCurrentTrial(runSignal?: AbortSignal): Promise<void> {
   if (!run) return;
   const trial = run.trials[trialIndex];
   if (!trial) { renderTrial(); renderOutcome(); return; }
   setStatus("Rendering the reference, A, and B through the same piano the roll plays…", "loading");
   stopPlayback();
   pair = null;
-  const ctx = await host.ensureAudio();
+  const ctx = await raceSignal(host.ensureAudio(), runSignal, () => new RunCancelledError());
   if (!player) player = createClipPlayer(ctx, ctx.destination);
   const song = getPanelSong(trial.songId);
   if (!song) { setStatus("This song is not in the catalog. Pick another song and start again.", "failed"); return; }
   let realA: Realization;
   let realB: Realization;
   try {
-    [realA, realB] = await Promise.all([realize(trial.songId, trial.sideA), realize(trial.songId, trial.sideB)]);
+    [realA, realB] = await Promise.all([
+      realize(trial.songId, trial.sideA, runSignal),
+      realize(trial.songId, trial.sideB, runSignal),
+    ]);
   } catch (err) {
+    if (err instanceof RunCancelledError || err instanceof OllamaTimeoutError) {
+      throw err;
+    }
     setStatus(`Could not realize a voicing (${err instanceof Error ? err.message : String(err)}). Start a new run.`, "failed");
+    renderTrial();
     return;
   }
   const notesA = clipNotesFor(song.melody, realA, song.beatsPerMeasure);
@@ -357,22 +622,32 @@ async function prepareCurrentTrial(): Promise<void> {
     clipLengthSec(notesA, song.beatsPerMeasure, song.measures, song.bpm),
     clipLengthSec(notesB, song.beatsPerMeasure, song.measures, song.bpm),
   );
+  const renderFn = host.renderClip ?? renderClipOffline;
   let a: ClipRender;
   let b: ClipRender;
   let ref: ClipRender;
   try {
-    [a, b, ref] = await Promise.all([
-      renderClipOffline({ notes: notesA, durationSec: dur, bpm: song.bpm, voiceId, pack }),
-      renderClipOffline({ notes: notesB, durationSec: dur, bpm: song.bpm, voiceId, pack }),
-      renderClipOffline({ notes: notesR, durationSec: dur, bpm: song.bpm, voiceId, pack }),
-    ]);
+    [a, b, ref] = await raceSignal(
+      Promise.all([
+        renderFn({ notes: notesA, durationSec: dur, bpm: song.bpm, voiceId, pack }),
+        renderFn({ notes: notesB, durationSec: dur, bpm: song.bpm, voiceId, pack }),
+        renderFn({ notes: notesR, durationSec: dur, bpm: song.bpm, voiceId, pack }),
+      ]),
+      runSignal,
+      () => new RunCancelledError(),
+    );
   } catch (err) {
+    if (err instanceof RunCancelledError || err instanceof OllamaTimeoutError) {
+      throw err;
+    }
     setStatus(`Could not realize a voicing (${err instanceof Error ? err.message : String(err)}). Start a new run.`, "failed");
+    renderTrial();
     return;
   }
   const match = matchPair(a, b);
   if (!match.ok) {
     setStatus(`ANDON — ${match.reason}. This trial will not play. Start a new run.`, "failed");
+    renderTrial();
     return;
   }
   pair = { a, b, ref, gainA: match.gainA, gainB: match.gainB };
@@ -448,8 +723,39 @@ function vote(picked: "A" | "B"): void {
   stopPlayback();
   pair = null;
   trialIndex += 1;
-  saveCurrentRun();
-  void prepareCurrentTrial();
+  if (trialIndex >= run.trials.length) {
+    renderTrial();
+    renderOutcome();
+    setStatus(`Run complete — ${run.votes.length} votes.`);
+    const saved = saveCurrentRun();
+    surfaceSaveFailure(saved);
+    return;
+  }
+  const saved = saveCurrentRun();
+  surfaceSaveFailure(saved);
+  void advanceAfterVote(saved);
+}
+
+async function advanceAfterVote(initialSaved: boolean): Promise<void> {
+  const ctrl = beginRunFlight();
+  try {
+    await prepareCurrentTrial(ctrl.signal);
+    throwIfCancelled(ctrl.signal);
+    if (!initialSaved) {
+      surfaceSaveFailure(false);
+    }
+  } catch (err) {
+    renderTrial();
+    if (err instanceof RunCancelledError) {
+      setStatus(RUN_CANCELLED_MESSAGE, "failed");
+    } else if (err instanceof OllamaTimeoutError) {
+      setStatus(err.message, "failed");
+    } else {
+      setStatus(`Could not realize a voicing (${err instanceof Error ? err.message : String(err)}). Start a new run.`, "failed");
+    }
+  } finally {
+    endRunFlight(ctrl);
+  }
 }
 
 function setStatus(msg: string, kind: "info" | "loading" | "empty" | "failed" = "info"): void {
@@ -602,11 +908,13 @@ function rankingChartHtml(scores: { id: string; bwsScore: number; ci: [number, n
   return `<div class="panel-chart" role="img" aria-label="Bradley-Terry BWS scores from −1 to 1 with 95% confidence whiskers">${rows}</div>`;
 }
 
-async function refreshJudgeRoster(): Promise<void> {
+async function refreshJudgeRoster(runSignal?: AbortSignal): Promise<void> {
+  throwIfCancelled(runSignal);
   const empty = $("panel-llm-empty");
   const start = $("panel-llm-start") as HTMLButtonElement;
   const box = $("panel-llm-judges");
-  const probe = await probeLocalModel(fetch);
+  const probe = await raceSignal(probeLocalModel(fetch), runSignal, () => new RunCancelledError());
+  throwIfCancelled(runSignal);
   engineProbe = probe;
   renderConfigRail();
   if (!probe.reachable) {
@@ -619,10 +927,15 @@ async function refreshJudgeRoster(): Promise<void> {
     return;
   }
   try {
-    const res = await fetch(`${ENGINE_URL}/api/tags`);
-    const names = parseOllamaTagNames(await res.json());
+    const res = await raceSignal(
+      fetch(`${ENGINE_URL}/api/tags`, runSignal ? { signal: runSignal } : undefined),
+      runSignal,
+      () => new RunCancelledError(),
+    );
+    const names = parseOllamaTagNames(await raceSignal(res.json(), runSignal, () => new RunCancelledError()));
     judgeSeats = eligibleJudges(names);
-  } catch {
+  } catch (err) {
+    if (err instanceof RunCancelledError) throw err;
     judgeSeats = [];
   }
   if (judgeSeats.length === 0) {
@@ -634,16 +947,17 @@ async function refreshJudgeRoster(): Promise<void> {
     return;
   }
   empty.hidden = true;
-  start.disabled = false;
+  start.disabled = preparing;
   box.innerHTML = judgeSeats.map((s) => `<span class="panel-chip" title="${s.model} (${s.family})">${s.model} <em>(${s.family})</em></span>`).join("");
 }
 
 async function startLlmRun(): Promise<void> {
   if (preparing) return;
-  preparing = true;
-  ($("panel-llm-start") as HTMLButtonElement).disabled = true;
+  const prevLlmRun = llmRun;
+  const ctrl = beginRunFlight($("panel-llm-start") as HTMLButtonElement);
   try {
-    await refreshJudgeRoster();
+    await refreshJudgeRoster(ctrl.signal);
+    throwIfCancelled(ctrl.signal);
     if (judgeSeats.length === 0) {
       setStatus(NO_ELIGIBLE_JUDGES_MESSAGE, "failed");
       return;
@@ -668,8 +982,9 @@ async function startLlmRun(): Promise<void> {
     for (const songId of songIds) {
       reals[songId] = {};
       for (const sys of systems) {
+        throwIfCancelled(ctrl.signal);
         setStatus(`Realizing ${songId} / ${sys}…`, "loading");
-        reals[songId][sys] = await realize(songId, sys);
+        reals[songId][sys] = await realize(songId, sys, ctrl.signal);
       }
     }
     for (let si = 0; si < songIds.length; si++) {
@@ -677,6 +992,7 @@ async function startLlmRun(): Promise<void> {
       const song = getPanelSong(songId);
       const progression = song ? { key: song.key, chords: song.chords } : { key: "C major", chords: [] };
       for (let fi = 0; fi < judgeSeats.length; fi++) {
+        throwIfCancelled(ctrl.signal);
         const seat = judgeSeats[fi];
         step++;
         setStatus(`Judging ${songId} with ${seat.model} (${step}/${total})…`, "loading");
@@ -687,7 +1003,14 @@ async function startLlmRun(): Promise<void> {
         const orderedIds = order.map((k) => systems[k]);
         const optionsText = orderedIds.map((id) => renderVoicingText(reals[songId][id]));
         const prompt = buildJudgePrompt(progression.key, optionsText);
-        const vote = await askJudge(seat.model, prompt.system, prompt.user, seed + si * 10 + fi, systems.length);
+        const vote = await askJudge(
+          seat.model,
+          prompt.system,
+          prompt.user,
+          seed + si * 10 + fi,
+          systems.length,
+          ctrl.signal,
+        );
         if (!vote) {
           failed.add(seat.model);
           const rec = llmRun.judges.find((j) => j.model === seat.model);
@@ -715,15 +1038,25 @@ async function startLlmRun(): Promise<void> {
     const agg = aggregatePanel(bare, llmRun.bwsVotes, llmRun.tupleSystems, { bootstrap: 200, seed });
     const engineId = systems.includes("engine") ? "engine" : "refined";
     llmRun.result = interpretPanel(agg, { floor: "floor", valid: "refined", engine: engineId });
-    saveStoredRun(llmRun);
+    const saved = saveStoredRun(llmRun);
     renderLlmView();
     renderHistory();
     setStatus(`Local-model run complete — ${llmRun.votesCollected}/${llmRun.votesPossible} votes. Directional only.`);
+    surfaceSaveFailure(saved);
   } catch (err) {
-    setStatus(`Local-model run halted: ${err instanceof Error ? err.message : String(err)}. Start a new run.`, "failed");
+    if (err instanceof RunCancelledError) {
+      llmRun = prevLlmRun;
+      renderLlmView();
+      setStatus(RUN_CANCELLED_MESSAGE, "failed");
+    } else if (err instanceof OllamaTimeoutError) {
+      llmRun = prevLlmRun;
+      renderLlmView();
+      setStatus(err.message, "failed");
+    } else {
+      setStatus(`Local-model run halted: ${err instanceof Error ? err.message : String(err)}. Start a new run.`, "failed");
+    }
   } finally {
-    preparing = false;
-    ($("panel-llm-start") as HTMLButtonElement).disabled = judgeSeats.length === 0;
+    endRunFlight(ctrl);
   }
 }
 
@@ -733,13 +1066,12 @@ async function askJudge(
   user: string,
   seed: number,
   k: number,
+  runSignal?: AbortSignal,
 ): Promise<{ best: number; worst: number } | null> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(`${ENGINE_URL}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const data = await fetchOllamaChatJson<{ message?: { content?: string } }>(
+        {
           model,
           stream: false,
           format: "json",
@@ -748,13 +1080,16 @@ async function askJudge(
             { role: "user", content: user },
           ],
           options: { seed: seed + attempt },
-        }),
-      });
-      if (!res.ok) continue;
-      const data = await res.json() as { message?: { content?: string } };
+        },
+        runSignal,
+      );
+      if (!data) continue;
       const parsed = parseJudgeReply(data.message?.content ?? "", k);
       if (parsed) return parsed;
-    } catch {
+    } catch (err) {
+      if (err instanceof RunCancelledError || err instanceof OllamaTimeoutError) {
+        throw err;
+      }
       /* retry once */
     }
   }
@@ -806,22 +1141,44 @@ function renderLlmView(): void {
   `;
 }
 
-async function playDrillDown(songId: string, sys: string): Promise<void> {
+async function playDrillDown(songId: string, sys: string, btn?: HTMLButtonElement): Promise<void> {
+  if (drilling || preparing) return;
   const song = getPanelSong(songId);
   if (!song || !host) return;
+  drilling = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+  }
   setStatus(`Rendering ${song.title} / ${sys}…`, "loading");
-  const real = await realize(songId, sys as HumanAudioSystemId);
-  const notes = clipNotesFor(song.melody, real, song.beatsPerMeasure);
-  const ctx = await host.ensureAudio();
-  if (ctx.state === "suspended") await ctx.resume();
-  if (!player) player = createClipPlayer(ctx, ctx.destination);
-  const pack = samplerHandlesVoice(host.voiceId()) && host.samplerReady() ? host.getSamplerPack() : null;
-  const dur = clipLengthSec(notes, song.beatsPerMeasure, song.measures, song.bpm);
-  const clip = await renderClipOffline({
-    notes, durationSec: dur, bpm: song.bpm, voiceId: host.voiceId(), pack,
-  });
-  player.play(clip.buffer, 1, 0);
-  setStatus(`Playing ${song.title} · ${sys}. Esc stops.`);
+  try {
+    const real = await realize(songId, sys as HumanAudioSystemId);
+    const notes = clipNotesFor(song.melody, real, song.beatsPerMeasure);
+    const ctx = await host.ensureAudio();
+    if (ctx.state === "suspended") await ctx.resume();
+    if (!player) player = createClipPlayer(ctx, ctx.destination);
+    const pack = samplerHandlesVoice(host.voiceId()) && host.samplerReady() ? host.getSamplerPack() : null;
+    const dur = clipLengthSec(notes, song.beatsPerMeasure, song.measures, song.bpm);
+    const renderFn = host.renderClip ?? renderClipOffline;
+    const clip = await renderFn({
+      notes, durationSec: dur, bpm: song.bpm, voiceId: host.voiceId(), pack,
+    });
+    player.play(clip.buffer, 1, 0);
+    setStatus(`Playing ${song.title} · ${sys}. Esc stops.`);
+  } catch (err) {
+    if (err instanceof OllamaTimeoutError) {
+      setStatus(err.message, "failed");
+    } else {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatus(`Could not render ${song.title} · ${sys}: ${detail}`, "failed");
+    }
+  } finally {
+    drilling = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+    }
+  }
 }
 
 function exportLlmRun(): void {

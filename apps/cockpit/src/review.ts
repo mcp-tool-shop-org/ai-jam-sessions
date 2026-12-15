@@ -38,6 +38,7 @@ import {
   type ReviewSession,
   type Reviewer,
 } from "../../../src/vocal/listening-review.js";
+import { reviewSaveFailureStatus, writeStorageItem } from "./platform-status.js";
 
 export interface ReviewHost {
   ensureAudio(): Promise<AudioContext>;
@@ -75,7 +76,28 @@ let raf = 0;
 let levelNode: AudioBufferSourceNode | null = null;
 let levelPlayed = false;   // the volume can be confirmed only against the check itself
 
-const audio: Record<Source, HTMLAudioElement> = { mix: new Audio(), vocal: new Audio() };
+function createAudioPair(): Record<Source, HTMLAudioElement> {
+  if (typeof Audio === "function") {
+    return { mix: new Audio(), vocal: new Audio() };
+  }
+  const stub = () =>
+    ({
+      paused: true,
+      currentTime: 0,
+      playbackRate: 1,
+      readyState: 0,
+      preload: "auto",
+      src: "",
+      preservesPitch: true,
+      load() {},
+      play: async () => {},
+      pause() {},
+      addEventListener() {},
+    }) as unknown as HTMLAudioElement;
+  return { mix: stub(), vocal: stub() };
+}
+
+let audio: Record<Source, HTMLAudioElement> = createAudioPair();
 const gains: Partial<Record<Source, GainNode>> = {};
 const urls: string[] = [];
 
@@ -95,8 +117,19 @@ function loadStore(): Stored {
   }
 }
 
-function save(): void {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* private window: marks live for this page only */ }
+function save(): boolean {
+  let json: string;
+  try {
+    json = JSON.stringify(store);
+  } catch {
+    const msg = reviewSaveFailureStatus(false);
+    if (msg) status(msg, "failed");
+    return false;
+  }
+  const ok = writeStorageItem((k, v) => localStorage.setItem(k, v), STORE_KEY, json);
+  const msg = reviewSaveFailureStatus(ok);
+  if (msg) status(msg, "failed");
+  return ok;
 }
 
 const marks = (): ReviewMark[] => (entry ? store.marks[entry.key] ?? [] : []);
@@ -363,8 +396,9 @@ function beginSession(): void {
   }
   session = startSession(store.reviewer, store.device!, levelSetAt!, new Date(), newId());
   store.sessions.push(session);
-  save();
-  status("");
+  if (save()) {
+    status("");
+  }
   renderSession();
 }
 
@@ -591,6 +625,23 @@ function loop(): void {
 
 export function bindReview(h: ReviewHost): void {
   host = h;
+  bundle = null;
+  files = new Map();
+  entry = null;
+  store = loadStore();
+  session = null;
+  levelSetAt = null;
+  src = "mix";
+  rate = 1;
+  active = null;
+  pausedByMark = false;
+  stopAt = null;
+  overBase = null;
+  levelNode = null;
+  levelPlayed = false;
+  audio = createAudioPair();
+  delete gains.mix;
+  delete gains.vocal;
   const folder = $("review-folder") as HTMLInputElement;
   $("review-open").addEventListener("click", () => folder.click());
   folder.addEventListener("change", () => { void openFolder(folder.files); });

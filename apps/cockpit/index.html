@@ -580,10 +580,13 @@ body.panel-mode #panel-view {
 }
 .panel-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 8px 0; }
 .panel-ab { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-.panel-ab button, .panel-transport button, .panel-votes button, .panel-rail button {
+.panel-ab button, .panel-transport button, .panel-votes button, .panel-rail button, .panel-drill button {
   background: var(--surface2); color: var(--text); border: 1px solid var(--border);
   border-radius: 4px; padding: 4px 8px; font-size: 11px; font-family: var(--font); cursor: pointer;
   min-height: 24px;
+}
+.panel-ab button:disabled, .panel-transport button:disabled, .panel-votes button:disabled, .panel-rail button:disabled, .panel-drill button:disabled {
+  opacity: 0.35; cursor: not-allowed;
 }
 .panel-ab button { min-height: 88px; font-size: 22px; font-weight: 700; }
 .panel-ab button.active, .panel-transport button.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
@@ -626,7 +629,9 @@ body.panel-mode #panel-view {
 .panel-chart-bar.neg { background: var(--danger); }
 .panel-chart-wh { position: absolute; top: 6px; height: 2px; background: var(--text); opacity: 0.7; }
 .panel-drill { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-#panel-status { font-size: 13px; color: var(--text); margin: 0 0 10px; }
+.panel-status-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+#panel-status { flex: 1; min-width: 200px; font-size: 13px; color: var(--text); margin: 0; }
+#panel-cancel[hidden] { display: none; }
 #panel-seed-value { min-height: 24px; }
 .mode-btn {  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border);
@@ -946,7 +951,10 @@ body.vocal-mode .pr-note-vocal .pr-vowel-label { display: block; }
       <div id="panel-cmp-out"></div>
     </aside>
     <section class="panel-main" aria-label="Blind audition">
-      <p id="panel-status">Choose songs, then start a run. Nothing plays until you press a clip.</p>
+      <div class="panel-status-row">
+        <p id="panel-status" role="status" aria-live="polite">Choose songs, then start a run. Nothing plays until you press a clip.</p>
+        <button type="button" id="panel-cancel" class="ctrl-btn danger" hidden disabled>Cancel run</button>
+      </div>
       <div id="panel-llm-view" hidden></div>
       <div id="panel-trial" hidden>
         <h2 id="panel-progress">Trial</h2>
@@ -1003,7 +1011,7 @@ body.vocal-mode .pr-note-vocal .pr-vowel-label { display: block; }
       </div>
     </aside>
     <section class="panel-main" aria-label="Review">
-      <p id="review-status" class="panel-banner empty" hidden></p>
+      <p id="review-status" class="panel-banner empty" role="status" aria-live="polite" hidden></p>
       <p class="panel-note">The whole mix (click to jump; ticks under the wave are switches between takes)</p>
       <canvas id="review-over" class="review-canvas" width="960" height="110"></canvas>
       <p class="panel-note">Around the playhead (each block is one sung syllable, coloured by the take it came from)</p>

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   AUDIO_BLOCKED_MESSAGE,
   MIDI_UNAVAILABLE_MESSAGE,
+  REVIEW_SAVE_BLOCKED_MESSAGE,
   SESSION_SAVE_BLOCKED_MESSAGE,
   isAudioContextBlocked,
   midiUnavailableStatus,
+  reviewSaveFailureStatus,
   storageSaveFailureStatus,
   writeStorageItem,
 } from "./platform-status.js";
@@ -23,6 +25,9 @@ describe("cockpit platform-status helpers", () => {
 
     expect(storageSaveFailureStatus(true)).toBeNull();
     expect(storageSaveFailureStatus(false)).toBe(SESSION_SAVE_BLOCKED_MESSAGE);
+    expect(reviewSaveFailureStatus(true)).toBeNull();
+    expect(reviewSaveFailureStatus(false)).toBe(REVIEW_SAVE_BLOCKED_MESSAGE);
+    expect(REVIEW_SAVE_BLOCKED_MESSAGE).toContain("Export marks");
   });
 
   it("flags non-running AudioContext states as blocked", () => {
