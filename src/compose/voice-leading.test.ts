@@ -106,10 +106,17 @@ describe("verifyVoiceLeading — chord membership", () => {
   });
 
   it("warns (does not fail) on an out-of-vocabulary chord symbol", () => {
-    const r = realize("C major", [[1, "C13", "C3 E3 G3 Bb3 D4"]]);
+    const r = realize("C major", [[1, "C13#11", "C3 E3 G3 Bb3 D4"]]);
     const v = verifyVoiceLeading(r);
     expect(v.hardGates.chordMembership.pass).toBe(true); // not checked → not failed
     expect(v.warnings.some((w) => w.includes("outside the vocabulary"))).toBe(true);
+  });
+
+  it("admits a voiced 5-note extended jazz chord (C13)", () => {
+    const r = realize("C major", [[1, "C13", "C3 E3 G3 A3 Bb3"]]);
+    const v = verifyVoiceLeading(r);
+    expect(v.hardGates.chordMembership.pass).toBe(true);
+    expect(v.warnings.some((w) => w.includes("outside the vocabulary"))).toBe(false);
   });
 });
 
