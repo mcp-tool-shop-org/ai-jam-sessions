@@ -7,6 +7,10 @@
 export const SESSION_SAVE_BLOCKED_MESSAGE =
   "Could not save this session — browser storage is full or blocked. Your work stays until this tab closes; use Export JSON to keep it.";
 
+/** HW-02 — Listening Review localStorage setItem threw (quota or private mode). */
+export const REVIEW_SAVE_BLOCKED_MESSAGE =
+  "Could not save review marks — browser storage is full or blocked. Your marks stay until this tab closes; use Export marks before closing the tab.";
+
 /** F-9c275158 — AudioContext stayed suspended after resume(). */
 export const AUDIO_BLOCKED_MESSAGE =
   "Audio is blocked by the browser — allow sound for this site, then press Play";
@@ -31,6 +35,11 @@ export function writeStorageItem(
 /** null when the save succeeded; the status string when it did not. */
 export function storageSaveFailureStatus(ok: boolean): string | null {
   return ok ? null : SESSION_SAVE_BLOCKED_MESSAGE;
+}
+
+/** null when the review save succeeded; the review export warning when it did not. */
+export function reviewSaveFailureStatus(ok: boolean): string | null {
+  return ok ? null : REVIEW_SAVE_BLOCKED_MESSAGE;
 }
 
 /** True when a constructed context is not running (suspended/interrupted/closed). */

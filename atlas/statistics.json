@@ -85,7 +85,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "experiments",
-      "qualifyingSourceCommits": 113,
+      "qualifyingSourceCommits": 114,
       "rebaseline": null
     },
     {
@@ -238,7 +238,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 171,
+      "qualifyingSourceCommits": 173,
       "rebaseline": null
     }
   ],
@@ -326,8 +326,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 93,
-        "lines": 2243,
+        "commits": 95,
+        "lines": 2257,
         "path": "CHANGELOG.md"
       },
       {
@@ -371,8 +371,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 55,
-        "lines": 1750,
+        "commits": 56,
+        "lines": 1778,
         "path": "README.md"
       },
       {
@@ -1241,8 +1241,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 35,
-        "lines": 1435,
+        "commits": 36,
+        "lines": 1464,
         "path": "atlas/README.md"
       },
       {
@@ -1251,18 +1251,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 35,
-        "lines": 6966,
+        "commits": 36,
+        "lines": 7052,
         "path": "atlas/page.json"
       },
       {
-        "commits": 35,
-        "lines": 70129,
+        "commits": 36,
+        "lines": 70247,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 35,
-        "lines": 166225,
+        "commits": 36,
+        "lines": 167719,
         "path": "atlas/structure.json"
       },
       {
@@ -9611,8 +9611,8 @@
         "path": "experiments/maker-arc/implied-chord-bass-aware-shifts.json"
       },
       {
-        "commits": 6,
-        "lines": 24188,
+        "commits": 7,
+        "lines": 24194,
         "path": "experiments/maker-arc/implied-chord-snapshot.json"
       },
       {
@@ -11616,8 +11616,8 @@
         "path": "experiments/rollout-arc/scripts/p2-env-server.mjs"
       },
       {
-        "commits": 3,
-        "lines": 282,
+        "commits": 4,
+        "lines": 287,
         "path": "experiments/rollout-arc/scripts/p2-env-server.test.ts"
       },
       {
@@ -11781,18 +11781,18 @@
         "path": "logo.svg"
       },
       {
-        "commits": 46,
-        "lines": 242,
+        "commits": 48,
+        "lines": 246,
         "path": "package.json"
       },
       {
-        "commits": 26,
-        "lines": 61,
+        "commits": 28,
+        "lines": 65,
         "path": "plugin/.claude-plugin/marketplace.json"
       },
       {
-        "commits": 26,
-        "lines": 62,
+        "commits": 28,
+        "lines": 66,
         "path": "plugin/.claude-plugin/plugin.json"
       },
       {
@@ -13871,13 +13871,13 @@
         "path": "src/analysis/root.ts"
       },
       {
-        "commits": 1,
-        "lines": 48,
+        "commits": 2,
+        "lines": 55,
         "path": "src/analysis/symbols.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 85,
+        "commits": 2,
+        "lines": 103,
         "path": "src/analysis/symbols.ts"
       },
       {
@@ -14161,8 +14161,8 @@
         "path": "src/chord-detect.ts"
       },
       {
-        "commits": 7,
-        "lines": 2417,
+        "commits": 8,
+        "lines": 2455,
         "path": "src/cli-commands.test.ts"
       },
       {
@@ -14171,18 +14171,18 @@
         "path": "src/cli.test.ts"
       },
       {
-        "commits": 27,
-        "lines": 2850,
+        "commits": 28,
+        "lines": 2930,
         "path": "src/cli.ts"
       },
       {
-        "commits": 1,
-        "lines": 203,
+        "commits": 2,
+        "lines": 279,
         "path": "src/compass.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 507,
+        "commits": 2,
+        "lines": 614,
         "path": "src/compass.ts"
       },
       {
@@ -14346,8 +14346,8 @@
         "path": "src/compose/types.ts"
       },
       {
-        "commits": 3,
-        "lines": 365,
+        "commits": 4,
+        "lines": 374,
         "path": "src/compose/voice-leading.test.ts"
       },
       {
@@ -14876,23 +14876,23 @@
         "path": "src/dataset/synth-v0/task.ts"
       },
       {
-        "commits": 20,
-        "lines": 1560,
+        "commits": 22,
+        "lines": 2741,
         "path": "src/dataset/tool-schemas.json"
       },
       {
-        "commits": 1,
-        "lines": 277,
+        "commits": 2,
+        "lines": 327,
         "path": "src/dataset/trace-validator.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 22,
+        "commits": 2,
+        "lines": 44,
         "path": "src/dataset/trace-validator.ts"
       },
       {
-        "commits": 5,
-        "lines": 2648,
+        "commits": 6,
+        "lines": 2653,
         "path": "src/engines-offline.test.ts"
       },
       {
@@ -14931,8 +14931,8 @@
         "path": "src/guitar-voices.ts"
       },
       {
-        "commits": 11,
-        "lines": 158,
+        "commits": 13,
+        "lines": 176,
         "path": "src/index.ts"
       },
       {
@@ -15011,8 +15011,8 @@
         "path": "src/maker/er-gate.ts"
       },
       {
-        "commits": 4,
-        "lines": 133,
+        "commits": 5,
+        "lines": 135,
         "path": "src/maker/reharmonize.test.ts"
       },
       {
@@ -15021,18 +15021,18 @@
         "path": "src/maker/reharmonize.ts"
       },
       {
-        "commits": 3,
-        "lines": 414,
+        "commits": 4,
+        "lines": 503,
         "path": "src/maker/verify-harmony.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 621,
+        "commits": 4,
+        "lines": 765,
         "path": "src/maker/verify-harmony.ts"
       },
       {
-        "commits": 3,
-        "lines": 142,
+        "commits": 4,
+        "lines": 158,
         "path": "src/maker/voicer.test.ts"
       },
       {
@@ -15056,13 +15056,13 @@
         "path": "src/mcp-real-stops.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 185,
+        "commits": 6,
+        "lines": 268,
         "path": "src/mcp-schema.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 260,
+        "commits": 6,
+        "lines": 411,
         "path": "src/mcp-schema.ts"
       },
       {
@@ -15071,13 +15071,13 @@
         "path": "src/mcp-server.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 2394,
+        "commits": 8,
+        "lines": 2514,
         "path": "src/mcp-server.tools.test.ts"
       },
       {
-        "commits": 52,
-        "lines": 7818,
+        "commits": 54,
+        "lines": 8177,
         "path": "src/mcp-server.ts"
       },
       {
@@ -15151,6 +15151,16 @@
         "path": "src/piano-voices.ts"
       },
       {
+        "commits": 1,
+        "lines": 220,
+        "path": "src/playback-engines.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 128,
+        "path": "src/playback-engines.ts"
+      },
+      {
         "commits": 6,
         "lines": 218,
         "path": "src/playback/controls.test.ts"
@@ -15196,8 +15206,8 @@
         "path": "src/playback/position.ts"
       },
       {
-        "commits": 1,
-        "lines": 719,
+        "commits": 2,
+        "lines": 804,
         "path": "src/practice-loop.test.ts"
       },
       {
@@ -15226,13 +15236,13 @@
         "path": "src/sample-paths.ts"
       },
       {
-        "commits": 5,
-        "lines": 535,
+        "commits": 6,
+        "lines": 604,
         "path": "src/score-performance.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 369,
+        "commits": 7,
+        "lines": 502,
         "path": "src/score-performance.ts"
       },
       {
@@ -15246,8 +15256,8 @@
         "path": "src/session.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 374,
+        "commits": 8,
+        "lines": 384,
         "path": "src/session.ts"
       },
       {
@@ -15316,8 +15326,8 @@
         "path": "src/songs/jam.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 230,
+        "commits": 6,
+        "lines": 256,
         "path": "src/songs/jam.ts"
       },
       {
@@ -15451,8 +15461,8 @@
         "path": "src/teaching/sing-on-midi.ts"
       },
       {
-        "commits": 16,
-        "lines": 377,
+        "commits": 17,
+        "lines": 413,
         "path": "src/types.ts"
       },
       {
@@ -15481,13 +15491,13 @@
         "path": "src/vocal-engine.ts"
       },
       {
-        "commits": 7,
-        "lines": 170,
+        "commits": 8,
+        "lines": 232,
         "path": "src/vocal-synth-adapter.ts"
       },
       {
-        "commits": 6,
-        "lines": 125,
+        "commits": 7,
+        "lines": 128,
         "path": "src/vocal-tract-engine.ts"
       },
       {
@@ -15616,8 +15626,8 @@
         "path": "src/vocal/hymns.ts"
       },
       {
-        "commits": 11,
-        "lines": 81,
+        "commits": 12,
+        "lines": 91,
         "path": "src/vocal/index.ts"
       },
       {
@@ -15636,13 +15646,13 @@
         "path": "src/vocal/kokoro-lead.stage4.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 577,
+        "commits": 8,
+        "lines": 684,
         "path": "src/vocal/kokoro-lead.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 721,
+        "commits": 8,
+        "lines": 828,
         "path": "src/vocal/kokoro-lead.ts"
       },
       {
@@ -15706,13 +15716,13 @@
         "path": "src/vocal/score-locked.ts"
       },
       {
-        "commits": 8,
-        "lines": 950,
+        "commits": 9,
+        "lines": 968,
         "path": "src/vocal/score-singer.test.ts"
       },
       {
-        "commits": 12,
-        "lines": 1161,
+        "commits": 13,
+        "lines": 1165,
         "path": "src/vocal/score-singer.ts"
       },
       {
@@ -15946,9 +15956,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-14T12:45:17.354Z",
+  "generatedAt": "2026-12-15T05:31:17.689Z",
   "generatedFrom": {
-    "commit": "ae24997eee1f107577b8fef36b2e6d113295e4bd"
+    "commit": "e4bf027fa2ef1845a3da6e43c3bafacd3251c587"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16172,43 +16182,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
@@ -16263,8 +16273,8 @@
     {
       "a": "plugin/.claude-plugin/marketplace.json",
       "b": "plugin/.claude-plugin/plugin.json",
-      "either": 17,
-      "shared": 17,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
@@ -16313,16 +16323,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-13T15:06:15-05:00",
-    "inScopeFiles": 3120,
+    "headDate": "2026-12-14T21:59:03-05:00",
+    "inScopeFiles": 3122,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 667,
+    "qualifyingCommits": 669,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-16T20:06:15.000Z",
+    "since": "2026-06-18T02:59:03.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -16338,7 +16348,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 9,
+    "sourceFilesReachingStrongFloor": 10,
     "strength": 0.5,
     "windowDays": 180
   },
