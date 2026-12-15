@@ -368,10 +368,31 @@ function eightMeasureEngineReply(): string {
   });
 }
 
-async function flushAsync(turns = 12): Promise<void> {
-  for (let i = 0; i < turns; i++) {
-    await Promise.resolve();
+function yieldMacrotask(): Promise<void> {
+  return new Promise((resolve) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => {
+      ch.port1.close();
+      resolve();
+    };
+    ch.port2.postMessage(null);
+  });
+}
+
+async function waitUntil(assertion: () => void, maxTurns = 400): Promise<void> {
+  if (!vi.isFakeTimers()) {
+    await vi.waitFor(assertion, { timeout: 10_000, interval: 5 });
+    return;
   }
+  for (let i = 0; i < maxTurns; i++) {
+    try {
+      assertion();
+      return;
+    } catch {
+      await yieldMacrotask();
+    }
+  }
+  assertion();
 }
 
 describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03, HW-04, HW-05)", () => {
@@ -412,9 +433,12 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     (dom.byId.get("panel-seed-value") as FakeElement).value = "42";
 
     dom.byId.get("panel-start")!.click();
-    await flushAsync(20);
-
+    const startBtn = dom.byId.get("panel-start")!;
     const statusEl = dom.byId.get("panel-status")!;
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+    });
+
     expect(statusEl.className).toBe("panel-banner failed");
     expect(statusEl.textContent).toContain("Trial 1 /");
     expect(statusEl.textContent).toContain(SESSION_SAVE_BLOCKED_MESSAGE);
@@ -425,51 +449,38 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     bindPanel(createHost());
     selectSingleSong(dom.byId);
     dom.byId.get("panel-seed-value")!.value = "7";
-    dom.byId.get("panel-start")!.click();
-    await flushAsync(20);
+    startBtn.click();
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+      expect(dom.byId.get("panel-vote-a")!.disabled).toBe(false);
+    });
     expect(statusEl.className).toBe("");
 
     memStorage.setFailure(() => Object.assign(new Error("QuotaExceededError"), { name: "QuotaExceededError" }));
     // Vote trial 1 (intermediate)
     dom.byId.get("panel-vote-a")!.click();
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(startBtn.disabled).toBe(false);
+      expect(dom.byId.get("panel-vote-b")!.disabled).toBe(false);
+    });
     expect(statusEl.className).toBe("panel-banner failed");
     expect(statusEl.textContent).toContain("Trial 2 /");
     expect(statusEl.textContent).toContain(SESSION_SAVE_BLOCKED_MESSAGE);
 
     // Vote remaining trials until run completes; terminal status must include BOTH Run complete and SESSION_SAVE_BLOCKED_MESSAGE
-    for (let guard = 0; guard < 10; guard++) {
+    for (let guard = 0; guard < 15; guard++) {
       if (dom.byId.get("panel-vote-b")!.disabled) break;
       dom.byId.get("panel-vote-b")!.click();
-      await flushAsync(20);
+      await waitUntil(() => {
+        expect(startBtn.disabled).toBe(false);
+      });
     }
     expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Run complete — \d+ votes$/);
     expect(statusEl.className).toBe("panel-banner failed");
     expect(statusEl.textContent).toContain("Run complete —");
     expect(statusEl.textContent).toContain(SESSION_SAVE_BLOCKED_MESSAGE);
 
-    // 3. #panel-llm-start storage SecurityError
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        const url = String(input);
-        if (url.endsWith("/api/tags")) {
-          return new Response(
-            JSON.stringify({ models: [{ name: "qwen2.5:7b" }, { name: "mistral:7b" }] }),
-            { status: 200 },
-          );
-        }
-        return new Response(
-          JSON.stringify({
-            message: {
-              content: url.endsWith("/api/chat") ? eightMeasureEngineReply() : "{}",
-            },
-          }),
-          { status: 200 },
-        );
-      }),
-    );
-    // Distinguish realizeEngine vs askJudge by request body model
+    // 3. #panel-llm-start storage SecurityError — distinguish realizeEngine vs askJudge by request body model
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -492,19 +503,25 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     bindPanel(createHost());
     selectSingleSong(dom.byId);
     memStorage.setFailure(() => Object.assign(new Error("SecurityError"), { name: "SecurityError" }));
+    const llmStartBtn = dom.byId.get("panel-llm-start")!;
     dom.byId.get("panel-sub-llm")!.click();
-    await flushAsync(15);
+    await waitUntil(() => {
+      expect(dom.byId.get("panel-llm-judges")!.innerHTML).toContain("mistral:7b");
+      expect(llmStartBtn.disabled).toBe(false);
+    });
 
-    dom.byId.get("panel-llm-start")!.click();
-    await flushAsync(40);
+    llmStartBtn.click();
+    await waitUntil(() => {
+      expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
+      expect(statusEl.className).toBe("panel-banner failed");
+    });
 
-    expect(statusEl.className).toBe("panel-banner failed");
     expect(statusEl.textContent).toContain("Local-model run complete — 1/1 votes.");
     expect(statusEl.textContent).toContain(SESSION_SAVE_BLOCKED_MESSAGE);
   });
 
   it("HW-03: enforces default 45s AbortSignal timeout on stalled Ollama /api/chat without retrying and recovers UI controls", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let chatCalls = 0;
     let observedAbort = false;
 
@@ -537,19 +554,24 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     bindPanel(createHost());
     enterPanelMode();
     selectSingleSong(dom.byId);
-    await flushAsync(15);
-
-    dom.byId.get("panel-sub-llm")!.click();
-    await flushAsync(15);
-
     const llmStartBtn = dom.byId.get("panel-llm-start")!;
     const cancelBtn = dom.byId.get("panel-cancel")!;
 
+    await waitUntil(() => {
+      expect(dom.byId.get("panel-llm-judges")!.innerHTML).toContain("mistral:7b");
+    });
+
+    dom.byId.get("panel-sub-llm")!.click();
+    await waitUntil(() => {
+      expect(llmStartBtn.disabled).toBe(false);
+    });
+
     llmStartBtn.click();
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(chatCalls).toBe(1);
+    });
 
     // While /api/chat is stalled: start button is disabled + aria-busy, cancel button is visible + enabled
-    expect(chatCalls).toBe(1);
     expect(llmStartBtn.disabled).toBe(true);
     expect(llmStartBtn.getAttribute("aria-busy")).toBe("true");
     expect(cancelBtn.hidden).toBe(false);
@@ -557,13 +579,14 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
 
     // Advance clock to the 45,000 ms ceiling
     await vi.advanceTimersByTimeAsync(DEFAULT_OLLAMA_CHAT_TIMEOUT_MS);
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
+    });
 
     expect(observedAbort).toBe(true);
     // Must NOT retry a second 45s request after timing out
     expect(chatCalls).toBe(1);
     expect(llmStartBtn.disabled).toBe(false);
-    expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
     expect(cancelBtn.hidden).toBe(true);
     expect(cancelBtn.disabled).toBe(true);
     expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
@@ -577,6 +600,7 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
 
   it("HW-03: cancels in-flight #panel-llm-start and #panel-start runs immediately via #panel-cancel and Escape", async () => {
     let abortedSignals = 0;
+    let inFlightChat = 0;
 
     vi.stubGlobal(
       "fetch",
@@ -590,6 +614,7 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
             ),
           );
         }
+        inFlightChat += 1;
         return new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener(
             "abort",
@@ -605,27 +630,33 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
 
     bindPanel(createHost());
     selectSingleSong(dom.byId);
-    dom.byId.get("panel-sub-llm")!.click();
-    await flushAsync(15);
-
     const llmStartBtn = dom.byId.get("panel-llm-start")!;
     const startBtn = dom.byId.get("panel-start")!;
     const cancelBtn = dom.byId.get("panel-cancel")!;
 
+    dom.byId.get("panel-sub-llm")!.click();
+    await waitUntil(() => {
+      expect(dom.byId.get("panel-llm-judges")!.innerHTML).toContain("mistral:7b");
+      expect(llmStartBtn.disabled).toBe(false);
+    });
+
     // 1. Cancel #panel-llm-start via #panel-cancel click
     llmStartBtn.click();
-    await flushAsync(20);
-    expect(cancelBtn.hidden).toBe(false);
-    expect(cancelBtn.disabled).toBe(false);
+    await waitUntil(() => {
+      expect(inFlightChat).toBe(1);
+      expect(cancelBtn.hidden).toBe(false);
+      expect(cancelBtn.disabled).toBe(false);
+    });
 
     cancelBtn.click();
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
+    });
 
     expect(abortedSignals).toBe(1);
     expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
     expect(dom.byId.get("panel-status")!.textContent).toBe(RUN_CANCELLED_MESSAGE);
     expect(llmStartBtn.disabled).toBe(false);
-    expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
     expect(cancelBtn.hidden).toBe(true);
     expect(cancelBtn.disabled).toBe(true);
 
@@ -643,7 +674,9 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     vi.stubGlobal("fetch", vi.fn(async () => new Response("offline", { status: 503 })));
 
     startBtn.click();
-    await flushAsync(15);
+    await waitUntil(() => {
+      expect(renderGate.release).toBeDefined();
+    });
     expect(startBtn.disabled).toBe(true);
     expect(startBtn.getAttribute("aria-busy")).toBe("true");
     expect(cancelBtn.hidden).toBe(false);
@@ -655,13 +688,14 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
       altKey: false,
     } as KeyboardEvent);
     expect(handled).toBe(true);
-    await flushAsync(15);
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+    });
     renderGate.release?.();
 
     expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
     expect(dom.byId.get("panel-status")!.textContent).toBe(RUN_CANCELLED_MESSAGE);
     expect(startBtn.disabled).toBe(false);
-    expect(startBtn.getAttribute("aria-busy")).toBeNull();
     expect(cancelBtn.hidden).toBe(true);
   });
 
@@ -700,9 +734,11 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
 
     // Finish initial probe -> Trial 1 ready
     resolveProbe!(new Response("offline", { status: 503 }));
-    await flushAsync(25);
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+      expect(dom.byId.get("panel-vote-a")!.disabled).toBe(false);
+    });
     expect(startBtn.disabled).toBe(false);
-    expect(startBtn.getAttribute("aria-busy")).toBeNull();
     expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 1 of \d+$/);
 
     // Switch to fast offline fetch for subsequent operations
@@ -711,13 +747,14 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
 
     // Cast 1 vote so the run now has active recorded progress (votes.length === 1, trialIndex === 1 < trials.length)
     dom.byId.get("panel-vote-a")!.click();
-    await flushAsync(20);
-    expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
+    await waitUntil(() => {
+      expect(startBtn.disabled).toBe(false);
+      expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
+    });
 
-    // Attempt accidental mid-run click on #panel-start -> user declines confirmation
+    // Attempt accidental mid-run click on #panel-start -> user declines confirmation (synchronous return)
     allowOverwrite = false;
     startBtn.click();
-    await flushAsync(15);
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(fastFetch).not.toHaveBeenCalled();
     expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
@@ -725,10 +762,12 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     // Explicit confirm -> resets and starts fresh run at Trial 1
     allowOverwrite = true;
     startBtn.click();
-    await flushAsync(25);
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+      expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 1 of \d+$/);
+    });
     expect(confirmSpy).toHaveBeenCalledTimes(2);
     expect(fastFetch).toHaveBeenCalledTimes(1);
-    expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 1 of \d+$/);
 
     // Browser window.confirm fallback (when host.confirmOverwriteRun is omitted)
     const windowConfirmSpy = vi.fn(() => false);
@@ -736,19 +775,23 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
     bindPanel(createHost());
     selectSingleSong(dom.byId);
     startBtn.click();
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+      expect(dom.byId.get("panel-vote-b")!.disabled).toBe(false);
+    });
     dom.byId.get("panel-vote-b")!.click();
-    await flushAsync(20);
-    expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
+    await waitUntil(() => {
+      expect(startBtn.disabled).toBe(false);
+      expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
+    });
 
     startBtn.click();
-    await flushAsync(15);
     expect(windowConfirmSpy).toHaveBeenCalledTimes(1);
     expect(dom.byId.get("panel-progress")!.textContent).toMatch(/^Trial 2 of \d+$/);
   });
 
   it("HW-03: enforces configurable ollamaChatTimeoutMs ceiling on #panel-start realizeEngine /api/chat stall", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let chatCalls = 0;
 
     vi.stubGlobal(
@@ -771,29 +814,31 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
       }),
     );
 
-    // Seed 3 puts 'engine' into Trial 1 for 1-song k=4 trial list; if Trial 1 doesn't hit engine, find a seed that does
+    const startBtn = dom.byId.get("panel-start")!;
     bindPanel(createHost({ ollamaChatTimeoutMs: 5_000 }));
     selectSingleSong(dom.byId);
     // Try seeds until Trial 1 exercises realizeEngine (/api/chat)
     for (const candidateSeed of [1, 2, 3, 4, 5, 6, 8, 9]) {
       dom.byId.get("panel-seed-value")!.value = String(candidateSeed);
-      dom.byId.get("panel-start")!.click();
-      await flushAsync(20);
+      startBtn.click();
+      await waitUntil(() => {
+        expect(chatCalls > 0 || startBtn.getAttribute("aria-busy") === null).toBe(true);
+      });
       if (chatCalls > 0) break;
-      // Trial 1 was non-engine; reset before trying next seed
       bindPanel(createHost({ ollamaChatTimeoutMs: 5_000 }));
       selectSingleSong(dom.byId);
     }
     expect(chatCalls).toBe(1);
-    expect(dom.byId.get("panel-start")!.disabled).toBe(true);
+    expect(startBtn.disabled).toBe(true);
     expect(dom.byId.get("panel-cancel")!.hidden).toBe(false);
 
     await vi.advanceTimersByTimeAsync(5_000);
-    await flushAsync(20);
+    await waitUntil(() => {
+      expect(startBtn.getAttribute("aria-busy")).toBeNull();
+    });
 
     expect(chatCalls).toBe(1);
-    expect(dom.byId.get("panel-start")!.disabled).toBe(false);
-    expect(dom.byId.get("panel-start")!.getAttribute("aria-busy")).toBeNull();
+    expect(startBtn.disabled).toBe(false);
     expect(dom.byId.get("panel-cancel")!.hidden).toBe(true);
     expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
     expect(dom.byId.get("panel-status")!.textContent).toBe(
@@ -849,11 +894,18 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
         }),
       );
       selectSingleSong(dom.byId);
+      const llmStartBtn = dom.byId.get("panel-llm-start")!;
       dom.byId.get("panel-sub-llm")!.click();
-      await flushAsync(15);
+      await waitUntil(() => {
+        expect(dom.byId.get("panel-llm-judges")!.innerHTML).toContain("mistral:7b");
+        expect(llmStartBtn.disabled).toBe(false);
+      });
 
-      dom.byId.get("panel-llm-start")!.click();
-      await flushAsync(40);
+      llmStartBtn.click();
+      await waitUntil(() => {
+        expect(llmStartBtn.getAttribute("aria-busy")).toBeNull();
+        expect(dom.byId.get("panel-llm-view")!.querySelectorAll("[data-drill]").length).toBeGreaterThanOrEqual(4);
+      });
 
       const drillBtns = dom.byId.get("panel-llm-view")!.querySelectorAll("[data-drill]");
       expect(drillBtns.length).toBeGreaterThanOrEqual(4);
@@ -864,10 +916,11 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
       floorBtn.click();
       expect(floorBtn.disabled).toBe(true);
       expect(floorBtn.getAttribute("aria-busy")).toBe("true");
-      await flushAsync(20);
+      await waitUntil(() => {
+        expect(floorBtn.getAttribute("aria-busy")).toBeNull();
+      });
 
       expect(floorBtn.disabled).toBe(false);
-      expect(floorBtn.getAttribute("aria-busy")).toBeNull();
       expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
       expect(dom.byId.get("panel-status")!.textContent).toContain("Could not render");
       expect(dom.byId.get("panel-status")!.textContent).toContain("offline synth produced no output node");
@@ -891,7 +944,9 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
       const histBtns = dom.byId.get("panel-history")!.querySelectorAll("[data-hist]");
       expect(histBtns.length).toBe(1);
       histBtns[0]!.click();
-      await flushAsync(15);
+      await waitUntil(() => {
+        expect(dom.byId.get("panel-systems")!.innerHTML).toContain("engine");
+      });
 
       const engineBtn = dom.byId
         .get("panel-llm-view")!
@@ -900,10 +955,11 @@ describe("Cockpit Panel PT0 Handler & Backend-Wiring Remediations (HW-01, HW-03,
       expect(engineBtn).toBeDefined();
 
       engineBtn.click();
-      await flushAsync(25);
+      await waitUntil(() => {
+        expect(engineBtn.getAttribute("aria-busy")).toBeNull();
+      });
 
       expect(engineBtn.disabled).toBe(false);
-      expect(engineBtn.getAttribute("aria-busy")).toBeNull();
       expect(dom.byId.get("panel-status")!.className).toBe("panel-banner failed");
       expect(dom.byId.get("panel-status")!.textContent).toContain(
         "the engine system did not return a usable voicing",

@@ -377,7 +377,12 @@ describe("Cockpit Listening Review PT0 Handler & Backend-Wiring Remediation (HW-
     device.dispatchEvent("change");
 
     dom.byId.get("review-level-check")!.click();
-    for (let i = 0; i < 10; i++) await Promise.resolve();
+    await vi.waitFor(
+      () => {
+        expect(dom.byId.get("review-level-ok")!.disabled).toBe(false);
+      },
+      { timeout: 5_000, interval: 5 },
+    );
     dom.byId.get("review-level-ok")!.click();
 
     const statusEl = dom.byId.get("review-status")!;
