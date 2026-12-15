@@ -295,12 +295,13 @@ export type {
 
 export { DURATION_MAP, NOTE_OFFSETS, PLAYBACK_ENGINE_IDS, ENGINE_IDS, ENGINE_LABELS } from "./types.js";
 
-// Export the maker harmony verifier (the maker loop's verification gate)
+// Export the maker harmony verifier & deterministic voicer (the maker loop's verification gate)
 export {
   verifyHarmony,
   formatHarmonyVerdict,
   parseChordSymbol,
   chordSymbolsEquivalent,
+  matchesJazzCompingVoicing,
   keyToPitchClasses,
   DEFAULT_MAX_CHROMATIC_RATIO,
 } from "./maker/verify-harmony.js";
@@ -308,6 +309,7 @@ export type {
   MelodyMeasureInput,
   ReharmonizedMeasure,
   VerifyHarmonyOptions,
+  VoicingStyle,
   HarmonyVerdict,
   ChordFidelityMeasure,
   ConsonanceLabel,
@@ -316,6 +318,8 @@ export type {
   VoiceLeadingMove,
   ParsedChordSymbol,
 } from "./maker/verify-harmony.js";
+export { voiceChord, renderReharmonization } from "./maker/voicer.js";
+export type { VoicingOptions } from "./maker/voicer.js";
 
 // Export Tool Compass (v2.6+) semantic MCP gateway & client config generators
 export {

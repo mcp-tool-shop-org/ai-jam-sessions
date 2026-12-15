@@ -2557,7 +2557,7 @@ registerTool(
     reharmonization: z.string().describe(
       'Your proposed harmony as a JSON array: [{"measure": 1, "intendedChord": "Am7", "voicing": "A2 C3 E3 G3"}, ...]. ' +
       'Voicings are note tokens (space or "+" separated, optional :duration suffixes). ' +
-      "Supported chord suffixes: maj (empty), m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2.",
+      "Supported chord suffixes: maj (empty), m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2, add9, madd9, 6, m6, dim7, 9, maj9, m9, 13, maj7#11, 7b9, 7#9, 7alt, m11.",
     ),
     ...songIdentifierShape("songId", "Verify against this library song's right-hand melody (e.g. 'fur-elise'). Combine with measures to select a range.", { optional: true }),
     measures: z.string().optional().describe(
@@ -2567,14 +2567,17 @@ registerTool(
       'Inline melody instead of songId: JSON array [{"number": 1, "rightHand": "E5:e D#5:e"}, ...]',
     ),
     key: z.string().optional().describe(
-      "Key for the membership check (e.g. 'A minor'). Defaults to the song's key when songId is given.",
+      "Key or mode for the membership check (e.g. 'A minor', 'Bb major', 'D dorian'). Defaults to the song's key when songId is given.",
     ),
     maxChromaticRatio: z.number().min(0).max(1).optional().describe(
       "Max fraction of melody notes allowed to be chromatic before consonance fails (default 0.2)",
     ),
+    voicingStyle: z.enum(["strict", "jazz"]).optional().describe(
+      "Chord-fidelity mode: 'strict' (default, root-position exact match) or 'jazz' (also accepts 4+-voice Bill Evans Type A/B rootless guide-tone grips and 5-voice So What / Lydian quartals).",
+    ),
   },
   async (args) => {
-    const { reharmonization, measures, melody, key, maxChromaticRatio } = args;
+    const { reharmonization, measures, melody, key, maxChromaticRatio, voicingStyle } = args;
     const songId = resolveSongId(args, "songId");
     // Parse the proposed reharmonization
     let reharm: ReharmonizedMeasure[];
@@ -2657,7 +2660,7 @@ registerTool(
       );
     }
 
-    const verdict = verifyHarmony(melodyMeasures, reharm, { key: effectiveKey, maxChromaticRatio });
+    const verdict = verifyHarmony(melodyMeasures, reharm, { key: effectiveKey, maxChromaticRatio, voicingStyle });
     const next = verdict.verified
       ? "\n\nNext: save your reinterpretation with add_song, hear it with play_song, see it with view_piano_roll."
       : "\n\nFix the flagged measures and run verify_harmony again before saving with add_song.";

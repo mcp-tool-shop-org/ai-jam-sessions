@@ -12,6 +12,7 @@ import {
   formatHarmonyVerdict,
   parseChordSymbol,
   chordSymbolsEquivalent,
+  matchesJazzCompingVoicing,
   keyToPitchClasses,
   DEFAULT_MAX_CHROMATIC_RATIO,
   type MelodyMeasureInput,
@@ -293,11 +294,24 @@ describe("parseChordSymbol", () => {
   });
 
   it("returns null outside the vocabulary", () => {
-    expect(parseChordSymbol("C13")).toBeNull(); // no 13th template
-    expect(parseChordSymbol("C11")).toBeNull(); // no 11th template
-    expect(parseChordSymbol("C7b9")).toBeNull(); // altered dominants unsupported
+    expect(parseChordSymbol("C13#11")).toBeNull(); // compound 13#11 outside template set
+    expect(parseChordSymbol("C11")).toBeNull(); // dominant 11th unsupported
+    expect(parseChordSymbol("Cmaj13")).toBeNull(); // maj13 unsupported
     expect(parseChordSymbol("garbage")).toBeNull();
     expect(parseChordSymbol("")).toBeNull();
+  });
+
+  it("parses 13, maj7#11, altered dominants (7b9, 7#9, 7alt), m11, and jazz lead-sheet aliases", () => {
+    expect(parseChordSymbol("C13")!.pcs).toEqual([0, 4, 7, 10, 9]);
+    expect(parseChordSymbol("Fmaj7#11")!.pcs).toEqual([5, 9, 0, 4, 11]);
+    expect(parseChordSymbol("D7b9")!.pcs).toEqual([2, 6, 9, 0, 3]);
+    expect(parseChordSymbol("E7#9")!.pcs).toEqual([4, 8, 11, 2, 7]);
+    expect(parseChordSymbol("D7alt")!.pcs).toEqual([2, 6, 10, 0, 3]);
+    expect(parseChordSymbol("Dm11")!.pcs).toEqual([2, 5, 9, 0, 7]);
+    expect(chordSymbolsEquivalent("Fmaj7(#11)", "Fmaj7#11")).toBe(true);
+    expect(chordSymbolsEquivalent("Dalt", "D7alt")).toBe(true);
+    expect(chordSymbolsEquivalent("G-9", "Gm9")).toBe(true);
+    expect(chordSymbolsEquivalent("Dmin11", "Dm11")).toBe(true);
   });
 
   it("parses the bass-aware extended vocabulary and its notation aliases", () => {
@@ -350,7 +364,7 @@ describe("chordSymbolsEquivalent", () => {
     expect(chordSymbolsEquivalent("C7", "Cmaj7")).toBe(false);
   });
   it("never matches unparseable symbols", () => {
-    expect(chordSymbolsEquivalent("C13", "C13")).toBe(false);
+    expect(chordSymbolsEquivalent("C13#11", "C13#11")).toBe(false);
   });
 });
 
@@ -369,8 +383,75 @@ describe("keyToPitchClasses", () => {
     expect(bbMajor.has(10)).toBe(true);
     expect(keyToPitchClasses("f# MINOR")).not.toBeNull();
   });
+  it("builds modal scales (D dorian, F lydian, G mixolydian, E phrygian)", () => {
+    expect([...keyToPitchClasses("D dorian")!].sort((a, b) => a - b)).toEqual([0, 2, 4, 5, 7, 9, 11]);
+    expect([...keyToPitchClasses("F lydian")!].sort((a, b) => a - b)).toEqual([0, 2, 4, 5, 7, 9, 11]);
+    expect([...keyToPitchClasses("G mixolydian")!].sort((a, b) => a - b)).toEqual([0, 2, 4, 5, 7, 9, 11]);
+    expect([...keyToPitchClasses("E phrygian")!].sort((a, b) => a - b)).toEqual([0, 2, 4, 5, 7, 9, 11]);
+  });
   it("returns null for unparseable keys", () => {
     expect(keyToPitchClasses("H mixolydian")).toBeNull();
+  });
+});
+
+describe("verifyHarmony — voicingStyle: 'jazz' (Bill Evans rootless & So What quartals)", () => {
+  it("verifies D Dorian So What 5-voice quartals & Lydian grips (dogfood-jazz-sessions 001)", () => {
+    const melody: MelodyMeasureInput[] = [
+      { number: 1, rightHand: "A4:h F4:q E4:q" },
+      { number: 2, rightHand: "G4:h B4:q D5:q" },
+      { number: 3, rightHand: "C5:h B4:q A4:q" },
+      { number: 4, rightHand: "B4:h E5:q D5:q" },
+    ];
+    const reharm: ReharmonizedMeasure[] = [
+      { measure: 1, intendedChord: "Dm9", voicing: "D3 G3 C4 F4 A4" },      // 5-voice So What quartal (Dm11)
+      { measure: 2, intendedChord: "Em7", voicing: "E3 A3 D4 G4 B4" },      // Phrygian quartal
+      { measure: 3, intendedChord: "Fmaj7#11", voicing: "F3 B3 E4 A4 D5" }, // Lydian quartal
+      { measure: 4, intendedChord: "G13", voicing: "G2 F3 A3 B3 E4" },      // Rooted G13 shell+9+13
+    ];
+    const strictVerdict = verifyHarmony(melody, reharm, { key: "D dorian" });
+    expect(strictVerdict.verified).toBe(false); // strict requires Dm9 exact root-position template
+
+    const jazzVerdict = verifyHarmony(melody, reharm, { key: "D dorian", voicingStyle: "jazz" });
+    expect(jazzVerdict.verified).toBe(true);
+    expect(jazzVerdict.chordFidelity.matched).toBe(4);
+    expect(jazzVerdict.consonance.chromatic).toBe(0);
+    expect(jazzVerdict.keyMembership.allDiatonic).toBe(true);
+  });
+
+  it("verifies Bill Evans 4-voice Type A/B rootless glides & Crescent City minor-plagal (002, 004, 008)", () => {
+    const melody: MelodyMeasureInput[] = [
+      { number: 1, rightHand: "D5:q A4:q Bb4:h" },
+      { number: 2, rightHand: "A4:q G4:q E4:h" },
+      { number: 3, rightHand: "A4:q G4:q F4:h" },
+      { number: 4, rightHand: "Eb5:q C5:q F#4:h" },
+      { number: 5, rightHand: "G4:h D5:h" },
+      { number: 6, rightHand: "Db5:h G4:h" },
+      { number: 7, rightHand: "C5:h G4:h" },
+    ];
+    const reharm: ReharmonizedMeasure[] = [
+      { measure: 1, intendedChord: "Gm9", voicing: "Bb3 D4 F4 A4" },      // Type A rootless Gm9
+      { measure: 2, intendedChord: "C13", voicing: "Bb3 D4 E4 A4" },      // 1-semitone Type B rootless C13
+      { measure: 3, intendedChord: "Ebmaj7#11", voicing: "G3 A3 D4 F4" }, // Rootless Lydian Ebmaj7#11
+      { measure: 4, intendedChord: "D7alt", voicing: "F#3 C4 Eb4 Bb4" },  // Rootless altered dominant (3, b7, b9, b13)
+      { measure: 5, intendedChord: "Bb13", voicing: "F3 Ab3 D4 G4" },     // Crescent City Bb13
+      { measure: 6, intendedChord: "Bbm6", voicing: "F3 Bb3 Db4 G4" },    // Minor-plagal Bbm6 (D4→Db4)
+      { measure: 7, intendedChord: "Fmaj9", voicing: "F3 A3 C4 G4" },     // Amen resolution Fmaj9 (Db4→C4)
+    ];
+    const verdict = verifyHarmony(melody, reharm, { voicingStyle: "jazz" });
+    expect(verdict.verified).toBe(true);
+    expect(verdict.chordFidelity.matched).toBe(7);
+    expect(verdict.consonance.chromatic).toBe(0);
+  });
+
+  it("still rejects bare 3-note triads, missing guide tones, and natural-11 avoid clashes in jazz mode", () => {
+    // Bare C major triad (3 notes, no root A, no 9th) is NOT a 4-voice rootless Am7 grip
+    expect(matchesJazzCompingVoicing(parseChordSymbol("Am7")!, [48, 52, 55])).toBe(false);
+    // Natural 11 (Bb = +5) on Fmaj7 is an avoid clash
+    expect(matchesJazzCompingVoicing(parseChordSymbol("Fmaj7")!, [53, 57, 58, 64])).toBe(false);
+    // Un-altered G13 tones (no b9/#9/#11/b13) do not satisfy D7alt
+    expect(matchesJazzCompingVoicing(parseChordSymbol("D7alt")!, [50, 54, 57, 60])).toBe(false);
+    // Missing #11 on Fmaj7#11 fails
+    expect(matchesJazzCompingVoicing(parseChordSymbol("Fmaj7#11")!, [53, 57, 60, 64])).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "server_name": "ai-jam-sessions",
   "derived_from": "dist/mcp-server.js via MCP tools/list",
-  "derived_at": "2026-12-14T12:44:35.371Z",
+  "derived_at": "2026-12-15T02:30:05.969Z",
   "tool_count": 56,
   "tools": [
     {
@@ -2597,7 +2597,7 @@
         "properties": {
           "reharmonization": {
             "type": "string",
-            "description": "Your proposed harmony as a JSON array: [{\"measure\": 1, \"intendedChord\": \"Am7\", \"voicing\": \"A2 C3 E3 G3\"}, ...]. Voicings are note tokens (space or \"+\" separated, optional :duration suffixes). Supported chord suffixes: maj (empty), m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2."
+            "description": "Your proposed harmony as a JSON array: [{\"measure\": 1, \"intendedChord\": \"Am7\", \"voicing\": \"A2 C3 E3 G3\"}, ...]. Voicings are note tokens (space or \"+\" separated, optional :duration suffixes). Supported chord suffixes: maj (empty), m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2, add9, madd9, 6, m6, dim7, 9, maj9, m9, 13, maj7#11, 7b9, 7#9, 7alt, m11."
           },
           "songId": {
             "type": "string",
@@ -2620,7 +2620,7 @@
             "type": "string"
           },
           "key": {
-            "description": "Key for the membership check (e.g. 'A minor'). Defaults to the song's key when songId is given.",
+            "description": "Key or mode for the membership check (e.g. 'A minor', 'Bb major', 'D dorian'). Defaults to the song's key when songId is given.",
             "type": "string"
           },
           "maxChromaticRatio": {
@@ -2628,6 +2628,14 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "voicingStyle": {
+            "description": "Chord-fidelity mode: 'strict' (default, root-position exact match) or 'jazz' (also accepts 4+-voice Bill Evans Type A/B rootless guide-tone grips and 5-voice So What / Lydian quartals).",
+            "type": "string",
+            "enum": [
+              "strict",
+              "jazz"
+            ]
           }
         },
         "required": [

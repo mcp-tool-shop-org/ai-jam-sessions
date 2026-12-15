@@ -171,13 +171,29 @@ const CHORD_TEMPLATES: ChordTemplate[] = [
   { name: "9", intervals: [0, 4, 7, 10, 2] },
   { name: "maj9", intervals: [0, 4, 7, 11, 2] },
   { name: "m9", intervals: [0, 3, 7, 10, 2] },
+  // Bass-exact 5-note modern jazz extensions & alterations (2026-12-14, dogfood-jazz-sessions):
+  //   • 13      — dominant 13th (1, 3, 5, b7, 13)
+  //   • maj7#11 — Lydian major 7th (#11)
+  //   • 7b9     — dominant flat-9
+  //   • 7#9     — dominant sharp-9
+  //   • 7alt    — altered dominant (1, 3, #5/b13, b7, b9)
+  //   • m11     — minor 11th / 5-voice Bill Evans "So What" quartal ([0, 5, 10, 3, 7])
+  { name: "13", intervals: [0, 4, 7, 10, 9] },
+  { name: "maj7#11", intervals: [0, 4, 7, 11, 6] },
+  { name: "7b9", intervals: [0, 4, 7, 10, 1] },
+  { name: "7#9", intervals: [0, 4, 7, 10, 3] },
+  { name: "7alt", intervals: [0, 4, 8, 10, 1] },
+  { name: "m11", intervals: [0, 3, 7, 10, 5] },
 ];
 
-/** The bass-aware additions (2026-07-22). They compete only in the EXACT-match
- *  tier below, never in the legacy best-effort fallback, so an inexact set (a
- *  texture, or a partial voicing) keeps the label the pre-bass-aware engine gave
- *  it. This bounds the library regression to measures that spell one exact chord. */
-const EXTENDED_QUALITIES = new Set(["6", "m6", "dim7", "9", "maj9", "m9"]);
+/** The bass-aware additions (2026-07-22 + 2026-12-14 jazz extensions). They compete
+ *  only in the EXACT-match tier below, never in the legacy best-effort fallback, so
+ *  an inexact set (a texture, or a partial voicing) keeps the label the pre-bass-aware
+ *  engine gave it. This bounds the library regression to measures that spell one exact chord. */
+const EXTENDED_QUALITIES = new Set([
+  "6", "m6", "dim7", "9", "maj9", "m9",
+  "13", "maj7#11", "7b9", "7#9", "7alt", "m11",
+]);
 
 /**
  * Best-effort chord inference from a set of pitch classes, in two tiers:
