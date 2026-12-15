@@ -19,7 +19,18 @@ const SUFFIX_ALIAS: Record<string, string> = {
   M7: "maj7",
   "Δ": "maj7",
   "Δ7": "maj7",
+  "maj7(#11)": "maj7#11",
+  "M7#11": "maj7#11",
+  "Δ7#11": "maj7#11",
   min7: "m7",
+  "-7": "m7",
+  min9: "m9",
+  "-9": "m9",
+  min11: "m11",
+  "-11": "m11",
+  "7(b9)": "7b9",
+  "7(#9)": "7#9",
+  alt: "7alt",
   "ø7": "m7b5",
   "ø": "m7b5",
   "+": "aug",
@@ -29,9 +40,12 @@ const SUFFIX_ALIAS: Record<string, string> = {
 };
 
 /** Qualities carrying a minor third (for the MIREX maj/min mapping). */
-const MINOR_THIRD = new Set(["m", "m7", "m7b5", "dim", "dim7", "m6", "m9", "madd9"]);
+const MINOR_THIRD = new Set(["m", "m7", "m7b5", "dim", "dim7", "m6", "m9", "m11", "madd9"]);
 /** Qualities carrying a major third. */
-const MAJOR_THIRD = new Set(["maj", "7", "maj7", "6", "9", "maj9", "add9", "aug"]);
+const MAJOR_THIRD = new Set([
+  "maj", "7", "maj7", "6", "9", "maj9", "add9", "aug",
+  "13", "maj7#11", "7b9", "7#9", "7alt",
+]);
 
 export interface ParsedLabel {
   /** Root pitch class 0-11. */

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-14
+
+### Added — extended jazz chord engine, modal key parser, and Bill Evans quartal/rootless `verify_harmony` mode
+- **Bass-exact 5-note jazz chord templates & lead-sheet aliases (`src/songs/jam.ts`, `src/maker/verify-harmony.ts`, `src/maker/voicer.ts`, `src/analysis/symbols.ts`):** Expanded `CHORD_TEMPLATES` (`EXTENDED_QUALITIES`), `SUFFIX_INTERVALS`, `voiceChord` (`24 canonical qualities × 12 roots = 288` round-trip verified chords), and `parseChordLabel` / `majMinClass` with `13`, `maj7#11`, `7b9`, `7#9`, `7alt`, and `m11` (recognizing 5-voice Bill Evans *So What* quartals `[0, 5, 10, 3, 7]` in root position, plus Debussy *Arabesque No. 1* mm. 10/80 `F#m11` and Joplin *Peacherine Rag* m. 85 `C#7b9` in the adjudicated Gate-2 snapshot) alongside jazz lead-sheet aliases (`maj7(#11)`, `M7#11`, `Δ7#11`, `7(b9)`, `7(#9)`, `alt`, `min9`, `min11`, `-7`, `-9`, `-11`).
+- **Opt-in `voicingStyle: "jazz"` comping verification & modal keys (`src/maker/verify-harmony.ts`, `src/mcp-server.ts`, `src/index.ts`):** Added `matchesJazzCompingVoicing` and `voicingStyle?: "strict" | "jazz"` (default `"strict"` so existing E-R benchmarks stay unchanged) on `verifyHarmony` and the `verify_harmony` MCP tool, confirming 4+-voice Bill Evans Type A/B rootless guide-tone glides (`Gm9 -> C13 -> Ebmaj7#11 -> D7alt`), 5-voice *So What* / Lydian quartals, and Crescent City minor-plagal church glides (`Bb13 -> Bbm6 -> Fmaj9`) while rejecting bare 3-note triads, missing guide tones, and natural-`11` avoid clashes. Extended `keyToPitchClasses` to parse modal key signatures (`ionian`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `aeolian`, `locrian`), re-exported `voiceChord` and `renderReharmonization` from `@mcptoolshop/ai-jam-sessions`, and refreshed `src/dataset/tool-schemas.json`.
+
 ## [2.11.1] - 2026-12-14
 
 ### Fixed — unified 9 playback engines, scoring alignment, song-ID aliases, and voice/Kokoro preflight

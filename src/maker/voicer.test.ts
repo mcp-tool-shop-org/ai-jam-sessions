@@ -18,6 +18,8 @@ const SUFFIXES = [
   // pitch-class set under a rootless engine; the round-trip proves the bass
   // tie-break + longest-match settle them for voiceChord's root-position output.
   "6", "m6", "dim7", "9", "maj9", "m9",
+  // Modern jazz extensions, altered dominants, and 5-voice So What quartal (2026-12-14):
+  "13", "maj7#11", "7b9", "7#9", "7alt", "m11",
 ];
 const ROOTS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
@@ -48,9 +50,9 @@ describe("voiceChord — the fidelity guarantee", () => {
   });
 
   it("returns null for a symbol outside the verifier vocabulary", () => {
-    expect(voiceChord("C13")).toBeNull(); // no 13th template
-    expect(voiceChord("C11")).toBeNull(); // no 11th template
-    expect(voiceChord("C7b9")).toBeNull(); // altered dominants unsupported
+    expect(voiceChord("C13#11")).toBeNull(); // compound 13#11 outside template set
+    expect(voiceChord("C11")).toBeNull(); // dominant 11th unsupported
+    expect(voiceChord("Cmaj13")).toBeNull(); // maj13 unsupported
     expect(voiceChord("H7")).toBeNull(); // H is not a note name
     expect(voiceChord("")).toBeNull();
   });
@@ -72,7 +74,11 @@ describe("voiceChord — the fidelity guarantee", () => {
   it("voices notation-alias chords the base model emits (M7/ø/min7/Δ/+/°/7sus4)", () => {
     for (const [alias, canonical] of [
       ["CM7", "Cmaj7"], ["Cø7", "Cm7b5"], ["Dø", "Dm7b5"],
-      ["Cmin7", "Cm7"], ["CΔ7", "Cmaj7"], ["CΔ", "Cmaj7"],
+      ["Cmin7", "Cm7"], ["Cmin9", "Cm9"], ["Cmin11", "Cm11"],
+      ["C-7", "Cm7"], ["C-9", "Cm9"], ["C-11", "Cm11"],
+      ["CΔ7", "Cmaj7"], ["CΔ", "Cmaj7"],
+      ["Fmaj7(#11)", "Fmaj7#11"], ["FM7#11", "Fmaj7#11"], ["FΔ7#11", "Fmaj7#11"],
+      ["D7(b9)", "D7b9"], ["D7(#9)", "D7#9"], ["Dalt", "D7alt"],
       ["C+", "Caug"], ["C°", "Cdim"], ["C°7", "Cdim7"], ["G7sus4", "Gsus4"],
     ] as const) {
       expect(voiceChord(alias), `voiceChord null for ${alias}`).toBe(voiceChord(canonical));
@@ -115,7 +121,7 @@ describe("renderReharmonization", () => {
   it("drops out-of-vocabulary chords rather than emitting an unconfirmable voicing", () => {
     const rendered = renderReharmonization([
       { measure: 1, intendedChord: "Am7" },
-      { measure: 2, intendedChord: "C13" }, // out of vocab (no 13th template) → dropped
+      { measure: 2, intendedChord: "C13#11" }, // out of vocab → dropped
     ]);
     expect(rendered.map((r) => r.measure)).toEqual([1]);
   });

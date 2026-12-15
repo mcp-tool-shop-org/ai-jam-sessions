@@ -60,14 +60,24 @@ export interface ReharmonizedMeasure {
   voicing: string;
 }
 
+export type VoicingStyle = "strict" | "jazz";
+
 export interface VerifyHarmonyOptions {
-  /** Key for the membership check, e.g. "A minor", "Bb major". Optional. */
+  /** Key for the membership check, e.g. "A minor", "Bb major", "D dorian". Optional. */
   key?: string;
   /**
    * Maximum fraction of melody notes allowed to be chromatic (neither chord
    * tone nor named tension) before consonance fails. Default 0.2.
    */
   maxChromaticRatio?: number;
+  /**
+   * Chord-fidelity rule:
+   *   - "strict" (default): root-position exact pitch-class match via inferChord.
+   *   - "jazz": also accepts 4+-voice Bill Evans Type A/B rootless guide-tone grips
+   *     and 5-voice "So What" / Lydian quartal comping voicings that spell the
+   *     intended chord's defining guide tones without avoid-note clashes.
+   */
+  voicingStyle?: VoicingStyle;
 }
 
 // ─── Verdict types ───────────────────────────────────────────────────────────
@@ -184,6 +194,14 @@ const SUFFIX_INTERVALS: Record<string, number[]> = {
   "9": [0, 4, 7, 10, 2],
   maj9: [0, 4, 7, 11, 2],
   m9: [0, 3, 7, 10, 2],
+  // Modern jazz 5-note extensions & altered dominants (2026-12-14, dogfood-jazz-sessions),
+  // kept in lockstep with CHORD_TEMPLATES / EXTENDED_QUALITIES in songs/jam.ts:
+  "13": [0, 4, 7, 10, 9],
+  "maj7#11": [0, 4, 7, 11, 6],
+  "7b9": [0, 4, 7, 10, 1],
+  "7#9": [0, 4, 7, 10, 3],
+  "7alt": [0, 4, 8, 10, 1],
+  m11: [0, 3, 7, 10, 5],
   // Notation aliases for symbols the base model actually emits (measured). Each
   // maps onto an EXISTING quality's intervals, so inferChord still emits the
   // canonical name and chordSymbolsEquivalent bridges the two:
@@ -194,8 +212,19 @@ const SUFFIX_INTERVALS: Record<string, number[]> = {
   "ø7": [0, 3, 6, 10],
   "ø": [0, 3, 6, 10],
   min7: [0, 3, 7, 10],
+  min9: [0, 3, 7, 10, 2],
+  min11: [0, 3, 7, 10, 5],
+  "-7": [0, 3, 7, 10],
+  "-9": [0, 3, 7, 10, 2],
+  "-11": [0, 3, 7, 10, 5],
   "Δ": [0, 4, 7, 11],
   "Δ7": [0, 4, 7, 11],
+  "maj7(#11)": [0, 4, 7, 11, 6],
+  "M7#11": [0, 4, 7, 11, 6],
+  "Δ7#11": [0, 4, 7, 11, 6],
+  "7(b9)": [0, 4, 7, 10, 1],
+  "7(#9)": [0, 4, 7, 10, 3],
+  alt: [0, 4, 8, 10, 1],
   "+": [0, 4, 8],
   "°": [0, 3, 6],
   "°7": [0, 3, 6, 9],
@@ -281,25 +310,115 @@ function handStringToMidis(
   return midis;
 }
 
+/**
+ * Check whether a piano/guitar comping voicing realizes an intended jazz chord
+ * using Mark Levine guide-tone & avoid-note rules (Bill Evans Type A/B 4-voice
+ * rootless grips, 5-voice "So What" / Lydian quartals, and shell+extension grips).
+ *
+ * Rootless grips must contain at least 4 distinct pitch classes so a bare 3-note
+ * triad on the 3rd (e.g. C-E-G over Am7) is not misread as a rootless seventh chord.
+ */
+export function matchesJazzCompingVoicing(
+  intended: ParsedChordSymbol,
+  voicingMidis: number[],
+): boolean {
+  const uniquePcs = [...new Set(voicingMidis.map((m) => ((m % 12) + 12) % 12))];
+  if (uniquePcs.length < 3) return false;
+
+  const rel = new Set(uniquePcs.map((pc) => (pc - intended.rootPc + 12) % 12));
+  if (!rel.has(0) && uniquePcs.length < 4) return false;
+
+  const intendedSet = new Set(intended.intervals);
+  const allIn = (allowed: number[]) => {
+    const allow = new Set(allowed);
+    for (const iv of rel) {
+      if (!allow.has(iv)) return false;
+    }
+    return true;
+  };
+
+  // Half-diminished (m7b5): requires b3, b5, b7
+  if (intendedSet.has(3) && intendedSet.has(6) && intendedSet.has(10)) {
+    return rel.has(3) && rel.has(6) && rel.has(10) && allIn([0, 2, 3, 5, 6, 8, 10]);
+  }
+  // Diminished / dim7
+  if (intendedSet.has(3) && intendedSet.has(6)) {
+    if (intendedSet.has(9) && !rel.has(9)) return false;
+    return rel.has(3) && rel.has(6) && allIn([0, 2, 3, 5, 6, 8, 9, 11]);
+  }
+  // Minor family (m, m6, m7, m9, m11, madd9) — includes Bill Evans "So What" quartals
+  if (intendedSet.has(3)) {
+    if (!rel.has(3)) return false;
+    if (intendedSet.has(10) && !rel.has(10)) return false;
+    if (intendedSet.has(9) && !intendedSet.has(10) && !rel.has(9)) return false;
+    return allIn([0, 2, 3, 5, 7, 9, 10]);
+  }
+  // Dominant 7th & altered dominants (7, 9, 13, 7b9, 7#9, 7alt)
+  if (intendedSet.has(4) && intendedSet.has(10)) {
+    if (!rel.has(4) || !rel.has(10)) return false;
+    const isAltered = intendedSet.has(1) || intendedSet.has(3) || intendedSet.has(8);
+    if (isAltered) {
+      const hasAlteration = rel.has(1) || rel.has(3) || rel.has(6) || rel.has(8);
+      return hasAlteration && allIn([0, 1, 3, 4, 6, 7, 8, 9, 10]);
+    }
+    if (intendedSet.has(9) && !rel.has(9)) return false;
+    return allIn([0, 2, 4, 6, 7, 9, 10]);
+  }
+  // Major / Lydian / Augmented family (maj, 6, add9, maj7, maj9, maj7#11, aug)
+  if (intendedSet.has(4)) {
+    if (!rel.has(4)) return false;
+    if (intendedSet.has(8)) {
+      return rel.has(8) && allIn([0, 2, 4, 8, 11]);
+    }
+    if (intendedSet.has(6) && !rel.has(6)) return false;
+    if (intendedSet.has(11) && !(rel.has(11) || (rel.has(0) && rel.has(2)))) return false;
+    if (intendedSet.has(9) && !intendedSet.has(11) && !rel.has(9)) return false;
+    return allIn([0, 2, 4, 6, 7, 9, 11]);
+  }
+  // Suspended (sus4, 7sus4, sus2)
+  if (intendedSet.has(5)) {
+    return rel.has(5) && allIn([0, 2, 5, 7, 9, 10]);
+  }
+  if (intendedSet.has(2)) {
+    return rel.has(2) && allIn([0, 2, 5, 7, 9, 10]);
+  }
+  return false;
+}
+
 // ─── Key parsing ─────────────────────────────────────────────────────────────
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const NATURAL_MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+const MODAL_SCALES: Record<string, number[]> = {
+  ionian: [0, 2, 4, 5, 7, 9, 11],
+  dorian: [0, 2, 3, 5, 7, 9, 10],
+  phrygian: [0, 1, 3, 5, 7, 8, 10],
+  lydian: [0, 2, 4, 6, 7, 9, 11],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10],
+  aeolian: [0, 2, 3, 5, 7, 8, 10],
+  locrian: [0, 1, 3, 5, 6, 8, 10],
+};
 
 /**
- * Parse "A minor" / "Bb major" into the set of diatonic pitch classes.
+ * Parse "A minor" / "Bb major" / "D dorian" into the set of diatonic pitch classes.
  * Minor keys include the raised 7th (leading tone) as idiomatic.
  */
 export function keyToPitchClasses(key: string): Set<number> | null {
-  const match = /^([A-G])(#|b)?\s+(major|minor)$/i.exec(key.trim());
+  const match = /^([A-G])(#|b)?\s+(major|minor|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian)$/i.exec(key.trim());
   if (!match) return null;
   const [, letter, accidental, mode] = match;
   let tonic = LETTER_PC[letter.toUpperCase()];
   if (accidental === "#") tonic = (tonic + 1) % 12;
   if (accidental === "b") tonic = (tonic + 11) % 12;
-  const scale = mode.toLowerCase() === "major" ? MAJOR_SCALE : NATURAL_MINOR_SCALE;
+  const modeLower = mode.toLowerCase();
+  const scale =
+    modeLower === "major"
+      ? MAJOR_SCALE
+      : modeLower === "minor"
+        ? NATURAL_MINOR_SCALE
+        : MODAL_SCALES[modeLower];
   const pcs = new Set(scale.map((iv) => (tonic + iv) % 12));
-  if (mode.toLowerCase() === "minor") pcs.add((tonic + 11) % 12); // raised 7th
+  if (modeLower === "minor") pcs.add((tonic + 11) % 12); // raised 7th
   return pcs;
 }
 
@@ -330,15 +449,22 @@ export function verifyHarmony(
   }
 
   // ── ① chord fidelity ──
+  const voicingStyle = options.voicingStyle ?? "strict";
   const fidelityPerMeasure: ChordFidelityMeasure[] = [];
   for (const r of reharmonization) {
     const detected = inferChord(r.voicing);
-    const match = chordSymbolsEquivalent(r.intendedChord, detected);
-    if (!parseChordSymbol(r.intendedChord)) {
+    const parsedIntended = parseChordSymbol(r.intendedChord);
+    let match = chordSymbolsEquivalent(r.intendedChord, detected);
+    if (!match && voicingStyle === "jazz" && parsedIntended) {
+      const voicingParseWarnings: ParseWarning[] = [];
+      const voicingMidis = handStringToMidis(r.voicing, r.measure, "left", voicingParseWarnings);
+      match = matchesJazzCompingVoicing(parsedIntended, voicingMidis);
+    }
+    if (!parsedIntended) {
       warnings.push(
         `m${r.measure}: intended chord "${r.intendedChord}" is outside the verifier vocabulary ` +
-          `(supported suffixes: maj, m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2, add9, madd9, 6, m6, dim7, 9, maj9, m9; ` +
-          `aliases M7=maj7, ø7/ø=m7b5, min7=m7, Δ/Δ7=maj7, +=aug, °=dim, °7=dim7, 7sus4=sus4; ` +
+          `(supported suffixes: maj, m, 7, maj7, m7, dim, m7b5, aug, sus4, sus2, add9, madd9, 6, m6, dim7, 9, maj9, m9, 13, maj7#11, 7b9, 7#9, 7alt, m11; ` +
+          `aliases M7=maj7, ø7/ø=m7b5, min7/-7=m7, min9/-9=m9, min11/-11=m11, Δ/Δ7=maj7, maj7(#11)/M7#11/Δ7#11=maj7#11, 7(b9)=7b9, 7(#9)=7#9, alt=7alt, +=aug, °=dim, °7=dim7, 7sus4=sus4; ` +
           `slash chords like C/E are read as their base chord) — cannot be confirmed`,
       );
     }

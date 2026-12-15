@@ -15,6 +15,9 @@ describe("parseChordLabel", () => {
     expect(parseChordLabel("Cmin")).toEqual({ rootPc: 0, quality: "m" });
     expect(parseChordLabel("CM7")).toEqual({ rootPc: 0, quality: "maj7" });
     expect(parseChordLabel("C°7")).toEqual({ rootPc: 0, quality: "dim7" });
+    expect(parseChordLabel("Fmaj7(#11)")).toEqual({ rootPc: 5, quality: "maj7#11" });
+    expect(parseChordLabel("Dalt")).toEqual({ rootPc: 2, quality: "7alt" });
+    expect(parseChordLabel("G-9")).toEqual({ rootPc: 7, quality: "m9" });
   });
   it("returns null for no-chord / unparseable", () => {
     expect(parseChordLabel("N/C")).toBeNull();
@@ -28,7 +31,11 @@ describe("majMinClass", () => {
   it("maps by the third", () => {
     expect(majMinClass("maj")).toBe("maj");
     expect(majMinClass("7")).toBe("maj");
+    expect(majMinClass("13")).toBe("maj");
+    expect(majMinClass("maj7#11")).toBe("maj");
+    expect(majMinClass("7alt")).toBe("maj");
     expect(majMinClass("m")).toBe("min");
+    expect(majMinClass("m11")).toBe("min");
     expect(majMinClass("dim")).toBe("min");
     expect(majMinClass("m7b5")).toBe("min");
     expect(majMinClass("sus4")).toBe("other");
