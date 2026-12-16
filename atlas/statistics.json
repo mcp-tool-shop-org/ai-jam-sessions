@@ -1267,7 +1267,7 @@
       },
       {
         "commits": 38,
-        "lines": 70577,
+        "lines": 70550,
         "path": "atlas/statistics.json"
       },
       {
@@ -6647,7 +6647,7 @@
       },
       {
         "commits": 1,
-        "lines": 59,
+        "lines": 57,
         "path": "docs/soul-vocal-prosody-playbook.md"
       },
       {
@@ -15971,9 +15971,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-16T06:01:54.002Z",
+  "generatedAt": "2026-12-16T10:00:28.421Z",
   "generatedFrom": {
-    "commit": "724edbd94f2d5091bf19543652b8dfac1585573a"
+    "commit": "a42fdea3442a207b3df533e33d9a9ea7f1d0628f"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16338,8 +16338,8 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-15T13:49:47-05:00",
-    "inScopeFiles": 3123,
+    "headDate": "2026-12-16T01:16:31-05:00",
+    "inScopeFiles": 3125,
     "pinnedStart": null,
     "priorFloor": "fallen",
     "qualifyingCommits": 671,
@@ -16347,7 +16347,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-18T18:49:47.000Z",
+    "since": "2026-06-19T06:16:31.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

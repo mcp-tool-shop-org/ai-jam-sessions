@@ -37,17 +37,17 @@ The server uses stdio transport only (no HTTP).
 
 ## Claude Code setup
 
-For Claude Code, the same configuration applies. Add it to your MCP server settings and all 56 tools and 4 prompt templates become available in your coding session.
+For Claude Code, the same configuration applies. Add it to your MCP server settings and all 58 tools and 4 prompt templates become available in your coding session.
 
 ## Progressive discovery with Tool Compass (v2.6+)
 
-If you run AI Jam Sessions alongside sibling MCP servers (`@mcptoolshop/voice-soundboard-mcp`, `@mcptoolshop/sensor-humor`, `ollama-intern-mcp`) or want to avoid loading all 56 tool schemas on every prompt turn, generate a [`tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) semantic gateway config:
+If you run AI Jam Sessions alongside sibling MCP servers (`@mcptoolshop/voice-soundboard-mcp`, `@mcptoolshop/sensor-humor`, `ollama-intern-mcp`) or want to avoid loading all 58 tool schemas on every prompt turn, generate a [`tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) semantic gateway config:
 
 ```bash
 # Multi-server jam-studio bundle (jam + voice + humor + intern)
 ai-jam-sessions compass --out compass_config.json --client claude
 
-# Solo 56-tool gateway using local Intel NPU embeddings (127.0.0.1:11491) or zero-daemon hash embeddings
+# Solo 58-tool gateway using local Intel NPU embeddings (127.0.0.1:11491) or zero-daemon hash embeddings
 ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json --client antigravity
 ai-jam-sessions compass --mode solo --embedder hash --out compass_config.json --client vscode
 ```

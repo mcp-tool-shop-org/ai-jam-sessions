@@ -2,7 +2,7 @@
 //
 // Generates `compass_config.json` gateway manifests and MCP client snippets
 // (`claude`, `antigravity`, `cursor`, `vscode`) for routing AI Jam Sessions'
-// 56 MCP tools — either standalone (`solo`) or paired with sibling studio
+// 58 MCP tools — either standalone (`solo`) or paired with sibling studio
 // servers (`jam-studio`: Voice Soundboard, Sensor Humor, Ollama Intern) —
 // through `@mcptoolshop/tool-compass` (`tool-compass >= 2.6.0`).
 //
@@ -89,6 +89,11 @@ export const JAM_COMPASS_KEYWORDS: readonly string[] = [
   "balance",
   "ensemble",
   "journal",
+  "vocal-critic",
+  "preflight",
+  "intonation",
+  "vibrato",
+  "consonance",
 ];
 
 export interface CompassStdioBackend {
@@ -176,7 +181,7 @@ export interface ParsedCompassCliArgs {
 export const COMPASS_HELP_TEXT = `Usage: ai-jam-sessions compass [options]
 
 Generate a Tool Compass (v2.6+) semantic MCP gateway configuration for
-AI Jam Sessions' 56 tools — standalone (--mode solo) or paired with sibling
+AI Jam Sessions' 58 tools — standalone (--mode solo) or paired with sibling
 studio servers (--mode jam-studio: jam, voice, humor, intern).
 
 Options:
@@ -261,7 +266,7 @@ function buildStudioBackendCatalog(
       default_timeout: 60.0,
       category: "music",
       description:
-        "AI Jam Sessions (56 tools across Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen): piano & guitar synthesis, 109 annotated MIDI songs, SVG piano rolls, interactive HTML guitar tablature, vocal tract & score-clock singing, CQT PNG spectrograms, BS.1770-4 LUFS & loop-seam audio QA, monophonic pitch/onset transcription, ear-graded performance scoring, and live ensemble inspection.",
+        "AI Jam Sessions (58 tools across Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen): piano & guitar synthesis, 109 annotated MIDI songs, SVG piano rolls, interactive HTML guitar tablature, vocal tract & score-clock singing, 5-pillar vocal craft critic & pre-GPU melodic preflight, CQT PNG spectrograms, BS.1770-4 LUFS & loop-seam audio QA, monophonic pitch/onset transcription, ear-graded performance scoring, and live ensemble inspection.",
       keywords: [...JAM_COMPASS_KEYWORDS],
     },
     voice: {

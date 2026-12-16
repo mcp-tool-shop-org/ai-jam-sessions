@@ -1,13 +1,13 @@
 ---
 title: MCP tools reference
-description: All 56 MCP tools and 4 prompt templates organized by category — Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.
+description: All 58 MCP tools and 4 prompt templates organized by category — Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.
 sidebar:
   order: 4
 ---
 
-AI Jam Sessions exposes 56 tools and 4 prompt templates through the Model Context Protocol, organized into eight categories.
+AI Jam Sessions exposes 58 tools and 4 prompt templates through the Model Context Protocol, organized into eight categories.
 
-> **Progressive discovery (`tool-compass` v2.6+):** When running multiple MCP servers together (or driving smaller local models), run `ai-jam-sessions compass --out compass_config.json --client claude` to route all 56 tools — plus optional Voice Soundboard, Sensor Humor, and Ollama Intern backends — behind `@mcptoolshop/tool-compass` (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop schema inlining and native SVG/PNG `ImageContent` passthrough.
+> **Progressive discovery (`tool-compass` v2.6+):** When running multiple MCP servers together (or driving smaller local models), run `ai-jam-sessions compass --out compass_config.json --client claude` to route all 58 tools — plus optional Voice Soundboard, Sensor Humor, and Ollama Intern backends — behind `@mcptoolshop/tool-compass` (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop schema inlining and native SVG/PNG `ImageContent` passthrough.
 
 ## Learn (10 tools)
 
@@ -109,7 +109,7 @@ Tools for evaluating performances and annotation quality.
 | `score_performance` | Score a MIDI play-along against a library song — pitch accuracy, timing, completeness, with graded feedback and practice suggestions |
 | `score_annotation` | Score annotation quality across 5 dimensions — completeness, depth, specificity, teaching value, and musical vocabulary |
 
-## Listen (7 tools)
+## Listen (9 tools)
 
 Tools for measuring recorded audio. Monophonic: they follow one line at a time, so a chord or a
 full mix produces confident nonsense. Every number comes from signal processing, never from a model
@@ -123,6 +123,8 @@ reading a picture. See [Listening](/ai-jam-sessions/handbook/listening/) for the
 | `view_spectrogram` | See the sound (up to 600 s with header-derived byte cap and 1 GiB unreadable-header fallback; overridable via `AJS_AUDIO_MAX_DURATION_SEC` and `AJS_AUDIO_MAX_FILE_BYTES`) — a constant-Q spectrogram with a piano-keyboard axis, optionally overlaid with the intended notes. Blind by default, so you read the audio before the score |
 | `check_loop_seam` | Judge a looping render (up to 600 s with header-derived byte cap and 1 GiB unreadable-header fallback; overridable via `AJS_AUDIO_MAX_DURATION_SEC` and `AJS_AUDIO_MAX_FILE_BYTES`) where it wraps back to its start: the extrapolated waveform step, burst energy at the join, and the level shift across it. |
 | `compare_balance` | Compare a render's tonal balance against a reference that is known to be right (both up to 600 s with header-derived byte cap and 1 GiB unreadable-header fallback; overridable via `AJS_AUDIO_MAX_DURATION_SEC` and `AJS_AUDIO_MAX_FILE_BYTES`), band by band in dB, with the change in brightness and tilt. Loudness cancels out. |
+| `vocal_score_preflight` | Pre-GPU melodic singability, phrasing, and harmony gate on a drafted vocal score JSON — catches cramped syllable density (`> 8.4`/phrase), flat rhythmic contrast, sub-250 ms melisma splits, singer sweet-spot strain, breath crunches, vocal deserts, and dissonant 2-part harmony intervals before synthesis. |
+| `vocal_critic_audit` | 5-pillar Zero-Bias-Subtraction Vocal Craft Critic on a rendered vocal WAV (and optional backing WAV + score JSON) — measures uncorrected `A4 = 440 Hz` pitch truth, 36-bin/octave CQT backing consonance + Krumhansl-Schmuckler major/minor detection, horizontal vibrato ribbons vs jagged EKG flow, `2–7 kHz` metallic flatness, and writes a Visual Pitch-vs-Harmony SVG autopsy sheet. |
 | `ensemble_now` | Ask what every instrument is playing RIGHT NOW, mid-performance — held notes per instrument, how long each has been held, and the combined chord. Notes come from what was SENT, so they are exact rather than estimated; any acoustic reading beside them is verification. See [The live ensemble](/ai-jam-sessions/handbook/live-ensemble/) |
 
 ## MCP Prompts (4 templates)

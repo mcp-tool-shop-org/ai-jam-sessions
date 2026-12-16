@@ -176,6 +176,11 @@ import {
   SEAM_STEP_CLICK_RISK,
   SEAM_LEVEL_STEP_DB,
   type DecodedAudio,
+  auditVocalScorePreflight,
+  auditVocalPerformance,
+  formatVocalPreflightReport,
+  formatVocalCriticReport,
+  type VocalScoreInput,
 } from "./audio/index.js";
 import { deflateSync } from "node:zlib";
 import { scoreAnnotation, formatAnnotationScore } from "./annotation-scorer.js";
@@ -413,6 +418,7 @@ const TOOL_HINTS: Record<string, ToolHints> = {
   transcribe_audio: RO,      // reads a local WAV + DSP
   check_loop_seam: RO,       // reads a local WAV + DSP
   compare_balance: RO,       // reads two local WAVs + DSP
+  vocal_score_preflight: RO, // pure in-memory pre-GPU melodic singability & harmony gate
   ensemble_now: RO,          // reads the in-memory live-ensemble snapshot; getSharedAudioContext is a pure getter
   list_keyboards: RO,
   get_keyboard_config: RO,
@@ -460,6 +466,7 @@ const TOOL_HINTS: Record<string, ToolHints> = {
   view_scored_piano_roll: { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // fixed-name temp SVG
   view_spectrogram:       { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }, // unique-name temp PNG each call
   view_guitar_tab:        { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false }, // fixed-name temp HTML
+  vocal_critic_audit:     { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }, // reads WAV(s), writes unique-name temp Visual Pitch-vs-Harmony SVG
 
   // ── Scorers that set the shared lastScoredTake pointer (so NOT read-only) ─
   score_performance: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, // reads a local .mid, sets lastScoredTake
@@ -3902,6 +3909,191 @@ async ({ path, reference_path }: { path: string; reference_path: string }) => {
   ];
   return { content: [{ type: "text" as const, text: lines.join("\n") }] };
 },
+);
+
+const zVocalScoreNote = z.object({
+  text: z.string().optional(),
+  pitch: z.number().describe("MIDI pitch (0 = rest)"),
+  duration: z.number().optional().describe("Note duration in seconds"),
+  duration_sec: z.number().optional().describe("Alternate duration field in seconds"),
+  start_sec: z.number().optional().describe("Optional explicit note onset in seconds"),
+  note_type: z.number().int().optional().describe("2 = regular syllable, 3 = melisma/slur continuation"),
+});
+
+const zVocalScoreChord = z.object({
+  name: z.string().optional().describe("Jazz/pop chord symbol (e.g. 'Dm9', 'Fmaj9', 'Bbm6', 'C13sus4')"),
+  chord: z.string().optional(),
+  symbol: z.string().optional(),
+  start_sec: z.number().describe("Chord onset in seconds"),
+  end_sec: z.number().optional().describe("Chord end time in seconds"),
+  duration_sec: z.number().optional().describe("Chord duration in seconds if end_sec omitted"),
+  pitches: z.array(z.number()).optional().describe("Optional explicit MIDI pitches in the chord voicing"),
+  midi_pitches: z.array(z.number()).optional(),
+});
+
+const zVocalScorePhrase = z.object({
+  pid: z.string().optional(),
+  singer: z.string().optional(),
+  role: z.string().optional(),
+  harmony_of: z.string().optional(),
+  start_sec: z.number().optional(),
+  end_sec: z.number().optional(),
+  lyrics: z.string().optional(),
+  sembridge_notes: z.array(zVocalScoreNote).optional(),
+  notes: z.array(zVocalScoreNote).optional(),
+});
+
+const zVocalScoreInput = z.object({
+  title: z.string().optional(),
+  key: z.string().optional(),
+  voice: z.string().optional(),
+  total_sec: z.number().optional(),
+  spoken_pickup: z.object({ duration_sec: z.number().optional() }).optional(),
+  chords: z.array(zVocalScoreChord).optional().describe("Optional timed chord progression for pre-GPU minor-2nd melody-vs-chord clash detection"),
+  phrases: z.array(zVocalScorePhrase),
+});
+
+registerTool(
+  "vocal_score_preflight",
+  "Pre-GPU melodic singability, phrasing, and harmony gate for a drafted vocal score JSON. Runs in milliseconds before synthesis to catch cramped syllable density (>8.4 notes/phrase -> jagged EKG spikes), flat rhythmic contrast (dur_cv < 0.45), sub-250 ms melisma splits, singer sweet-spot register strain, tight breath crunches, vocal deserts, and dissonant 2-part harmony clashes, emitting actionable fixes.",
+  {
+    score: z.union([zVocalScoreInput, z.string()]).describe("Structured vocal score object (or JSON string) containing `title`, `key`, `total_sec`, and `phrases` with timed notes."),
+  },
+  async ({ score }: { score: VocalScoreInput | string }) => {
+    let parsed: VocalScoreInput;
+    if (typeof score === "string") {
+      try {
+        parsed = zVocalScoreInput.parse(JSON.parse(score));
+      } catch (err) {
+        return {
+          content: [{ type: "text" as const, text: `Invalid vocal score JSON: ${err instanceof Error ? err.message : String(err)}` }],
+          isError: true as const,
+        };
+      }
+    } else {
+      parsed = score;
+    }
+
+    const report = auditVocalScorePreflight(parsed);
+    const md = formatVocalPreflightReport(report);
+    return {
+      content: [
+        { type: "text" as const, text: `${md}\n\n\`\`\`json\n${JSON.stringify(report, null, 2)}\n\`\`\`` },
+      ],
+    };
+  },
+);
+
+registerTool(
+  "vocal_critic_audit",
+  "Run the 5-pillar Zero-Bias-Subtraction Vocal Craft Critic on a rendered vocal WAV (and optional backing WAV + score JSON). Measures uncorrected A4=440 Hz pitch truth (never hides -75c flat Major singing behind bias-subtracted NARPA), 36-bin/octave CQT backing consonance + Krumhansl-Schmuckler major/minor detection, horizontal vibrato ribbons vs jagged EKG spikes (`plateau_frac`, `vibrato_ribbon_std_c`, `ekg_spike_rate`), and 2-7 kHz metallic/phase-vocoder flatness, then writes a Visual Pitch-vs-Harmony SVG autopsy sheet.",
+  {
+    vocal_path: z.string().describe("Absolute path to an uncompressed isolated vocal WAV file."),
+    backing_path: z.string().optional().describe("Optional absolute path to the uncompressed backing/instrumental WAV file for CQT harmonic consonance."),
+    score: z.union([zVocalScoreInput, z.string()]).optional().describe("Optional drafted vocal score object or JSON string for uncorrected A4=440 Hz per-note pitch truth."),
+    singer: z.string().optional().describe("Optional singer filter (e.g. 'solomon' or 'celeste') when auditing one voice in a duet score."),
+    start_sec: z.number().min(0).optional().describe("Optional analysis window start in seconds."),
+    end_sec: z.number().positive().optional().describe("Optional analysis window end in seconds."),
+    assembled_per_pct: z.number().min(0).max(100).optional().describe("Optional externally measured Whisper phoneme error rate (%)."),
+    title: z.string().optional().describe("Optional report and SVG sheet title."),
+    write_svg: z.boolean().optional().describe("Write a Visual Pitch-vs-Harmony SVG autopsy sheet to the OS temp directory (default: true)."),
+  },
+  async ({
+    vocal_path,
+    backing_path,
+    score,
+    singer,
+    start_sec,
+    end_sec,
+    assembled_per_pct,
+    title,
+    write_svg = true,
+  }: {
+    vocal_path: string;
+    backing_path?: string;
+    score?: VocalScoreInput | string;
+    singer?: string;
+    start_sec?: number;
+    end_sec?: number;
+    assembled_per_pct?: number;
+    title?: string;
+    write_svg?: boolean;
+  }) => {
+    const vocLoaded = loadAudioFile(vocal_path);
+    if (!vocLoaded.ok) return vocLoaded.result;
+
+    let backingSamples: Float64Array | undefined;
+    let backingSampleRate: number | undefined;
+    if (backing_path) {
+      const backLoaded = loadAudioFile(backing_path);
+      if (!backLoaded.ok) return backLoaded.result;
+      backingSamples = backLoaded.audio.samples;
+      backingSampleRate = backLoaded.audio.sampleRate;
+    }
+
+    let parsedScore: VocalScoreInput | undefined;
+    if (score !== undefined) {
+      if (typeof score === "string") {
+        try {
+          parsedScore = zVocalScoreInput.parse(JSON.parse(score));
+        } catch (err) {
+          return {
+            content: [{ type: "text" as const, text: `Invalid vocal score JSON: ${err instanceof Error ? err.message : String(err)}` }],
+            isError: true as const,
+          };
+        }
+      } else {
+        parsedScore = score;
+      }
+    }
+
+    const windowSec: [number, number] | undefined =
+      start_sec !== undefined || end_sec !== undefined
+        ? [start_sec ?? 0, end_sec ?? vocLoaded.audio.durationSec]
+        : undefined;
+    if (windowSec && !(windowSec[1] > windowSec[0])) {
+      return {
+        content: [{ type: "text" as const, text: `Invalid analysis window: end_sec (${windowSec[1]}) must exceed start_sec (${windowSec[0]}).` }],
+        isError: true as const,
+      };
+    }
+
+    const report = auditVocalPerformance({
+      vocalSamples: vocLoaded.audio.samples,
+      sampleRate: vocLoaded.audio.sampleRate,
+      backingSamples,
+      backingSampleRate,
+      score: parsedScore,
+      singerFilter: singer,
+      windowSec,
+      assembledPerPct: assembled_per_pct,
+      title,
+      includeSvg: write_svg,
+    });
+
+    let svgPath: string | null = null;
+    if (write_svg && report.svg) {
+      const { tmpdir } = await import("node:os");
+      const { join } = await import("node:path");
+      svgPath = join(tmpdir(), `vocal-critic-${Date.now()}.svg`);
+      try {
+        writeFileSync(svgPath, report.svg, "utf8");
+      } catch (err) {
+        return fsErrorResult(err, `write the vocal-critic SVG for "${vocal_path}"`);
+      }
+    }
+
+    const { svg: _omitSvg, ...jsonSummary } = report;
+    const md = formatVocalCriticReport(report, svgPath);
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `${md}\n\n\`\`\`json\n${JSON.stringify({ ...jsonSummary, visual_svg: svgPath }, null, 2)}\n\`\`\``,
+        },
+      ],
+    };
+  },
 );
 
 // ─── Tool: the live ensemble ───────────────────────────────────────────────
