@@ -351,3 +351,39 @@ export type {
   BuildCompassClientConfigOptions,
   ParsedCompassCliArgs,
 } from "./compass.js";
+
+// Export 5-pillar open-source Eyes + Ears Vocal Craft Critic & Pre-GPU Preflight
+export {
+  SINGER_SWEET_SPOTS,
+  detectKeyModeFromText,
+  auditVocalScorePreflight,
+  extractVocalF010ms,
+  computeUncorrectedPitchTruth,
+  computeBackingConsonanceAndMode,
+  computeFlowAndTimbreTells,
+  scoreFivePillars,
+  renderVocalCriticSvg,
+  auditVocalPerformance,
+  formatVocalPreflightReport,
+  formatVocalCriticReport,
+} from "./audio/vocal-critic.js";
+export type {
+  KeyMode,
+  CriticVerdict,
+  VocalScoreNote,
+  VocalScorePhrase,
+  VocalScoreInput,
+  VocalPreflightIssue,
+  VocalPreflightMetrics,
+  VocalPreflightReport,
+  VocalNoteDetail,
+  UncorrectedPitchMetrics,
+  BackingConsonanceMetrics,
+  FlowTimbreMetrics,
+  OptionalEarMetrics,
+  OptionalClapMetrics,
+  OptionalEyeMetrics,
+  VocalCriticPillars,
+  VocalCriticReport,
+  AuditVocalPerformanceOptions,
+} from "./audio/vocal-critic.js";

@@ -393,13 +393,13 @@ Requires **Node.js 22+** (v2.0.0 raised the floor with `node-web-audio-api` 2.0)
 
 ### Progressive Discovery (`tool-compass` v2.6+)
 
-Exposing all 56 tools at once — or pairing AI Jam Sessions with sibling studio servers ([Voice Soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard), [Sensor Humor](https://github.com/mcp-tool-shop-org/sensor-humor), and [Ollama Intern](https://github.com/mcp-tool-shop-org/ollama-intern-mcp), ~100+ tools combined) — consumes significant prompt schema budget every turn. [`@mcptoolshop/tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) sits in front as a single semantic + keyword gateway (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop inline schemas and native SVG/PNG multimodal passthrough (`view_piano_roll`, `view_scored_piano_roll`, `view_spectrogram`):
+Exposing all 58 tools at once — or pairing AI Jam Sessions with sibling studio servers ([Voice Soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard), [Sensor Humor](https://github.com/mcp-tool-shop-org/sensor-humor), and [Ollama Intern](https://github.com/mcp-tool-shop-org/ollama-intern-mcp), ~100+ tools combined) — consumes significant prompt schema budget every turn. [`@mcptoolshop/tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) sits in front as a single semantic + keyword gateway (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop inline schemas and native SVG/PNG multimodal passthrough (`view_piano_roll`, `view_scored_piano_roll`, `view_spectrogram`):
 
 ```bash
 # Write a 4-server jam-studio gateway config + print your MCP client snippet
 ai-jam-sessions compass --out compass_config.json --client claude
 
-# Or wrap only AI Jam Sessions' 56 tools using Intel NPU embeddings (zero GPU VRAM)
+# Or wrap only AI Jam Sessions' 58 tools using Intel NPU embeddings (zero GPU VRAM)
 ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json --client antigravity
 ```
 
@@ -429,7 +429,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 
 ## MCP Tools
 
-56 tools and 4 prompt templates across eight categories:
+58 tools and 4 prompt templates across eight categories:
 
 ### Learn
 
@@ -541,6 +541,8 @@ a picture.
 | `view_spectrogram` | See the sound — a constant-Q spectrogram on a piano-keyboard axis, optionally overlaid with the intended notes. Blind by default |
 | `check_loop_seam` | Judge where a loop's end wraps back to its start — extrapolated waveform step, burst energy at the join, level shift across it |
 | `compare_balance` | Compare a render's tonal balance against a reference, band by band in dB, with the change in brightness and tilt. Loudness cancels out |
+| `vocal_score_preflight` | Pre-GPU melodic singability &amp; harmony gate — catches cramped syllable density (`> 8.4`/phrase), monotone durations, sub-250 ms melisma splits, singer sweet-spot strain, vocal deserts, and dissonant 2-part harmony intervals before synthesis |
+| `vocal_critic_audit` | 5-pillar Zero-Bias-Subtraction Vocal Craft Critic — uncorrected `A4 = 440 Hz` pitch truth, 36-bin/octave CQT backing consonance + Krumhansl-Schmuckler mode detection, horizontal vibrato ribbon vs EKG flow, `2–7 kHz` metallic flatness, and Visual Pitch-vs-Harmony SVG sheet |
 | `ensemble_now` | What every instrument is playing **right now**, mid-performance. Notes come from what was sent, so they are exact rather than estimated |
 
 Each audio tool reads WAV files up to 600 s, with a byte cap derived from the WAV header and a 1 GiB fallback when the header can't be read (`AJS_AUDIO_MAX_DURATION_SEC`, `AJS_AUDIO_MAX_FILE_BYTES`).

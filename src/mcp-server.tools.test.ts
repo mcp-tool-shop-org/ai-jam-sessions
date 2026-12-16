@@ -1278,3 +1278,102 @@ describe("mcp-server.ts — annotate_song promotes a disposable raw fixture", ()
     }
   }, 30000);
 });
+
+describe("mcp-server.ts — vocal_score_preflight & vocal_critic_audit", () => {
+  it("runs pre-GPU score preflight and zero-bias-subtraction WAV audit with SVG output over MCP", async () => {
+    const iso = await spawnIsolatedServer();
+    const sr = 22050;
+    const totalSec = 3.0;
+    const nTot = Math.round(totalSec * sr);
+    const samples = new Float64Array(nTot);
+    for (let i = 0; i < nTot; i++) {
+      const t = i / sr;
+      if (t >= 0.4 && t <= 2.4) {
+        const f0 = 261.63 * Math.pow(2, (-75 / 1200)); // C4 sung -75c flat!
+        const ph = 2 * Math.PI * f0 * t;
+        samples[i] = 0.4 * (Math.sin(ph) + 0.3 * Math.sin(2 * ph) + 0.15 * Math.sin(3 * ph));
+      }
+    }
+    const pcm = Buffer.alloc(44 + nTot * 2);
+    pcm.write("RIFF", 0);
+    pcm.writeUInt32LE(36 + nTot * 2, 4);
+    pcm.write("WAVEfmt ", 8);
+    pcm.writeUInt32LE(16, 16);
+    pcm.writeUInt16LE(1, 20);
+    pcm.writeUInt16LE(1, 22);
+    pcm.writeUInt32LE(sr, 24);
+    pcm.writeUInt32LE(sr * 2, 28);
+    pcm.writeUInt16LE(2, 32);
+    pcm.writeUInt16LE(16, 34);
+    pcm.write("data", 36);
+    pcm.writeUInt32LE(nTot * 2, 40);
+    for (let i = 0; i < nTot; i++) {
+      pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(samples[i]! * 32767))), 44 + i * 2);
+    }
+    const wavPath = join(iso.tmpHome, "flat_major_take.wav");
+    writeFileSync(wavPath, pcm);
+
+    let generatedSvg: string | null = null;
+    try {
+      const preRes = (await iso.client.callTool({
+        name: "vocal_score_preflight",
+        arguments: {
+          score: {
+            title: "MCP Preflight Check",
+            key: "Dm9",
+            total_sec: 8,
+            phrases: [{
+              pid: "V1",
+              singer: "solomon",
+              role: "solo",
+              start_sec: 0.5,
+              end_sec: 4.9,
+              sembridge_notes: [
+                { text: "stay", pitch: 60, duration: 1.2, note_type: 2 },
+                { text: "where", pitch: 58, duration: 0.25, note_type: 2 },
+                { text: "the", pitch: 55, duration: 0.25, note_type: 2 },
+                { text: "warm", pitch: 62, duration: 1.0, note_type: 2 },
+                { text: "light", pitch: 60, duration: 0.3, note_type: 2 },
+                { text: "falls", pitch: 55, duration: 1.35, note_type: 2 },
+              ],
+            }],
+          },
+        },
+      })) as ToolResult;
+      expect(preRes.isError).not.toBe(true);
+      expect(extractText(preRes)).toContain("**Verdict:** `PASS`");
+
+      const audRes = (await iso.client.callTool({
+        name: "vocal_critic_audit",
+        arguments: {
+          vocal_path: wavPath,
+          score: {
+            title: "Flat C Major Check",
+            key: "C Major",
+            total_sec: 3.0,
+            phrases: [{
+              pid: "P1",
+              singer: "solomon",
+              role: "solo",
+              start_sec: 0.4,
+              end_sec: 2.4,
+              sembridge_notes: [{ text: "bright", pitch: 60, duration: 2.0, note_type: 2 }],
+            }],
+          },
+        },
+      })) as ToolResult;
+      expect(audRes.isError).not.toBe(true);
+      const audText = extractText(audRes);
+      expect(audText).toContain("**Verdict:** `FAIL`");
+      expect(audText).toContain("MAJOR_OUT_OF_TUNE");
+      const m = audText.match(/"visual_svg":\s*"([^"]+)"/);
+      expect(m).not.toBeNull();
+      generatedSvg = m![1]!.replace(/\\\\/g, "\\");
+      expect(existsSync(generatedSvg)).toBe(true);
+      expect(readFileSync(generatedSvg, "utf8")).toContain("<polyline");
+    } finally {
+      await iso.close();
+      if (generatedSvg) rmSync(generatedSvg, { force: true });
+    }
+  }, 30000);
+});
