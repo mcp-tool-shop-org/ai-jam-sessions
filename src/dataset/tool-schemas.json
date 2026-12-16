@@ -1,8 +1,8 @@
 {
   "server_name": "ai-jam-sessions",
   "derived_from": "dist/mcp-server.js via MCP tools/list",
-  "derived_at": "2026-12-15T02:30:05.969Z",
-  "tool_count": 56,
+  "derived_at": "2026-12-16T10:11:10.159Z",
+  "tool_count": 58,
   "tools": [
     {
       "name": "add_section",
@@ -2785,6 +2785,326 @@
         },
         "required": [
           "path"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "vocal_critic_audit",
+      "description": "Run the 5-pillar Zero-Bias-Subtraction Vocal Craft Critic on a rendered vocal WAV (and optional backing WAV + score JSON). Measures uncorrected A4=440 Hz pitch truth (never hides -75c flat Major singing behind bias-subtracted NARPA), 36-bin/octave CQT backing consonance + Krumhansl-Schmuckler major/minor detection, horizontal vibrato ribbons vs jagged EKG spikes (`plateau_frac`, `vibrato_ribbon_std_c`, `ekg_spike_rate`), and 2-7 kHz metallic/phase-vocoder flatness, then writes a Visual Pitch-vs-Harmony SVG autopsy sheet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vocal_path": {
+            "type": "string",
+            "description": "Absolute path to an uncompressed isolated vocal WAV file."
+          },
+          "backing_path": {
+            "description": "Optional absolute path to the uncompressed backing/instrumental WAV file for CQT harmonic consonance.",
+            "type": "string"
+          },
+          "score": {
+            "description": "Optional drafted vocal score object or JSON string for uncorrected A4=440 Hz per-note pitch truth.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "voice": {
+                    "type": "string"
+                  },
+                  "total_sec": {
+                    "type": "number"
+                  },
+                  "spoken_pickup": {
+                    "type": "object",
+                    "properties": {
+                      "duration_sec": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "phrases": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pid": {
+                          "type": "string"
+                        },
+                        "singer": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "harmony_of": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number"
+                        },
+                        "end_sec": {
+                          "type": "number"
+                        },
+                        "lyrics": {
+                          "type": "string"
+                        },
+                        "sembridge_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "phrases"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "singer": {
+            "description": "Optional singer filter (e.g. 'solomon' or 'celeste') when auditing one voice in a duet score.",
+            "type": "string"
+          },
+          "start_sec": {
+            "description": "Optional analysis window start in seconds.",
+            "type": "number",
+            "minimum": 0
+          },
+          "end_sec": {
+            "description": "Optional analysis window end in seconds.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "assembled_per_pct": {
+            "description": "Optional externally measured Whisper phoneme error rate (%).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "title": {
+            "description": "Optional report and SVG sheet title.",
+            "type": "string"
+          },
+          "write_svg": {
+            "description": "Write a Visual Pitch-vs-Harmony SVG autopsy sheet to the OS temp directory (default: true).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vocal_path"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "vocal_score_preflight",
+      "description": "Pre-GPU melodic singability, phrasing, and harmony gate for a drafted vocal score JSON. Runs in milliseconds before synthesis to catch cramped syllable density (>8.4 notes/phrase -> jagged EKG spikes), flat rhythmic contrast (dur_cv < 0.45), sub-250 ms melisma splits, singer sweet-spot register strain, tight breath crunches, vocal deserts, and dissonant 2-part harmony clashes, emitting actionable fixes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "voice": {
+                    "type": "string"
+                  },
+                  "total_sec": {
+                    "type": "number"
+                  },
+                  "spoken_pickup": {
+                    "type": "object",
+                    "properties": {
+                      "duration_sec": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "phrases": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pid": {
+                          "type": "string"
+                        },
+                        "singer": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "harmony_of": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number"
+                        },
+                        "end_sec": {
+                          "type": "number"
+                        },
+                        "lyrics": {
+                          "type": "string"
+                        },
+                        "sembridge_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "phrases"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Structured vocal score object (or JSON string) containing `title`, `key`, `total_sec`, and `phrases` with timed notes."
+          }
+        },
+        "required": [
+          "score"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
