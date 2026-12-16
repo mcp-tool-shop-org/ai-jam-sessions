@@ -35,7 +35,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "cockpit",
-      "qualifyingSourceCommits": 29,
+      "qualifyingSourceCommits": 28,
       "rebaseline": null
     },
     {
@@ -1086,8 +1086,8 @@
         "path": "apps/cockpit/src/panel-clip.ts"
       },
       {
-        "commits": 2,
-        "lines": 1144,
+        "commits": 1,
+        "lines": 979,
         "path": "apps/cockpit/src/panel.test.ts"
       },
       {
@@ -1136,8 +1136,8 @@
         "path": "apps/cockpit/src/pure-logic.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 432,
+        "commits": 1,
+        "lines": 430,
         "path": "apps/cockpit/src/review.test.ts"
       },
       {
@@ -1262,17 +1262,17 @@
       },
       {
         "commits": 38,
-        "lines": 7148,
+        "lines": 7150,
         "path": "atlas/page.json"
       },
       {
         "commits": 38,
-        "lines": 70565,
+        "lines": 70577,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 38,
-        "lines": 168287,
+        "lines": 168293,
         "path": "atlas/structure.json"
       },
       {
@@ -6644,6 +6644,11 @@
         "commits": 5,
         "lines": 736,
         "path": "docs/rollout-layer-dispatch.md"
+      },
+      {
+        "commits": 1,
+        "lines": 59,
+        "path": "docs/soul-vocal-prosody-playbook.md"
       },
       {
         "commits": 8,
@@ -13066,8 +13071,8 @@
         "path": "site/src/content/docs/handbook/troubleshooting.md"
       },
       {
-        "commits": 20,
-        "lines": 1179,
+        "commits": 21,
+        "lines": 1183,
         "path": "site/src/content/docs/handbook/vocals.md"
       },
       {
@@ -15966,9 +15971,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-15T05:41:43.578Z",
+  "generatedAt": "2026-12-16T06:01:54.002Z",
   "generatedFrom": {
-    "commit": "292d57dfc5d30b207264b17b17896ff27ea5eb1f"
+    "commit": "724edbd94f2d5091bf19543652b8dfac1585573a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16333,8 +16338,8 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-15T00:38:29-05:00",
-    "inScopeFiles": 3122,
+    "headDate": "2026-12-15T13:49:47-05:00",
+    "inScopeFiles": 3123,
     "pinnedStart": null,
     "priorFloor": "fallen",
     "qualifyingCommits": 671,
@@ -16342,7 +16347,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-18T05:38:29.000Z",
+    "since": "2026-06-18T18:49:47.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
