@@ -348,15 +348,17 @@ export function parseChordPitchClasses(chord: VocalScoreChord | string): { name:
     if (["7", "9", "11", "13"].some((t) => ql.includes(t))) ivs.add(10);
   }
 
+  const hasNat13 = ql.includes("13") && !ql.includes("b13");
+  const hasNat11 = ql.includes("11") && !ql.includes("#11");
   if (ql.includes("b9")) ivs.add(1);
   else if (ql.includes("#9")) ivs.add(3);
-  else if (["9", "11", "13"].some((t) => ql.includes(t))) ivs.add(2);
+  else if (ql.includes("9") || hasNat11 || hasNat13) ivs.add(2);
 
   if (ql.includes("#11")) ivs.add(6);
-  else if (ql.includes("11")) ivs.add(5);
+  else if (hasNat11) ivs.add(5);
 
   if (ql.includes("b13") || ql.includes("#5")) ivs.add(8);
-  else if (ql.includes("13")) ivs.add(9);
+  else if (hasNat13) ivs.add(9);
 
   if (ql.includes("b5")) {
     ivs.delete(7);

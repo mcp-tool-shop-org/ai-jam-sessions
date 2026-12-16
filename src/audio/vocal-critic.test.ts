@@ -5,6 +5,7 @@ import {
   detectKeyModeFromText,
   formatVocalCriticReport,
   formatVocalPreflightReport,
+  parseChordPitchClasses,
   scoreFivePillars,
   type VocalScoreInput,
 } from "./vocal-critic.js";
@@ -391,5 +392,50 @@ describe("vocal-critic — 5-pillar Eyes + Ears Vocal Craft Critic", () => {
       ear: { available: true, pair_logodds: -0.094, q_natural: 1.25, q_clean: -0.56 },
     });
     expect(pairLoss.flags).toContain("EAR_ROBOTIC_OR_WEAK");
+  });
+
+  it("parses all jazz chord qualities, alterations, slash basses, explicit pitches, and passing rubs", () => {
+    expect([...parseChordPitchClasses("Bdim7").pcs].sort((a, b) => a - b)).toEqual([2, 5, 8, 11]);
+    expect([...parseChordPitchClasses("Em7b5").pcs].sort((a, b) => a - b)).toEqual([2, 4, 7, 10]);
+    expect([...parseChordPitchClasses("C13sus4").pcs].sort((a, b) => a - b)).toEqual([0, 2, 5, 7, 9, 10]);
+    expect([...parseChordPitchClasses("C13b9").pcs].sort((a, b) => a - b)).toEqual([0, 1, 4, 7, 9, 10]);
+    expect([...parseChordPitchClasses("D7#9").pcs].sort((a, b) => a - b)).toEqual([0, 2, 5, 6, 9]);
+    expect([...parseChordPitchClasses("Fmaj9#11").pcs].sort((a, b) => a - b)).toEqual([0, 4, 5, 7, 9, 11]);
+    expect([...parseChordPitchClasses("G7b13").pcs].sort((a, b) => a - b)).toEqual([2, 3, 5, 7, 11]);
+    expect([...parseChordPitchClasses("C7b5").pcs].sort((a, b) => a - b)).toEqual([0, 4, 6, 10]);
+    expect([...parseChordPitchClasses("Am11").pcs].sort((a, b) => a - b)).toEqual([0, 2, 4, 7, 9, 11]);
+    expect([...parseChordPitchClasses("Dm9/F").pcs].sort((a, b) => a - b)).toEqual([0, 2, 4, 5, 9]);
+    expect([...parseChordPitchClasses("Bbm6").pcs].sort((a, b) => a - b)).toEqual([1, 5, 7, 10]);
+    expect([...parseChordPitchClasses("C6").pcs].sort((a, b) => a - b)).toEqual([0, 4, 7, 9]);
+    expect([...parseChordPitchClasses("Bdim").pcs].sort((a, b) => a - b)).toEqual([2, 5, 11]);
+    expect([...parseChordPitchClasses({ start_sec: 0, pitches: [48, 52, 55] }).pcs].sort((a, b) => a - b)).toEqual([0, 4, 7]);
+    expect(parseChordPitchClasses("not-a-chord").pcs.size).toBe(0);
+
+    // Brief (<0.45s) single passing chord rub produces WARN (not FAIL)
+    const passingRub: VocalScoreInput = {
+      title: "Passing Rub Test",
+      key: "Dm9",
+      total_sec: 7,
+      chords: [{ start_sec: 0, end_sec: 7, name: "Dm9" }],
+      phrases: [
+        {
+          pid: "P1",
+          singer: "solomon",
+          role: "solo",
+          start_sec: 0.5,
+          end_sec: 4.5,
+          sembridge_notes: [
+            { text: "soft", pitch: 53, duration: 1.0, note_type: 2 },
+            { text: "step", pitch: 58, duration: 0.25, note_type: 2 }, // brief Bb3 rub against A in Dm9
+            { text: "home", pitch: 57, duration: 1.35, note_type: 2 },
+            { text: "now", pitch: 53, duration: 1.4, note_type: 2 },
+          ],
+        },
+      ],
+    };
+    const repWarn = auditVocalScorePreflight(passingRub);
+    expect(repWarn.verdict).toBe("WARN");
+    expect(repWarn.issues.some((i) => i.code === "CHORD_MELODY_CLASH" && i.severity === "WARN")).toBe(true);
+    expect(formatVocalPreflightReport(repWarn)).toContain("Chord-melody clashes: 1 (0 sustained)");
   });
 });
