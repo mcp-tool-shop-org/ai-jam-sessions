@@ -1,7 +1,7 @@
 {
   "server_name": "ai-jam-sessions",
   "derived_from": "dist/mcp-server.js via MCP tools/list",
-  "derived_at": "2026-12-16T10:11:10.159Z",
+  "derived_at": "2026-12-16T11:52:14.923Z",
   "tool_count": 58,
   "tools": [
     {

@@ -285,4 +285,111 @@ describe("vocal-critic — 5-pillar Eyes + Ears Vocal Craft Critic", () => {
     expect(met.flags).toContain("EAR_ROBOTIC_OR_WEAK");
     expect(met.score_0_100).toBeLessThan(55);
   });
+
+  it("catches sustained chord-melody minor-2nd clashes in preflight and passes clean Dm9", () => {
+    const clashing: VocalScoreInput = {
+      title: "Chord Clash Regression",
+      key: "F Major",
+      total_sec: 8,
+      chords: [
+        { start_sec: 0, end_sec: 4, name: "Bbm6" },
+        { start_sec: 4, end_sec: 8, name: "Fmaj9" },
+      ],
+      phrases: [
+        {
+          pid: "BR_2",
+          singer: "celeste",
+          role: "solo",
+          start_sec: 4.0,
+          end_sec: 7.6,
+          sembridge_notes: [
+            { text: "through", pitch: 58, duration: 0.28, note_type: 2 },
+            { text: "rain", pitch: 61, duration: 1.15, note_type: 2 },
+            { text: "and", pitch: 60, duration: 0.25, note_type: 2 },
+            { text: "heavy", pitch: 61, duration: 0.5, note_type: 2 },
+            { text: "stone", pitch: 57, duration: 1.42, note_type: 2 },
+          ],
+        },
+      ],
+    };
+    const bad = auditVocalScorePreflight(clashing);
+    expect(bad.verdict).toBe("FAIL");
+    expect(bad.metrics.severe_chord_clashes).toBeGreaterThanOrEqual(2);
+    expect(bad.issues.some((i) => i.code === "CHORD_MELODY_CLASH" && i.severity === "FAIL")).toBe(true);
+
+    const clean: VocalScoreInput = {
+      title: "Clean Dm9 Soul",
+      key: "Dm9 -> Gm9 -> C13 -> Fmaj9",
+      total_sec: 8,
+      chords: [
+        { start_sec: 0, end_sec: 4, name: "Dm9" },
+        { start_sec: 4, end_sec: 8, name: "Gm9" },
+      ],
+      phrases: [
+        {
+          pid: "V1",
+          singer: "solomon",
+          role: "solo",
+          start_sec: 0.9,
+          end_sec: 5.28,
+          sembridge_notes: [
+            { text: "fog", pitch: 53, duration: 0.95, note_type: 2 },
+            { text: "rolls", pitch: 55, duration: 0.28, note_type: 2 },
+            { text: "on", pitch: 57, duration: 0.25, note_type: 2 },
+            { text: "the", pitch: 60, duration: 0.25, note_type: 2 },
+            { text: "wharf", pitch: 57, duration: 1.4, note_type: 2 },
+            { text: "tonight", pitch: 58, duration: 1.25, note_type: 2 },
+          ],
+        },
+      ],
+    };
+    const ok = auditVocalScorePreflight(clean);
+    expect(ok.verdict).toBe("PASS");
+    expect(ok.metrics.chord_clashes).toBe(0);
+    expect(ok.metrics.severe_chord_clashes).toBe(0);
+  });
+
+  it("catches cancelled Major MAE, derailed melody, siren vibrato, chord clash, and pairwise loss", () => {
+    const base = {
+      plateau_frac: 0.72,
+      vibrato_ribbon_std_c: 24.0,
+      ekg_spike_rate: 1.1,
+      mean_syl_per_phrase: 6.0,
+      abs_median_c: -2.0,
+      abs_mae_c: 18.0,
+      abs_sour_gt55c: 4.0,
+      interval_corr: 0.97,
+      air_db: -19.0,
+      sfm_2_7k: 0.03,
+      crest_db: 9.0,
+      broken_phrase_count: 0,
+    };
+
+    const majMae = scoreFivePillars({ physics: { ...base, abs_mae_c: 41.0 }, keyMode: "major" });
+    expect(majMae.verdict).toBe("FAIL");
+    expect(majMae.flags).toContain("MAJOR_OUT_OF_TUNE");
+    expect(majMae.score_0_100).toBeLessThanOrEqual(59.9);
+
+    const derailed = scoreFivePillars({ physics: { ...base, interval_corr: 0.37 }, keyMode: "minor_blues" });
+    expect(derailed.verdict).toBe("FAIL");
+    expect(derailed.flags).toContain("MELODY_DERAILED");
+    expect(derailed.score_0_100).toBeLessThanOrEqual(59.9);
+
+    const siren = scoreFivePillars({ physics: { ...base, vibrato_ribbon_std_c: 45.5 }, keyMode: "minor_blues" });
+    expect(siren.verdict).toBe("FAIL");
+    expect(siren.flags).toContain("SIREN_VIBRATO");
+    expect(siren.score_0_100).toBeLessThanOrEqual(59.9);
+
+    const clash = scoreFivePillars({ physics: base, keyMode: "major", severeChordClashes: 2 });
+    expect(clash.verdict).toBe("FAIL");
+    expect(clash.flags).toContain("HARMONIC_CLASH");
+    expect(clash.score_0_100).toBeLessThanOrEqual(59.9);
+
+    const pairLoss = scoreFivePillars({
+      physics: base,
+      keyMode: "minor_blues",
+      ear: { available: true, pair_logodds: -0.094, q_natural: 1.25, q_clean: -0.56 },
+    });
+    expect(pairLoss.flags).toContain("EAR_ROBOTIC_OR_WEAK");
+  });
 });

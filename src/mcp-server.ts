@@ -3916,7 +3916,19 @@ const zVocalScoreNote = z.object({
   pitch: z.number().describe("MIDI pitch (0 = rest)"),
   duration: z.number().optional().describe("Note duration in seconds"),
   duration_sec: z.number().optional().describe("Alternate duration field in seconds"),
+  start_sec: z.number().optional().describe("Optional explicit note onset in seconds"),
   note_type: z.number().int().optional().describe("2 = regular syllable, 3 = melisma/slur continuation"),
+});
+
+const zVocalScoreChord = z.object({
+  name: z.string().optional().describe("Jazz/pop chord symbol (e.g. 'Dm9', 'Fmaj9', 'Bbm6', 'C13sus4')"),
+  chord: z.string().optional(),
+  symbol: z.string().optional(),
+  start_sec: z.number().describe("Chord onset in seconds"),
+  end_sec: z.number().optional().describe("Chord end time in seconds"),
+  duration_sec: z.number().optional().describe("Chord duration in seconds if end_sec omitted"),
+  pitches: z.array(z.number()).optional().describe("Optional explicit MIDI pitches in the chord voicing"),
+  midi_pitches: z.array(z.number()).optional(),
 });
 
 const zVocalScorePhrase = z.object({
@@ -3937,6 +3949,7 @@ const zVocalScoreInput = z.object({
   voice: z.string().optional(),
   total_sec: z.number().optional(),
   spoken_pickup: z.object({ duration_sec: z.number().optional() }).optional(),
+  chords: z.array(zVocalScoreChord).optional().describe("Optional timed chord progression for pre-GPU minor-2nd melody-vs-chord clash detection"),
   phrases: z.array(zVocalScorePhrase),
 });
 
