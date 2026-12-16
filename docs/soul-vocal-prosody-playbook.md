@@ -1,59 +1,57 @@
-# Soul, Gospel & Blues Vocal Prosody Playbook (SoulX-Singer + 96 kHz Ribbon Mastering)
+# Soul, Gospel & Blues Vocal Prosody Playbook (SemBridge 44.1 kHz + VoiceDesign + VocalMelodyComposer v2)
 
-Empirical rules measured across eight controlled RTX 5090 practice runs (`Practice Runs 1–8`, culminating in an ear-approved `52.9 s` `18`-bar benchmark) and a follow-up `4m 30s` (`270 s`) full-band scaling post-mortem evaluated in the **Listening Review** harness (`scripts/review_marks.py`), extending [`sung-exemplar-method.md`](sung-exemplar-method.md) and [`vocal-clock.md`](vocal-clock.md).
-
----
-
-## 1. Control Pathway: `--control score` (`note_pitch_encoder`) vs. `--control melody` (`f0_encoder`)
-
-`SoulX-Singer` (`model.pt`, `704.34M` parameters, `24 kHz`, `hop_size = 480` = `50 Hz`) exposes two mutually exclusive pitch conditioning branches inside `SoulXSinger.forward` (`soulxsinger/models/soulxsinger.py`):
-
-- **`--control melody` (`use_f0 = True` — Avoid for programmatic synthesis):** Zeroes `pt_text`, bypasses `note_pitch_encoder`, and injects raw frame-level `f0` into `f0_encoder`. Feeding externally synthesized mathematical F0 splines starves the flow-matching decoder (`CfgConditionalCFM`) of natural phoneme-bound pitch micro-inflection, producing rigid phrasing and metallic `2.8–4.8 kHz` buzz at `cfg >= 3.0`.
-- **`--control score` (`use_f0 = False` — Recommended):** Activates `note_pitch_encoder` over clean integer MIDI notes (`note_type = 2` syllabic, `note_type = 3` melismatic slur, `note_type = 1` rest), letting the flow-matching decoder synthesize organic glottal onset scoops, micro-vibrato, and vowel-to-vowel formant transitions natively across `N = 16` stochastic takes (`n_steps = 32`, `cfg = 2.25–2.85`, `--lead-pad 1.0`).
+Empirical rules measured across fourteen controlled RTX 5090 practice runs (`Practice Runs 1–8` on `SoulX-Singer`, `Practice Runs 9–10B` + Bonus Cast on `SemBridge`, `17` blind Director ear evaluations in `scripts/review_marks.py`), extending [`sung-exemplar-method.md`](sung-exemplar-method.md) and [`vocal-clock.md`](vocal-clock.md).
 
 ---
 
-## 2. Reference Prompt Physics: Why Spoken TTS Seeds Cause Critical-Band Shrill on Deep Male Voices
+## Part I — Production Stack (Blind-Proven `4-for-4` PASS, 100% Open-Source `Apache-2.0` / `MIT`)
 
-1. **The TD-PSOLA Synthetic Prompt Trap (`115–135 Hz` Male `F0`):** Stretching spoken neural TTS (`Kokoro-82M` `am_onyx`) into a low sung vocalise via piecewise-linear `np.interp` TD-PSOLA (`formant_scale = 0.88`) creates periodic comb-filter spectral images across `750–4,800 Hz`. Because a `125 Hz` bass-baritone fundamental places **`3–4` harmonics inside a single auditory critical band** (`ERB ≈ 350 Hz` at `3 kHz`), phase-locked synthetic harmonics beat at `125–130 Hz` and read to the ear as *"robotic shrill"*.
-2. **Real-Human Multi-Register Conditioning (`CC BY 4.0` `VocalSet v1.2`):** Conditioning `SoulX-Singer` at **`cfg = 2.25`** on a **100% real-human** `CC BY 4.0` reference vocalise (`VocalSet v1.2`, Wilkins et al. 2018, DOI `10.5281/zenodo.1442513`, `male6` deep bass-baritone) stitched from `1.3 s` `vocal_fry` + `1.3 s` `breathy` + `6.2 s` `row_vibrato` (`MedF0 = 117.2 Hz`, `-34.65 dB` `2.5–5.5 kHz` glare) eliminated synthetic comb buzz (`98.81%` mean `torchfcpe` RPA on `Practice Run 8`).
-3. **Soft Velvet Alto Tessitura (`G3–D5`, `MIDI 55–74`):** Keeping female soul/jazz alto leads in their chest-mix sweet spot (`MedF0 ≈ 285.5 Hz`, avoiding `F5` `MIDI 77` ceiling strain) at `cfg = 2.85` achieved `100.0%` mean RPA with `-30.27 dB` glare-vs-chest.
+For natural `44.1 kHz` English jazz, soul, gospel, and blues vocals with genuinely singable melodies, **`ASLP-lab/SemBridge` (`Apache-2.0`, native `44.1 kHz` `BigVGAN-Large`)** replaces `24 kHz` `SoulX-Singer` (whose `f0_to_coarse` quantizer hard-rounds continuous F0 to `20-cent` bins and clips above `12 kHz`).
+
+### The 7 Locked Production Laws
+
+1. **Direct `prompt_task="speech"` ONLY (No Self-Bootstrapping):**
+   - Pass a clean, dry `6–10 s` spoken studio reference clip + its exact Whisper-verified transcript (`0.0%` WER) directly into `SemBridge` with `prompt_task="speech"`, `cfg_value=1.90`, `temperature=0.90`, `flow_steps=20`.
+   - Use `task="unified"` on Phrase 1 (spoken pickup + Verse 1 singing) so speech and singing share one seamless timbre with zero seam, then `task="svs"` on remaining phrases.
+   - **Never use Two-Stage `svs` Self-Bootstrapping:** Feeding a Stage-1 sung `SemBridge` render back as an `svs` prompt caused codec-of-a-codec plosive/fricative loss (`Whisper PER 0.0% -> 6.7–7.3%`) and failed `2-for-2` blind (*"robotic enunciation"*).
+2. **Zero Waveform Pitch-Shifters (`rubberband` / PSOLA / Phase Vocoders Banned):**
+   - Never pitch-shift either the spoken reference prompt or rendered `SemBridge` vocal stems. `ffmpeg rubberband` (`formant=preserved, pitchq=consistency`) failed `3-for-3` blind in Practice Run 10 to the exact second (`6.70 s` sung onset metallic ring; `PQ 8.12 -> 6.02` when double-applied). Keep `SemBridge` waveforms `100%` unshifted.
+3. **100% Open-Source Local Voice Casting (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`, `Apache-2.0`):**
+   - Cast original commercial-safe character voices locally from natural-language briefs (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign` `Apache-2.0`, or `Kokoro-82M` `Apache-2.0` for warm alto leads) rather than consumer-mic singing corpora (`vocadito` carries a `-59` to `-69 dB` cut above `10 kHz` that `SemBridge` clones as `-75 dB` muffled air).
+   - Inside `SemBridge`, `Qwen3-TTS-12Hz-1.7B-VoiceDesign` outperformed `openbmb/VoxCPM2` (`48 kHz`) `2-for-2` (`MixPQ 7.86 vs 6.16`, `NARPA 87.8% vs 56.4%`, `Air -21.6 vs -28.2 dB`), though `03_voxcpm2_midnight_sage` still cleared blind PASS as a secondary elder voice.
+   - **Why gravel beats monotone in slow ballads:** Prompts with subtle vocal-fold gravel and `8–11 kHz` breath aspiration (`-5` to `-9 dB`) induce dynamic intra-vowel spectral bloom and expressive blues micro-contouring, whereas smooth modal voices stay timbrally static.
+4. **Pitch-Lock Vocal Keys Inside `SemBridge`'s Sweet Spot:**
+   - **Male baritone / jazz elder:** **`Dm9` (`MIDI 50–65`, `D3–F4`)** — keeps every note cleanly above `SemBridge`'s `MIDI < 50` flat-drift floor without touching a pitch-shifter.
+   - **Female jazz alto:** **`Fm9` (`MIDI 53–68`, `F3–Ab4`)**.
+5. **`VocalMelodyComposer v2` (Real Jazz-Soul Melody Over Upgraded Harmony):**
+   - Replace square quarter/eighth Viterbi grids (`dur CV = 0.28`) with **bimodal rhythmic contrast** (`0.250–0.325 s` swung pickups launching into `1.000–1.850 s` emotional anchors, `dur CV >= 0.52`, `4.5–7.4×` note-length contrast, tied barline anticipations).
+   - Enforce **Meyer-Huron Gap-Fill hooks** (at least one signature `+7 st` Perfect 5th or `+8 st` Minor 6th ascending leap in the Chorus onto an open vowel, followed by stepwise release), a **full-octave Verse-to-Chorus register bloom**, and **word-painting polarity** (`Δp > 0` on *"warm"*, *"tall"*, *"go"*; `Δp < 0` on *"low"*, *"slow"*, *"glass"*).
+   - Upgrade static 4-bar chord loops with **`V7#5(b9)` half-cadence questions**, **Dorian `IV13` sunlight** (chromatic guide-tone spine), **`bVImaj9` Chorus lift**, and withheld final tonic resolution.
+   - **Sustained-only `note_type=3` rule:** Hard-ban `< 0.425 s` single-syllable `note_type=3` scoop splits (`75–100 ms` splits break `SemBridge`'s `80 ms` patch boundary and spiked `PER 0% -> 7.8%`, `GPE 5% -> 35.4%`). Reserve `note_type=3` strictly for genuine multi-syllable words (`win-dow`, `sha-dows`, `am-ber`) and long `0.50–0.65 s` open-vowel melismas.
+6. **Best-of-`K=7` Pure Seed Selection (`S_k`) & Minimal Subtractive `44.1 kHz` Chain:**
+   - Generate `K = 7` pure seeds per 2-bar phrase bounded by `min_new_patches` / `max_new_patches` (`1 patch = 80 ms`) and select on `0%` `Whisper PER` bonus, natural in-key lock (`|bias| <= 45c`), DTW-aligned `NARPA@50c`, `IntervalCorr`, `10–16 kHz Air`, and `Audiobox Aesthetics PQ/CE`.
+   - Mix dry `-18.5 LUFS` vocals through a subtractive-only chain (`100 Hz` baritone / `115 Hz` alto HPF, `-1.8 dB @ 235 Hz` mud tuck, `0.0 dB` boost in `80–500 Hz`, gentle opto leveler, `350 Hz–6.5 kHz` plate reverb) over a `-19.5 LUFS` vocal-first acoustic jazz backing (`-16.0 LUFS` master).
+7. **Calibrated Ear-Protection Gates (Replacing Inverted `SingMOS-Pro` & Wall-Clock `RPA`):**
+   - `SingMOS-Pro` and unwarped wall-clock `RPA` ranked monotone takes **backwards (`3-for-3` inverted)** against human ears in Practice Run 9.
+   - Rank candidates by **`Audiobox MixPQ` (`>= 7.75`)**, **`PQ Cohesion Δ = MixPQ - InstPQ` (`>= +0.85`)**, Sakoe-Chiba DTW (`±160 ms`) **`NARPA@50c` (`>= 80%`)**, **`IntervalCorr r` (`>= 0.93`)**, native `44.1 kHz` **`10–16 kHz Air` (`-26` to `-12 dB`)** *(all neural SQA models resample to `16 kHz` and are deaf above `8 kHz`!)*, and archetype-aware **`SustainedStd_c`** (`25–58c` smooth alto; `35–90c` gravelly blues elder). Keep `SingMOS-Pro >= 4.15` strictly as a zero-weight glitch floor.
+
+### Blind-Proven Benchmark Results (`Practice Run 10B` + Bonus Cast, `0` Pitch-Shifters)
+
+| Character / Arm | Prompt Engine (`Apache-2.0`) | Key / Melody | Blind Verdict | `MixPQ` | `MixCE` | `PQ Δ` | `NARPA` | `r` | `std` |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| **Celeste** (`celeste_10b_v2_pure_fm9`) | `Kokoro-82M` (`af_heart+af_bella`) | `Fm9` `v2` | **PASS (WINNER)** | **`8.028`** | **`7.634`** | **`+1.201`** | **`90.0%`** | **`0.965`** | `38.6c` |
+| **Celeste** (`celeste_run9_champion_v1`) | `Kokoro-82M` (`af_heart+af_bella`) | `Fm9` `v1` | PASS | `7.816` | `7.580` | `+0.938` | `92.8%` | `0.974` | `32.7c` |
+| **Solomon** (`solomon_10b_gravel_pure_dm9`) | `Qwen3-TTS-1.7B-VoiceDesign` (`06_gravel_sage`) | `Dm9` `v2` | **PASS (2× WINNER)** | **`7.861`** | `7.333` | **`+1.001`** | **`87.8%`** | **`0.954`** | `72.4c` |
+| **Harlem Elder** (`solomon_10b_harlem_pure_dm9`) | `Qwen3-TTS-1.7B-VoiceDesign` (`10_harlem_sage`) | `Dm9` `v2` | PASS | `7.747` | `7.443` | `+0.871` | `80.6%` | `0.933` | `78.1c` |
+| **Midnight Sage** (`solomon_10b_midnight_sage`) | `openbmb/VoxCPM2` (`48 kHz`) | `Dm9` `v2` | PASS | `6.156` | `6.956` | `-0.726` | `56.4%` | `0.846` | `62.8c` |
 
 ---
 
-## 3. Pitch-Synchronous 96 kHz Ventricular `F0/2` Soul Rasp (Zero Tail Noise Pumping)
+## Part II — Universal Full-Song Pacing, Arrangement & Mix Guardrails (Retained From `Practice Runs 1–8` Post-Mortem)
 
-Authentic gospel/soul rasp is **subharmonic `F0/2` and `F0/3` period-doubling** from ventricular (false vocal fold) coupling during high-effort chest phonation — not broadband white/pink noise:
+These arrangement and mix rules apply regardless of singing backend:
 
-- Upsample the `24 kHz` vocal stem `4x` (`96 kHz` Kaiser polyphase) before nonlinear processing.
-- Modulate voiced chest energy (`130–2,150 Hz`) with a pitch-synchronous `F0/2` + `F0/3` cycle-alternating envelope gated **strictly above the `25th` percentile voiced chest-RMS envelope** (`amount = 0.0` in rests and quiet release tails so tails never pump `"shhh"`).
-- **Important EQ guardrail:** Do **not** append an extra `< 200 Hz` low shelf inside the rasp processor if downstream ribbon-mic modeling also applies proximity boost (see §6).
-
----
-
-## 4. Note Transitions, Melismas (`note_type = 3`), and Phonetic Boundary Guards
-
-| Pattern | Failure Mode Observed by Ear | Verified Fix |
-| :--- | :--- | :--- |
-| `4`-note fast pentatonic runs (`0.15 s/note`) | Vowel machine-gunning or pitch smearing | Cap `note_type = 3` slurs at **2-note expressive soul sighs** (`0.38–0.96 s` per note). |
-| Transitional grace bridge tokens (`0.09 s`) | Choppy syllable double-attacks | Keep clean contiguous legato score durations; never insert tiny bridge tokens. |
-| Mid-phrase per-note cosine fade-outs | Unnatural pumping / chopped phrasing | Hold interior notes cleanly and apply **KTH Phrase-Final Hold** (`+120 ms` vowel ring into the post-clause rest + `180–200 ms` smooth cosine release). |
-| Repeating an `/h/`-initial word (`"home"`) across `type=2` + `type=3` | `DataProcessor` tiles `en_HH-OW1-M-<SEP>` across frames, re-articulating `/h/` (`"home-home"`) | Score `/h/`-initial holds as a **single unbroken `note_type = 2` pedal**, or restrict `type=3` sighs to open-vowel words. |
-| Tight beat trim (`<= 115 ms`) before `/st/` clusters (*"Stand by me"*) | Shaves leading `40–70 ms` of voiceless `/s/`, turning *"Stand"* into *"Tand"* | Widen WSOLA pre-onset lead window to **`205 ms`** on sibilant-cluster onsets and rank takes for pre-vowel `4.5–9.5 kHz` `/s/` energy. |
-
----
-
-## 5. Pacing & Full-Song Structure: Phrase Breaths vs. "Vocal Deserts"
-
-1. **Intra-Section Phrase Breathing (`0.6–1.4 s` pauses, `~35%–43%` local rest):** On slow `6/8` Soul ballads (`42–45` dotted-quarter BPM), keep conversational pickup words crisp (`0.20–0.26 s`: *"Late at"*, *"Stand by"*), let emotional landing notes bloom (`1.10–2.50 s`), and leave `0.6–1.3 s` intra-line breaths plus occasional 1-bar (`~2.7 s`) piano/B3 answers.
-2. **Macro Song-Length Trap (Avoid `60+ s` Vocal Deserts):** Do **not** scatter `6–12` vocal lines across a `4m 30s` (`270 s`) 7-movement instrumental jazz form (`78%–88%` non-sung timeline). Leaving `70–136 s` gaps with zero singing destroys vocal momentum. Keep dedicated sung Soul/Blues songs compact (`2m 15s–3m 00s` total runtime, `55%–68%` active vocal coverage, `<= 8–12 s` instrumental solo breaks) and inspect the whole-song vocal waveform in `scripts/review_marks.py` before mastering.
-
----
-
-## 6. Full-Band Mix & Ribbon-EQ Guardrails (Avoiding Bass Boom & `1–3.5 kHz` Glare)
-
-Three hard mix rules learned when scaling from a sparse `53 s` duet bed to a dense full-band mix:
-
-1. **Single Proximity Budget & `C3–A3` Floor on Deep Male Voices:** Never stack multiple `< 220 Hz` low shelves (stacking `+1.2 dB @ 195 Hz` + `+3.2 dB @ 220 Hz` with a `54 Hz` HPF over `Ab2–Bb2` `104–116 Hz` fundamentals made solo male verses boomy). Use a `90 Hz` HPF, cap total Olson RCA 44-BX proximity lift at **`<= +1.4 dB @ 200 Hz`** (widening dynamically from $r = 0.24\text{ m}$ to $0.38\text{ m}$ on loud lines), keep solo male verses in `C3–A3` (`130–220 Hz`), and omit spoken TTS bandstand cues on sung vocal tracks.
-2. **Never Stack Sustained Horns + Hammond B3 + Piano Behind Active Vocals:** Running sustained `Trumpet + Tenor Sax` pads, continuous `Hammond B3`, `Concert Grand`, and octave-doubled vocals simultaneously floods the `1–3.5 kHz` ear-canal sensitivity band with harsh midrange glare (even with `-2.5 dB @ 2 kHz` sidechain EQ). Keep accompaniment behind active singing sparse (piano + upright bass + brushes), reserving B3 or horn swells strictly for short un-sung turnarounds.
-3. **Distinct Vocal Casting per Track:** Avoid reusing the exact same dual-singer octave pairing and brass/organ stack across back-to-back songs; cast one clear lead voice (or distinct acoustic trio instrumentation) so each track retains its own sonic fingerprint.
+1. **Macro Song Pacing (Avoid `60+ s` Vocal Deserts):** Never scatter `6–12` vocal lines across a `4m 30s` instrumental form (`78–88%` non-sung timeline). Keep dedicated vocal Jazz/Soul songs compact (`2m 30s–3m 15s`, `58–74%` vocal duty cycle, `<= 12–24 s` instrumental solo breaks) and inspect the whole-song waveform in `scripts/review_marks.py` before mastering.
+2. **Single Proximity Budget (`0.0 dB` Additive Boost in `80–500 Hz`):** Never stack multiple `< 220 Hz` low shelves (stacking `+1.2 dB @ 195 Hz` + `+3.2 dB @ 220 Hz` over a `54 Hz` HPF turned solo male verses boomy). Use a `100 Hz` baritone / `115 Hz` alto HPF and subtractive mud trim only.
+3. **Never Stack Sustained Horns + Hammond B3 + Piano Behind Active Vocals:** Running sustained brass pads, continuous B3, Concert Grand, and vocals simultaneously floods `1–3.5 kHz` ear-canal sensitivity with harsh midrange glare. Keep accompaniment behind active singing sparse (piano + upright bass + brushes + soft `1.8 kHz`-LPF B3 chorus glow), reserving single horn turnaround sighs strictly for un-sung breath gaps.
+4. **Legacy `SoulX-Singer` (`24 kHz`) Notes (Hymn Route Only):** When using `SoulX-Singer` for the existing hymn pipeline, stay on `--control score` (`--control melody` starves phoneme-bound pitch inflection), avoid TD-PSOLA synthetic TTS prompts on `115–135 Hz` male voices (critical-band comb shrill), keep `/h/`-initial holds as unbroken `note_type=2` pedals, and use `205 ms` pre-onset lead windows before `/st/` sibilant clusters.

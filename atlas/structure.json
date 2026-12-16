@@ -6361,7 +6361,7 @@
           "path": "docs/rollout-layer-dispatch.md"
         },
         {
-          "hash": "a54b2f8fcb4649b4b199a2985ffdbfa5b4a9920a819ca05223f3ccd77354d9a5",
+          "hash": "dde398ad98bff4a9db546c9a609ddd2cee5ca11eabcbeacae79fe91ce9829e27",
           "path": "docs/soul-vocal-prosody-playbook.md"
         },
         {
@@ -17994,7 +17994,7 @@
           "path": "site/src/content/docs/handbook/troubleshooting.md"
         },
         {
-          "hash": "b6ad7040eccab80b22ff51d4c210df79f2277134474c0ef8b77fde28ff83c551",
+          "hash": "d4ffb6da1abcd260b0909079a42c5c931586844a68aed39764cc85f50ebe1507",
           "path": "site/src/content/docs/handbook/vocals.md"
         },
         {
@@ -46921,7 +46921,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "9abba90bda55d78590032f02fc8f72f908d1def3",
+    "commit": "724edbd94f2d5091bf19543652b8dfac1585573a",
     "tracked": 3118
   },
   "landings": [

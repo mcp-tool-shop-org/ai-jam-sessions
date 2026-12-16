@@ -1251,8 +1251,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 37,
-        "lines": 1495,
+        "commits": 38,
+        "lines": 1501,
         "path": "atlas/README.md"
       },
       {
@@ -1261,18 +1261,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 37,
-        "lines": 7134,
+        "commits": 38,
+        "lines": 7150,
         "path": "atlas/page.json"
       },
       {
-        "commits": 37,
-        "lines": 70515,
+        "commits": 38,
+        "lines": 70577,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 37,
-        "lines": 168281,
+        "commits": 38,
+        "lines": 168293,
         "path": "atlas/structure.json"
       },
       {
@@ -6644,6 +6644,11 @@
         "commits": 5,
         "lines": 736,
         "path": "docs/rollout-layer-dispatch.md"
+      },
+      {
+        "commits": 1,
+        "lines": 59,
+        "path": "docs/soul-vocal-prosody-playbook.md"
       },
       {
         "commits": 8,
@@ -13066,8 +13071,8 @@
         "path": "site/src/content/docs/handbook/troubleshooting.md"
       },
       {
-        "commits": 20,
-        "lines": 1179,
+        "commits": 21,
+        "lines": 1183,
         "path": "site/src/content/docs/handbook/vocals.md"
       },
       {
@@ -15966,9 +15971,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-15T18:49:37.808Z",
+  "generatedAt": "2026-12-16T06:01:54.002Z",
   "generatedFrom": {
-    "commit": "9abba90bda55d78590032f02fc8f72f908d1def3"
+    "commit": "724edbd94f2d5091bf19543652b8dfac1585573a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16192,43 +16197,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 24,
-      "shared": 24,
+      "either": 25,
+      "shared": 25,
       "strength": 1
     },
     {
@@ -16333,16 +16338,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-15T00:57:34-05:00",
+    "headDate": "2026-12-15T13:49:47-05:00",
     "inScopeFiles": 3123,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 670,
+    "qualifyingCommits": 671,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-18T05:57:34.000Z",
+    "since": "2026-06-18T18:49:47.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
