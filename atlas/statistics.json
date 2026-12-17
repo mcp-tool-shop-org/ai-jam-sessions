@@ -238,7 +238,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 174,
+      "qualifyingSourceCommits": 175,
       "rebaseline": null
     }
   ],
@@ -1251,8 +1251,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 39,
-        "lines": 1523,
+        "commits": 40,
+        "lines": 1531,
         "path": "atlas/README.md"
       },
       {
@@ -1261,18 +1261,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 39,
-        "lines": 7210,
+        "commits": 40,
+        "lines": 7242,
         "path": "atlas/page.json"
       },
       {
-        "commits": 39,
-        "lines": 70564,
+        "commits": 40,
+        "lines": 70694,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 39,
-        "lines": 168622,
+        "commits": 40,
+        "lines": 168730,
         "path": "atlas/structure.json"
       },
       {
@@ -6646,8 +6646,8 @@
         "path": "docs/rollout-layer-dispatch.md"
       },
       {
-        "commits": 2,
-        "lines": 69,
+        "commits": 3,
+        "lines": 92,
         "path": "docs/soul-vocal-prosody-playbook.md"
       },
       {
@@ -13071,8 +13071,8 @@
         "path": "site/src/content/docs/handbook/troubleshooting.md"
       },
       {
-        "commits": 22,
-        "lines": 1185,
+        "commits": 23,
+        "lines": 1189,
         "path": "site/src/content/docs/handbook/vocals.md"
       },
       {
@@ -14011,8 +14011,8 @@
         "path": "src/audio/fixtures.ts"
       },
       {
-        "commits": 19,
-        "lines": 1260,
+        "commits": 20,
+        "lines": 1264,
         "path": "src/audio/index.ts"
       },
       {
@@ -14141,13 +14141,13 @@
         "path": "src/audio/transcribe.ts"
       },
       {
-        "commits": 1,
-        "lines": 441,
+        "commits": 2,
+        "lines": 526,
         "path": "src/audio/vocal-critic.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 1956,
+        "commits": 2,
+        "lines": 2274,
         "path": "src/audio/vocal-critic.ts"
       },
       {
@@ -14956,8 +14956,8 @@
         "path": "src/guitar-voices.ts"
       },
       {
-        "commits": 14,
-        "lines": 212,
+        "commits": 15,
+        "lines": 216,
         "path": "src/index.ts"
       },
       {
@@ -15981,9 +15981,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-17T07:11:42.173Z",
+  "generatedAt": "2026-12-17T07:29:30.926Z",
   "generatedFrom": {
-    "commit": "0ebeb9a65491f7213fe139028a16725b7559f7a2"
+    "commit": "c5da170b7af1feea0b0111eb3e398a7b141625ae"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16207,43 +16207,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 26,
-      "shared": 26,
+      "either": 27,
+      "shared": 27,
       "strength": 1
     },
     {
@@ -16348,16 +16348,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-16T21:28:09-05:00",
+    "headDate": "2026-12-17T02:27:27-05:00",
     "inScopeFiles": 3125,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 673,
+    "qualifyingCommits": 674,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-20T02:28:09.000Z",
+    "since": "2026-06-20T07:27:27.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -16373,7 +16373,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 10,
+    "sourceFilesReachingStrongFloor": 11,
     "strength": 0.5,
     "windowDays": 180
   },

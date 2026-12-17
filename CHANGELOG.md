@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-17
+
+### Added — Sub-50 ms vocal glitch forensics (`auditVocalGlitches`) and Monograph II Laws I–VIII
+- **5-ms sub-frame vocal glitch forensics (`src/audio/vocal-critic.ts`, `src/index.ts`, #155):** Added `auditVocalGlitches` with four white-box acoustic gates (V-notch mid-syllable energy hiccups with sustained outer-wing `> -38 dBFS` word-initial plosive VOT discrimination, single-frame impulse clicks, >6-semitone pitch-chirp spikes, and sub-30 ms voicing-state flicker) that detect sub-50 ms SVS/SVC flow-matching defects invisible to macro `Audiobox MixPQ` and ~32 ms/token multimodal LLM judges.
+- **White-Box Flow-Matching SVS Laws I–VIII (`docs/soul-vocal-prosody-playbook.md`, `site/src/content/docs/handbook/vocals.md`, #155):** Documented the single-stage `SemBridge 44.1 kHz White-Box v4.1` production standard (`Apache-2.0`), zero-phase `sosfiltfilt` dynamic spectral-tilt coupling, `1.20x` post-cadence decay-valley truncation, `-43.5 dB` Phrase-3-only `0.0%`-voiced breath gating, and Empirical Vocal Shape Atlas laws.
+
 ## [2.13.0] - 2026-12-16
 
 ### Added — 5-pillar zero-bias vocal craft critic, SVG autopsy, 2 MCP tools, and SemBridge v2 soul playbook

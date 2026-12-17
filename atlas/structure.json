@@ -13157,11 +13157,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "9b061a540a2bd4f3510d3376fbc1ffb8357fe308e3640374d2c116cfe4386d53",
+          "hash": "aca5a5c279ee43b8a0795f36f75adf954301cbe86c0b13f6a3eac91caeb1b3ed",
           "path": "plugin/.claude-plugin/marketplace.json"
         },
         {
-          "hash": "c1e2340d91243a0189d8619adaceb7665bc4df038a886bfb4fff23b8f1772b5f",
+          "hash": "c65ca269c7b47552bf37181f8d75091b1f3ab4d0a2a4326b923a27393b3953fa",
           "path": "plugin/.claude-plugin/plugin.json"
         },
         {
@@ -13240,7 +13240,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "2c811fa9eabee730b9af673c20e5a2b353503ed91c28f36072e35589e9292087",
+          "hash": "e746a47a44036b6f43931bbe36446fab117febf074038d9d832b48ec1dd5ba5a",
           "path": "CHANGELOG.md"
         },
         {
@@ -13332,7 +13332,7 @@
           "path": "logo.svg"
         },
         {
-          "hash": "591114014a57b1e3a5cf68c96721040b6ebb569e5936441d0d9c9dd54b3d6863",
+          "hash": "a6992071aa8da2da7570cc6d59b9bf5677c2c504ee7552934737887108cee609",
           "path": "package.json"
         },
         {
@@ -46998,7 +46998,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "0ebeb9a65491f7213fe139028a16725b7559f7a2",
+    "commit": "c5da170b7af1feea0b0111eb3e398a7b141625ae",
     "tracked": 3120
   },
   "landings": [
@@ -60054,7 +60054,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.13.0"
+      "version": "2.14.0"
     },
     {
       "name": "site",
@@ -60329,7 +60329,7 @@
       "name": "@mcptoolshop/ai-jam-sessions",
       "purl": "pkg:npm/%40mcptoolshop/ai-jam-sessions",
       "repository": "https://github.com/mcp-tool-shop-org/ai-jam-sessions",
-      "version": "2.13.0"
+      "version": "2.14.0"
     }
   ],
   "submodules": [],
