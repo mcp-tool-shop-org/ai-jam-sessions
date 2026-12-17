@@ -209,8 +209,45 @@ export interface VocalCriticReport {
     BackingConsonanceMetrics &
     Omit<UncorrectedPitchMetrics, "note_details"> & {
       preflight: VocalPreflightReport | null;
+      glitches?: VocalGlitchReport;
     };
   svg: string | null;
+}
+
+export type VocalGlitchKind =
+  | "v_notch_hiccup"
+  | "lpc_click"
+  | "orphan_chirp"
+  | "voicing_flicker"
+  | "f0_accel_spike";
+
+export interface VocalGlitchEvent {
+  kind: VocalGlitchKind;
+  severity: "FAIL" | "WARN";
+  time_sec: number;
+  duration_ms: number;
+  magnitude: number;
+  unit: string;
+  phrase_id: string | null;
+  syllable_text: string | null;
+  detail: string;
+}
+
+export interface VocalGlitchReport {
+  schemaVersion: "vocal-critic-glitch-forensics/v1";
+  verdict: CriticVerdict;
+  clean_score_0_100: number;
+  counts: {
+    total: number;
+    fail_events: number;
+    warn_events: number;
+    v_notch_hiccup: number;
+    lpc_click: number;
+    orphan_chirp: number;
+    voicing_flicker: number;
+    f0_accel_spike: number;
+  };
+  events: VocalGlitchEvent[];
 }
 
 export interface AuditVocalPerformanceOptions {
@@ -1874,6 +1911,8 @@ export function auditVocalPerformance(options: AuditVocalPerformanceOptions): Vo
       })
     : null;
 
+  const glitches = auditVocalGlitches(vSeg, sampleRate, score, f010ms, t0);
+
   return {
     schemaVersion: "vocal-critic-audit/v1",
     title: repTitle,
@@ -1884,8 +1923,280 @@ export function auditVocalPerformance(options: AuditVocalPerformanceOptions): Vo
     pillars: scored.pillars,
     flags: scored.flags,
     prescriptions: scored.prescriptions,
-    metrics: { ...physics, preflight },
+    metrics: { ...physics, preflight, glitches },
     svg,
+  };
+}
+
+// ─── 4-Gate White-Box Glitch & Hiccup Forensics (Monograph II) ──────────────
+
+export function auditVocalGlitches(
+  vocalSamples: ArrayLike<number>,
+  sampleRate: number,
+  score?: VocalScoreInput,
+  precomputedF010ms?: ArrayLike<number>,
+  tOffsetSec = 0,
+): VocalGlitchReport {
+  const n = vocalSamples.length;
+  const f010ms =
+    precomputedF010ms !== undefined
+      ? precomputedF010ms
+      : extractVocalF010ms(vocalSamples, sampleRate);
+
+  const events: VocalGlitchEvent[] = [];
+  const boundaryTimes: number[] = [];
+  const sylSpans: Array<{ pid: string; text: string; start: number; end: number }> = [];
+  const phraseSpans: Array<{ pid: string; start: number; end: number }> = [];
+
+  if (score?.phrases) {
+    for (const ph of score.phrases) {
+      const pid = String(ph.pid ?? "");
+      const notes = ph.sembridge_notes ?? ph.notes ?? [];
+      let cur = Number(ph.start_sec ?? 0) - tOffsetSec;
+      const pStart = cur;
+      for (const nt of notes) {
+        const dur = Math.max(0.02, Number(nt.duration ?? 0));
+        if (Number(nt.pitch ?? 0) > 0) {
+          sylSpans.push({ pid, text: String(nt.text ?? ""), start: cur, end: cur + dur });
+          boundaryTimes.push(cur, cur + dur);
+        }
+        cur += dur;
+      }
+      const pEnd = ph.end_sec !== undefined ? Number(ph.end_sec) - tOffsetSec : cur;
+      if (pEnd > pStart) phraseSpans.push({ pid, start: pStart, end: pEnd });
+    }
+  }
+
+  const lookupSyl = (tSec: number): { pid: string | null; text: string | null } => {
+    for (const s of sylSpans) {
+      if (tSec >= s.start - 0.03 && tSec <= s.end + 0.03) return { pid: s.pid, text: s.text };
+    }
+    return { pid: null, text: null };
+  };
+
+  // Zero-phase forward-backward 1st-order vocal-core bandpass (120-3500 Hz)
+  const ySub = new Float64Array(n);
+  if (n > 16) {
+    const dt = 1 / Math.max(1, sampleRate);
+    const rcHp = 1 / (2 * Math.PI * 120);
+    const aHp = rcHp / (rcHp + dt);
+    const rcLp = 1 / (2 * Math.PI * Math.min(3500, 0.45 * sampleRate));
+    const aLp = dt / (rcLp + dt);
+    const tmp = new Float64Array(n);
+    tmp[0] = Number(vocalSamples[0] ?? 0);
+    for (let i = 1; i < n; i++) {
+      const x = Number(vocalSamples[i] ?? 0);
+      const xPrev = Number(vocalSamples[i - 1] ?? 0);
+      tmp[i] = aHp * (tmp[i - 1]! + x - xPrev);
+    }
+    for (let i = n - 2; i >= 0; i--) {
+      tmp[i] = aHp * (tmp[i + 1]! + tmp[i]! - tmp[i + 1]!);
+    }
+    ySub[0] = tmp[0]!;
+    for (let i = 1; i < n; i++) ySub[i] = ySub[i - 1]! + aLp * (tmp[i]! - ySub[i - 1]!);
+    for (let i = n - 2; i >= 0; i--) ySub[i] = ySub[i + 1]! + aLp * (ySub[i]! - ySub[i + 1]!);
+  }
+
+  // Gate 1: 5 ms vocal-core symmetric V-notch with outer-wing (> -38 dBFS) plosive-VOT rejection
+  const hop5 = Math.max(1, Math.round(0.005 * sampleRate));
+  const win10 = Math.max(2, Math.round(0.01 * sampleRate));
+  const n5 = Math.max(0, Math.floor((n - win10) / hop5));
+  const eDb = new Float64Array(n5);
+  for (let i = 0; i < n5; i++) {
+    let acc = 0;
+    const base = i * hop5;
+    for (let j = 0; j < win10; j++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * j) / Math.max(1, win10 - 1)));
+      const v = ySub[base + j]! * w;
+      acc += v * v;
+    }
+    eDb[i] = 10 * Math.log10(acc / (0.375 * win10) + 1e-10);
+  }
+
+  let lastNotchT = -1;
+  for (let i = 6; i < n5 - 6; i++) {
+    const tSec = (i * hop5 + 0.5 * win10) / Math.max(1, sampleRate);
+    if (tSec - lastNotchT < 0.09) continue;
+    if (boundaryTimes.some((bt) => Math.abs(tSec - bt) <= 0.05)) continue;
+    const { pid, text } = lookupSyl(tSec);
+    if (sylSpans.length > 0 && pid === null) continue;
+
+    let bestDip = 0;
+    let bestSurr = -100;
+    let bestK = 4;
+    for (const k of [3, 4, 5, 6]) {
+      const preSlice: number[] = [];
+      for (let q = Math.max(0, i - k - 7); q < Math.max(1, i - k - 2); q++) preSlice.push(eDb[q]!);
+      const postSlice: number[] = [];
+      for (let q = Math.min(n5 - 1, i + k + 2); q < Math.min(n5, i + k + 7); q++) postSlice.push(eDb[q]!);
+      if (median(preSlice) <= -38.0 || median(postSlice) <= -38.0) continue;
+      const surr = Math.min(eDb[i - k]!, eDb[i + k]!);
+      const dip = surr - eDb[i]!;
+      if (surr > -36.0 && dip > bestDip) {
+        bestDip = dip;
+        bestSurr = surr;
+        bestK = k;
+      }
+    }
+    if (bestSurr > -36.0 && bestDip >= 6.5) {
+      events.push({
+        kind: "v_notch_hiccup",
+        severity: bestDip >= 9.0 ? "FAIL" : "WARN",
+        time_sec: roundTo(tSec, 3),
+        duration_ms: roundTo(2 * bestK * 5, 1),
+        magnitude: roundTo(bestDip, 2),
+        unit: "dB",
+        phrase_id: pid,
+        syllable_text: text,
+        detail: `Mid-note 120-3500 Hz envelope V-notch (${bestDip.toFixed(1)} dB dip)`,
+      });
+      lastNotchT = tSec;
+    }
+  }
+
+  // Gate 2: Boundary step + homoscedastic punctured ±10ms Q_0.995 |Delta^2 y| click/splice detector
+  const winR = Math.min(441, Math.max(32, Math.round(0.01 * sampleRate)));
+  let lastClickT = -1;
+  for (let i = winR + 4; i < n - winR - 4; i++) {
+    const d2 = Math.abs(Number(vocalSamples[i + 1]) - 2 * Number(vocalSamples[i]) + Number(vocalSamples[i - 1]));
+    if (d2 <= 0.36) continue;
+    const tSec = i / Math.max(1, sampleRate);
+    if (tSec - lastClickT < 0.055) continue;
+    const neigh: number[] = [];
+    for (let j = i - winR; j <= i + winR; j += 2) {
+      if (Math.abs(j - i) <= 6) continue;
+      neigh.push(Math.abs(Number(vocalSamples[j + 1]) - 2 * Number(vocalSamples[j]) + Number(vocalSamples[j - 1])));
+    }
+    const q995 = percentile(neigh, 99.5) + 1e-4;
+    const ratio = d2 / q995;
+    if (ratio >= 1.75) {
+      const { pid, text } = lookupSyl(tSec);
+      events.push({
+        kind: "lpc_click",
+        severity: "FAIL",
+        time_sec: roundTo(tSec, 3),
+        duration_ms: 5,
+        magnitude: roundTo(ratio, 2),
+        unit: "ratio_q995",
+        phrase_id: pid,
+        syllable_text: text,
+        detail: `Second-difference Delta^2y click/splice spike ratio=${ratio.toFixed(2)}x`,
+      });
+      lastClickT = tSec;
+    }
+  }
+
+  // Gate 3: Pre-onset voiced orphan chirp (F0 > 75 Hz at > -45 dBFS ahead of phrase start)
+  const hop10 = Math.max(1, Math.round(0.01 * sampleRate));
+  const n10 = Math.floor(n / hop10);
+  const db10 = new Float64Array(n10);
+  for (let i = 0; i < n10; i++) {
+    let acc = 0;
+    const base = i * hop10;
+    for (let j = 0; j < hop10; j++) {
+      const s = Number(vocalSamples[base + j] ?? 0);
+      acc += s * s;
+    }
+    db10[i] = 20 * Math.log10(Math.sqrt(acc / hop10) + 1e-8);
+  }
+  for (let pi = 0; pi < phraseSpans.length; pi++) {
+    const ph = phraseSpans[pi]!;
+    const prevEnd = pi > 0 ? phraseSpans[pi - 1]!.end + 0.12 : 0;
+    const ia = Math.max(0, Math.round(Math.max(prevEnd, ph.start - 0.35) * 100));
+    const ib = Math.min(Math.min(n10, f010ms.length), Math.round((ph.start - 0.035) * 100));
+    let voicedFrames = 0;
+    let maxDb = -100;
+    let sumHz = 0;
+    let firstFrame = ia;
+    for (let fi = ia; fi < ib; fi++) {
+      const hz = Number(f010ms[fi] ?? 0);
+      if (hz > 75 && db10[fi]! > -45) {
+        if (voicedFrames === 0) firstFrame = fi;
+        voicedFrames++;
+        sumHz += hz;
+        if (db10[fi]! > maxDb) maxDb = db10[fi]!;
+      }
+    }
+    if (voicedFrames >= 3) {
+      events.push({
+        kind: "orphan_chirp",
+        severity: "FAIL",
+        time_sec: roundTo(firstFrame * 0.01, 3),
+        duration_ms: roundTo(voicedFrames * 10, 1),
+        magnitude: roundTo(maxDb, 1),
+        unit: "dBFS",
+        phrase_id: ph.pid,
+        syllable_text: null,
+        detail: `Voiced pre-onset chirp (${Math.round(sumHz / voicedFrames)} Hz) before phrase '${ph.pid}'`,
+      });
+    }
+  }
+
+  // Gate 4: 1-3 frame voicing flicker & |Delta^2 F0| > 150c acceleration spikes
+  const nF = Math.min(n10, f010ms.length);
+  for (let i = 2; i < nF - 2; i++) {
+    const fPrev = Number(f010ms[i - 1] ?? 0);
+    const fCur = Number(f010ms[i] ?? 0);
+    const fNext = Number(f010ms[i + 1] ?? 0);
+    const tSec = i * 0.01;
+    if (fPrev > 75 && fCur <= 40 && fNext > 75 && db10[i]! > -34) {
+      if (!boundaryTimes.some((bt) => Math.abs(tSec - bt) <= 0.045)) {
+        const { pid, text } = lookupSyl(tSec);
+        events.push({
+          kind: "voicing_flicker",
+          severity: "FAIL",
+          time_sec: roundTo(tSec, 3),
+          duration_ms: 10,
+          magnitude: roundTo(db10[i]!, 1),
+          unit: "dBFS",
+          phrase_id: pid,
+          syllable_text: text,
+          detail: `10ms mid-vowel voicing dropout at ${db10[i]!.toFixed(1)} dBFS`,
+        });
+      }
+    } else if (fPrev > 75 && fCur > 75 && fNext > 75 && db10[i]! > -36) {
+      const cPrev = 1200 * Math.log2(fPrev / 440);
+      const cCur = 1200 * Math.log2(fCur / 440);
+      const cNext = 1200 * Math.log2(fNext / 440);
+      const d2c = Math.abs(cNext - 2 * cCur + cPrev);
+      if (d2c >= 150 && !boundaryTimes.some((bt) => Math.abs(tSec - bt) <= 0.045)) {
+        const { pid, text } = lookupSyl(tSec);
+        events.push({
+          kind: "f0_accel_spike",
+          severity: "FAIL",
+          time_sec: roundTo(tSec, 3),
+          duration_ms: 10,
+          magnitude: roundTo(d2c, 1),
+          unit: "cents/frame^2",
+          phrase_id: pid,
+          syllable_text: text,
+          detail: `Sudden 10ms F0 acceleration spike |d2F0|=${d2c.toFixed(1)}c`,
+        });
+      }
+    }
+  }
+
+  events.sort((a, b) => a.time_sec - b.time_sec);
+  const counts = {
+    total: events.length,
+    fail_events: events.filter((e) => e.severity === "FAIL").length,
+    warn_events: events.filter((e) => e.severity === "WARN").length,
+    v_notch_hiccup: events.filter((e) => e.kind === "v_notch_hiccup").length,
+    lpc_click: events.filter((e) => e.kind === "lpc_click").length,
+    orphan_chirp: events.filter((e) => e.kind === "orphan_chirp").length,
+    voicing_flicker: events.filter((e) => e.kind === "voicing_flicker").length,
+    f0_accel_spike: events.filter((e) => e.kind === "f0_accel_spike").length,
+  };
+  const cleanScore = Math.max(0, roundTo(100 - counts.fail_events * 18.5 - counts.warn_events * 4.5, 1));
+  const verdict: CriticVerdict =
+    counts.fail_events > 0 ? "FAIL" : counts.warn_events >= 3 ? "WARN" : "PASS";
+
+  return {
+    schemaVersion: "vocal-critic-glitch-forensics/v1",
+    verdict,
+    clean_score_0_100: cleanScore,
+    counts,
+    events,
   };
 }
 
@@ -1934,6 +2245,11 @@ export function formatVocalCriticReport(rep: VocalCriticReport, svgSavedPath?: s
     `- **Uncorrected Pitch Truth:** median \`${m.abs_median_c >= 0 ? "+" : ""}${m.abs_median_c}c\`, MAE \`${m.abs_mae_c}c\`, ARPA@25c \`${m.abs_arpa_25c}%\`, Sour >55c \`${m.abs_sour_gt55c}%\`, Interval r \`${m.interval_corr}\``,
     `- **Visual Flow Tell:** plateau \`${m.plateau_frac}\` (target 0.61-0.84), vibrato ribbon std \`${m.vibrato_ribbon_std_c}c\`, EKG spikes \`${m.ekg_spike_rate}/s\`, mean syllables/phrase \`${m.mean_syl_per_phrase}\``,
     `- **Backing Consonance & Timbre:** consonance \`${m.consonance_score}\`, clash frames \`${m.clash_frame_pct}%\`, backing mode \`${m.detected_backing_mode}\`, 2-7 kHz SFM \`${m.sfm_2_7k}\`, 10-16 kHz air \`${m.air_db} dB\``,
+    ...(m.glitches
+      ? [
+          `- **4-Gate White-Box Glitch Forensics:** \`${m.glitches.verdict}\` (\`${m.glitches.clean_score_0_100}/100\`, FAILs=\`${m.glitches.counts.fail_events}\`, clicks=\`${m.glitches.counts.lpc_click}\`, chirps=\`${m.glitches.counts.orphan_chirp}\`, notches=\`${m.glitches.counts.v_notch_hiccup}\`)`,
+        ]
+      : []),
   ];
 
   if (rep.flags.length > 0) {

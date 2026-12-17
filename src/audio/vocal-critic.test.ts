@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  auditVocalGlitches,
   auditVocalPerformance,
   auditVocalScorePreflight,
   detectKeyModeFromText,
@@ -437,5 +438,89 @@ describe("vocal-critic — 5-pillar Eyes + Ears Vocal Craft Critic", () => {
     expect(repWarn.verdict).toBe("WARN");
     expect(repWarn.issues.some((i) => i.code === "CHORD_MELODY_CLASH" && i.severity === "WARN")).toBe(true);
     expect(formatVocalPreflightReport(repWarn)).toContain("Chord-melody clashes: 1 (0 sustained)");
+  });
+
+  it("runs 4-gate white-box glitch forensics (V-notch, Delta^2y click, pre-chirp, and plosive-VOT immunity)", () => {
+    const sr = 44_100;
+    const dur = 3.6;
+    const n = Math.round(sr * dur);
+    const clean = new Float32Array(n);
+    const score: VocalScoreInput = {
+      title: "Glitch Forensics Unit",
+      key: "Db Major",
+      total_sec: dur,
+      phrases: [
+        {
+          pid: "p1",
+          start_sec: 0.6,
+          end_sec: 1.8,
+          sembridge_notes: [{ text: "grace", pitch: 61, duration: 1.2, note_type: 2 }],
+        },
+        {
+          pid: "p2",
+          start_sec: 2.2,
+          end_sec: 3.3,
+          sembridge_notes: [{ text: "brought", pitch: 65, duration: 1.1, note_type: 2 }],
+        },
+      ],
+    };
+
+    const addNote = (buf: Float32Array, st: number, en: number, hz: number) => {
+      const i0 = Math.round(st * sr);
+      const i1 = Math.min(n, Math.round(en * sr));
+      const fade = Math.round(0.025 * sr);
+      for (let i = i0; i < i1; i++) {
+        const t = i / sr;
+        let env = 0.25;
+        if (i - i0 < fade) env *= 0.5 * (1 - Math.cos((Math.PI * (i - i0)) / fade));
+        if (i1 - i < fade) env *= 0.5 * (1 - Math.cos((Math.PI * (i1 - i)) / fade));
+        buf[i]! += env * (Math.sin(2 * Math.PI * hz * t) + 0.35 * Math.sin(4 * Math.PI * hz * t));
+      }
+    };
+    addNote(clean, 0.6, 1.8, 277.18);
+    addNote(clean, 2.2, 3.3, 349.23);
+
+    const repClean = auditVocalPerformance({ vocalSamples: clean, sampleRate: sr, score, includeSvg: false });
+    expect(repClean.metrics.glitches?.verdict).toBe("PASS");
+    expect(repClean.metrics.glitches?.counts.fail_events).toBe(0);
+
+    // Word-initial 12ms plosive burst + 20ms VOT before 'brought' after stop silence must NOT false-alarm
+    const withPlosiveVot = new Float32Array(clean);
+    const b0 = Math.round(2.165 * sr);
+    const b1 = Math.round(2.177 * sr);
+    for (let i = b0; i < b1; i++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * (i - b0)) / (b1 - b0)));
+      withPlosiveVot[i]! += 0.022 * w * Math.sin(2 * Math.PI * 950 * (i / sr));
+    }
+    const repVot = auditVocalPerformance({ vocalSamples: withPlosiveVot, sampleRate: sr, score, includeSvg: false });
+    expect(repVot.metrics.glitches?.verdict).toBe("PASS");
+    expect(repVot.metrics.glitches?.counts.v_notch_hiccup).toBe(0);
+
+    // Inject (1) 35ms mid-vowel -18 dB V-notch at 1.15s, (2) single-sample click at 1.45s, (3) 70ms 240 Hz pre-chirp at 1.98s
+    const bad = new Float32Array(clean);
+    const h0 = Math.round(1.135 * sr);
+    const h1 = Math.round(1.17 * sr);
+    for (let i = h0; i < h1; i++) {
+      bad[i]! *= 1 - 0.88 * Math.sin((Math.PI * (i - h0)) / (h1 - h0));
+    }
+    bad[Math.round(1.45 * sr)]! += 0.45;
+    addNote(bad, 1.96, 2.04, 240);
+
+    const repBad = auditVocalPerformance({ vocalSamples: bad, sampleRate: sr, score, includeSvg: false });
+    expect(repBad.metrics.glitches?.verdict).toBe("FAIL");
+    expect(repBad.metrics.glitches?.counts.v_notch_hiccup).toBeGreaterThanOrEqual(1);
+    expect(repBad.metrics.glitches?.counts.lpc_click).toBeGreaterThanOrEqual(1);
+    expect(repBad.metrics.glitches?.counts.orphan_chirp).toBeGreaterThanOrEqual(1);
+    expect(formatVocalCriticReport(repBad)).toContain("4-Gate White-Box Glitch Forensics:");
+
+    // Also verify Gate 4 direct F0 voicing flicker & >150c acceleration spike detection
+    const synthF0 = new Float64Array(Math.floor(n / Math.round(0.01 * sr)));
+    for (let i = 65; i < 170; i++) synthF0[i] = 277.18;
+    synthF0[100] = 0; // 10ms mid-vowel voicing dropout at loud sustain
+    synthF0[130] = 360.0; // >450c 1-frame pitch jump -> |d2F0| > 150c
+    const repGate4 = auditVocalGlitches(clean, sr, score, synthF0);
+    expect(repGate4.verdict).toBe("FAIL");
+    expect(repGate4.counts.voicing_flicker).toBeGreaterThanOrEqual(1);
+    expect(repGate4.counts.f0_accel_spike).toBeGreaterThanOrEqual(1);
   });
 });

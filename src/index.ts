@@ -364,6 +364,7 @@ export {
   scoreFivePillars,
   renderVocalCriticSvg,
   auditVocalPerformance,
+  auditVocalGlitches,
   formatVocalPreflightReport,
   formatVocalCriticReport,
 } from "./audio/vocal-critic.js";
@@ -385,5 +386,8 @@ export type {
   OptionalEyeMetrics,
   VocalCriticPillars,
   VocalCriticReport,
+  VocalGlitchKind,
+  VocalGlitchEvent,
+  VocalGlitchReport,
   AuditVocalPerformanceOptions,
 } from "./audio/vocal-critic.js";

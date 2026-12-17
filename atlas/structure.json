@@ -6361,7 +6361,7 @@
           "path": "docs/rollout-layer-dispatch.md"
         },
         {
-          "hash": "12ab40760475b0fc4260dc47eb6aef198073a189a50eef10a6ff101d23b36c33",
+          "hash": "b20aa908887fa46631e3e04b097196f7fb7a61ae4a8b6ee2af53903b8c3930a1",
           "path": "docs/soul-vocal-prosody-playbook.md"
         },
         {
@@ -13157,11 +13157,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "1674ace3a9a5f562e07f1e4e2309e411d4fabc1c4bbced8031161bf2a9f7016c",
+          "hash": "9b061a540a2bd4f3510d3376fbc1ffb8357fe308e3640374d2c116cfe4386d53",
           "path": "plugin/.claude-plugin/marketplace.json"
         },
         {
-          "hash": "3a08e1a4ac6d52c5b277ca589b51850911f9ee1d5d9c22780480f06941af91d7",
+          "hash": "c1e2340d91243a0189d8619adaceb7665bc4df038a886bfb4fff23b8f1772b5f",
           "path": "plugin/.claude-plugin/plugin.json"
         },
         {
@@ -13240,7 +13240,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "729fe05d0186b150147549300061d0188351cce6235b790214167a91edc23d45",
+          "hash": "2c811fa9eabee730b9af673c20e5a2b353503ed91c28f36072e35589e9292087",
           "path": "CHANGELOG.md"
         },
         {
@@ -13332,7 +13332,7 @@
           "path": "logo.svg"
         },
         {
-          "hash": "aa625a0edb2e6f78bc776e9eae28309979c5389ff9656aa8b02c8cbbee02c917",
+          "hash": "591114014a57b1e3a5cf68c96721040b6ebb569e5936441d0d9c9dd54b3d6863",
           "path": "package.json"
         },
         {
@@ -17994,7 +17994,7 @@
           "path": "site/src/content/docs/handbook/troubleshooting.md"
         },
         {
-          "hash": "89ee7e1806215c4eb11b4ddb5cea1403f41437d6ab1dd898bf8af2afb7ce8159",
+          "hash": "46c4af4c64afb257d02d1c5b03f5b1a293eaf82433f1d74dd2d2c3707d5a54a3",
           "path": "site/src/content/docs/handbook/vocals.md"
         },
         {
@@ -20499,7 +20499,7 @@
           "path": "src/audio/fixtures.ts"
         },
         {
-          "hash": "f3e41a432e7fce98bb6479f31b2ab6d2e9aa145e339b7376daf00e0bd9cdef68",
+          "hash": "da34615273c1d07d2823c15a1b384764f6c401bcbf14e8e81996af819c72c67c",
           "importOrder": [
             "src/audio/fft.ts",
             "src/audio/window.ts",
@@ -21499,7 +21499,7 @@
           "path": "src/audio/transcribe.ts"
         },
         {
-          "hash": "94b52d5981eaccb12a88fb9b8820bedf143576b67fab9fbcccc4d397b84a0118",
+          "hash": "0c8c751b160942595e5c59dd0e5a782b1bf9383ea2d1ab130da7f2c2515d19d3",
           "importNames": [
             {
               "form": "import",
@@ -21534,6 +21534,7 @@
         },
         {
           "exports": [
+            "auditVocalGlitches",
             "auditVocalPerformance",
             "auditVocalScorePreflight",
             "computeBackingConsonanceAndMode",
@@ -21543,10 +21544,11 @@
             "extractVocalF010ms",
             "formatVocalCriticReport",
             "formatVocalPreflightReport",
+            "parseChordPitchClasses",
             "renderVocalCriticSvg",
             "scoreFivePillars"
           ],
-          "hash": "017ef46a93a5740dac89c3371459ac948052c68b133dab5a6d81c60410df1b0c",
+          "hash": "189e2da6c2e7d50f18c52eb0a63ed56dc33609966cd5c71819b91f6862a5c8fe",
           "importOrder": [
             "src/audio/stft.ts",
             "src/audio/pitch.ts"
@@ -29559,7 +29561,7 @@
           "path": "src/dataset/synth-v0/task.ts"
         },
         {
-          "hash": "0755291888d9c0d00bc67419b50b7e0edda3be904e569a2721907c8388dff7b4",
+          "hash": "fd416e2a2bc6b6d05e9589bd1675e7e94f293045cd30f7a0c73a00091101769c",
           "path": "src/dataset/tool-schemas.json"
         },
         {
@@ -30318,7 +30320,7 @@
           ]
         },
         {
-          "hash": "176b90d9dec104993aee5d23679bff6e61572daf499faf55229d468ea4c165da",
+          "hash": "1b9f73bbfe9e89333db966e758cf73933f22fc207e5d113fb27dfc05c6fb78b0",
           "importOrder": [
             "src/songs/index.ts",
             "src/songs/types.ts",
@@ -31923,80 +31925,80 @@
             },
             {
               "kind": "catch",
-              "line": 3954
+              "line": 3967
             },
             {
               "kind": "catch",
-              "line": 4026
+              "line": 4039
             },
             {
               "kind": "catch",
-              "line": 4068
+              "line": 4081
             },
             {
               "kind": "catch",
-              "line": 4221
+              "line": 4234
             },
             {
               "kind": "catch",
-              "line": 4315
+              "line": 4328
             },
             {
               "kind": "catch",
-              "line": 4400
+              "line": 4413
             },
             {
               "kind": "catch",
-              "line": 4519
+              "line": 4532
             },
             {
               "kind": "catch",
-              "line": 4604
+              "line": 4617
             },
             {
               "kind": "catch",
-              "line": 4747
+              "line": 4760
             },
             {
               "kind": "catch",
-              "line": 4852
+              "line": 4865
             },
             {
               "kind": "catch",
-              "line": 4874
+              "line": 4887
             },
             {
               "kind": "catch",
-              "line": 4950
+              "line": 4963
             },
             {
               "kind": "catch",
-              "line": 5262
+              "line": 5275
             },
             {
               "kind": "catch",
-              "line": 5337
+              "line": 5350
             },
             {
               "kind": "catch",
-              "line": 5366
+              "line": 5379
             },
             {
               "kind": "catch",
-              "line": 5427
+              "line": 5440
             },
             {
               "in": "persistSessionState",
               "kind": "catch",
-              "line": 5506
+              "line": 5519
             },
             {
               "in": "loadSessionState",
               "kind": "catch",
-              "line": 5536
+              "line": 5549
             }
           ],
-          "hash": "5741aad27911cb614d01f4aae6d8ed9ef6b9002595e96bf4c92b307d0ad6f916",
+          "hash": "6bf45f7ce5a64f6e4b3009b359c792829b255e1b1c59386fe0bf6cb9b471d294",
           "importNames": [
             {
               "form": "import",
@@ -32217,7 +32219,7 @@
             {
               "calls": [
                 {
-                  "line": 4099,
+                  "line": 4112,
                   "name": "getSharedAudioContext",
                   "target": {
                     "file": "src/audio-shared.ts"
@@ -32232,7 +32234,7 @@
             {
               "calls": [
                 {
-                  "line": 5467,
+                  "line": 5480,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32247,7 +32249,7 @@
             {
               "calls": [
                 {
-                  "line": 5471,
+                  "line": 5484,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32262,7 +32264,7 @@
             {
               "calls": [
                 {
-                  "line": 5471,
+                  "line": 5484,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32270,7 +32272,7 @@
                   "via": "getServerStateFile"
                 },
                 {
-                  "line": 5504,
+                  "line": 5517,
                   "name": "stateHome",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32285,7 +32287,7 @@
             {
               "calls": [
                 {
-                  "line": 5471,
+                  "line": 5484,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32301,7 +32303,7 @@
             {
               "calls": [
                 {
-                  "line": 5467,
+                  "line": 5480,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32309,14 +32311,14 @@
                   "via": "getUserSongsDir"
                 },
                 {
-                  "line": 5561,
+                  "line": 5574,
                   "name": "initializeFromLibrary",
                   "target": {
                     "file": "src/songs/index.ts"
                   }
                 },
                 {
-                  "line": 5471,
+                  "line": 5484,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32332,12 +32334,12 @@
             {
               "calls": [
                 {
-                  "line": 5753,
+                  "line": 5766,
                   "name": "once",
                   "target": null
                 },
                 {
-                  "line": 5760,
+                  "line": 5773,
                   "name": "on",
                   "target": null
                 }
@@ -32350,7 +32352,7 @@
             {
               "calls": [
                 {
-                  "line": 5789,
+                  "line": 5802,
                   "name": "shouldSuperviseStdio",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
@@ -32358,14 +32360,14 @@
                 },
                 {
                   "branch": "shouldSuperviseStdio()",
-                  "line": 5790,
+                  "line": 5803,
                   "name": "runStdioSupervisor",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
                   }
                 },
                 {
-                  "line": 5467,
+                  "line": 5480,
                   "name": "userSongsDir",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32373,7 +32375,7 @@
                   "via": "getUserSongsDir"
                 },
                 {
-                  "line": 5561,
+                  "line": 5574,
                   "name": "initializeFromLibrary",
                   "target": {
                     "file": "src/songs/index.ts"
@@ -32381,7 +32383,7 @@
                   "via": "prepareMcpServer"
                 },
                 {
-                  "line": 5471,
+                  "line": 5484,
                   "name": "serverStatePath",
                   "target": {
                     "file": "src/state-home.ts"
@@ -32389,20 +32391,20 @@
                   "via": "getServerStateFile"
                 },
                 {
-                  "line": 5799,
+                  "line": 5812,
                   "name": "openRpcOutputStream",
                   "target": {
                     "file": "src/stdio-supervisor.ts"
                   }
                 },
                 {
-                  "line": 5753,
+                  "line": 5766,
                   "name": "once",
                   "target": null,
                   "via": "attachShutdownHandlers"
                 },
                 {
-                  "line": 5760,
+                  "line": 5773,
                   "name": "on",
                   "target": null,
                   "via": "attachShutdownHandlers"
@@ -46994,9 +46996,9 @@
       "to": "scripts"
     }
   ],
-  "engine": "1.29.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a42fdea3442a207b3df533e33d9a9ea7f1d0628f",
+    "commit": "0ebeb9a65491f7213fe139028a16725b7559f7a2",
     "tracked": 3120
   },
   "landings": [
@@ -60052,7 +60054,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.12.0"
+      "version": "2.13.0"
     },
     {
       "name": "site",
@@ -60327,7 +60329,7 @@
       "name": "@mcptoolshop/ai-jam-sessions",
       "purl": "pkg:npm/%40mcptoolshop/ai-jam-sessions",
       "repository": "https://github.com/mcp-tool-shop-org/ai-jam-sessions",
-      "version": "2.12.0"
+      "version": "2.13.0"
     }
   ],
   "submodules": [],

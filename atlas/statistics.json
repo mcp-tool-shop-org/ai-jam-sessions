@@ -238,7 +238,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 173,
+      "qualifyingSourceCommits": 174,
       "rebaseline": null
     }
   ],
@@ -326,8 +326,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 95,
-        "lines": 2257,
+        "commits": 96,
+        "lines": 2266,
         "path": "CHANGELOG.md"
       },
       {
@@ -371,8 +371,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 56,
-        "lines": 1778,
+        "commits": 57,
+        "lines": 1786,
         "path": "README.md"
       },
       {
@@ -1251,8 +1251,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 38,
-        "lines": 1501,
+        "commits": 39,
+        "lines": 1523,
         "path": "atlas/README.md"
       },
       {
@@ -1261,18 +1261,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 38,
-        "lines": 7150,
+        "commits": 39,
+        "lines": 7210,
         "path": "atlas/page.json"
       },
       {
-        "commits": 38,
-        "lines": 70550,
+        "commits": 39,
+        "lines": 70564,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 38,
-        "lines": 168293,
+        "commits": 39,
+        "lines": 168622,
         "path": "atlas/structure.json"
       },
       {
@@ -6646,8 +6646,8 @@
         "path": "docs/rollout-layer-dispatch.md"
       },
       {
-        "commits": 1,
-        "lines": 57,
+        "commits": 2,
+        "lines": 69,
         "path": "docs/soul-vocal-prosody-playbook.md"
       },
       {
@@ -11796,18 +11796,18 @@
         "path": "logo.svg"
       },
       {
-        "commits": 48,
-        "lines": 246,
+        "commits": 50,
+        "lines": 250,
         "path": "package.json"
       },
       {
-        "commits": 28,
-        "lines": 65,
+        "commits": 29,
+        "lines": 67,
         "path": "plugin/.claude-plugin/marketplace.json"
       },
       {
-        "commits": 28,
-        "lines": 66,
+        "commits": 29,
+        "lines": 68,
         "path": "plugin/.claude-plugin/plugin.json"
       },
       {
@@ -13016,13 +13016,13 @@
         "path": "site/src/content/docs/handbook/browser-cockpit.md"
       },
       {
-        "commits": 7,
-        "lines": 49,
+        "commits": 8,
+        "lines": 55,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 18,
-        "lines": 60,
+        "commits": 19,
+        "lines": 62,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
@@ -13041,8 +13041,8 @@
         "path": "site/src/content/docs/handbook/live-ensemble.md"
       },
       {
-        "commits": 17,
-        "lines": 206,
+        "commits": 18,
+        "lines": 216,
         "path": "site/src/content/docs/handbook/mcp-tools.md"
       },
       {
@@ -13071,8 +13071,8 @@
         "path": "site/src/content/docs/handbook/troubleshooting.md"
       },
       {
-        "commits": 21,
-        "lines": 1183,
+        "commits": 22,
+        "lines": 1185,
         "path": "site/src/content/docs/handbook/vocals.md"
       },
       {
@@ -14011,8 +14011,8 @@
         "path": "src/audio/fixtures.ts"
       },
       {
-        "commits": 18,
-        "lines": 1227,
+        "commits": 19,
+        "lines": 1260,
         "path": "src/audio/index.ts"
       },
       {
@@ -14141,6 +14141,16 @@
         "path": "src/audio/transcribe.ts"
       },
       {
+        "commits": 1,
+        "lines": 441,
+        "path": "src/audio/vocal-critic.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 1956,
+        "path": "src/audio/vocal-critic.ts"
+      },
+      {
         "commits": 5,
         "lines": 1080,
         "path": "src/audio/wav.test.ts"
@@ -14196,8 +14206,8 @@
         "path": "src/compass.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 614,
+        "commits": 3,
+        "lines": 625,
         "path": "src/compass.ts"
       },
       {
@@ -14891,8 +14901,8 @@
         "path": "src/dataset/synth-v0/task.ts"
       },
       {
-        "commits": 22,
-        "lines": 2741,
+        "commits": 23,
+        "lines": 3065,
         "path": "src/dataset/tool-schemas.json"
       },
       {
@@ -14946,8 +14956,8 @@
         "path": "src/guitar-voices.ts"
       },
       {
-        "commits": 13,
-        "lines": 176,
+        "commits": 14,
+        "lines": 212,
         "path": "src/index.ts"
       },
       {
@@ -15086,13 +15096,13 @@
         "path": "src/mcp-server.test.ts"
       },
       {
-        "commits": 8,
-        "lines": 2514,
+        "commits": 9,
+        "lines": 2613,
         "path": "src/mcp-server.tools.test.ts"
       },
       {
-        "commits": 54,
-        "lines": 8177,
+        "commits": 55,
+        "lines": 8369,
         "path": "src/mcp-server.ts"
       },
       {
@@ -15971,9 +15981,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-16T10:00:28.421Z",
+  "generatedAt": "2026-12-17T07:11:42.173Z",
   "generatedFrom": {
-    "commit": "a42fdea3442a207b3df533e33d9a9ea7f1d0628f"
+    "commit": "0ebeb9a65491f7213fe139028a16725b7559f7a2"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16197,43 +16207,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 25,
-      "shared": 25,
+      "either": 26,
+      "shared": 26,
       "strength": 1
     },
     {
@@ -16288,8 +16298,8 @@
     {
       "a": "plugin/.claude-plugin/marketplace.json",
       "b": "plugin/.claude-plugin/plugin.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
@@ -16338,16 +16348,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-16T01:16:31-05:00",
+    "headDate": "2026-12-16T21:28:09-05:00",
     "inScopeFiles": 3125,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 671,
+    "qualifyingCommits": 673,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-19T06:16:31.000Z",
+    "since": "2026-06-20T02:28:09.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
