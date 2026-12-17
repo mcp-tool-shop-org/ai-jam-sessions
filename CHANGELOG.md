@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-16
+
+### Added — 5-pillar zero-bias vocal craft critic, SVG autopsy, 2 MCP tools, and SemBridge v2 soul playbook
+- **5-pillar zero-bias vocal craft critic (`src/audio/vocal-critic.ts`, `src/mcp-server.ts`, #153):** Added pre-GPU melodic singability & harmony gating (`auditVocalScorePreflight`), post-synthesis acoustic vocal performance critique & visual pitch-vs-harmony SVG autopsy (`auditVocalPerformance`), and two new MCP tools (`vocal_score_preflight`, `vocal_critic_audit`) with refreshed `src/dataset/tool-schemas.json`.
+- **SemBridge 44.1 kHz + VoiceDesign + VocalMelodyComposer v2 soul playbook (#152):** Added `docs/soul-vocal-prosody-playbook.md` and updated `site/src/content/docs/handbook/vocals.md` with the 4-for-4 blind-proven vocal prosody and synthesis workflow.
+
+### Fixed — Cockpit PT0 handler & backend wiring (#151)
+- Remediated cockpit playtest findings `HW-01`..`HW-05` across `apps/cockpit/src/panel.ts`, `apps/cockpit/src/review.ts`, and `apps/cockpit/src/platform-status.ts` with expanded deterministic unit tests.
+
 ## [2.12.0] - 2026-12-14
 
 ### Added — extended jazz chord engine, modal key parser, and Bill Evans quartal/rootless `verify_harmony` mode
