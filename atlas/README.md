@@ -1,14 +1,14 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2026-12-17 from commit 0ebeb9a by Atlas 1.28.0.
+Mapped at 2026-12-17 from commit c5da170 by Atlas 1.28.0.
 
 ## What this is
 
 14 parts, mostly TypeScript (643 files), Python (77), JavaScript (32), shell (30), PowerShell (3), Astro (2), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
 
-## What changed since 2026-12-16 (a42fdea)
+## What changed since 2026-12-17 (0ebeb9a)
 
-Nothing structural changed since 2026-12-16; 12 files changed content.
+Nothing structural changed since 2026-12-17; 4 files changed content.
 
 ## What comes in
 
@@ -76,7 +76,7 @@ Nothing structural changed since 2026-12-16; 12 files changed content.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
