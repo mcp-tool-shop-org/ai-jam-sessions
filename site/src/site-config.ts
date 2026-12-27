@@ -2,20 +2,26 @@ import type { SiteConfig } from '@mcptoolshop/site-theme';
 
 export const config: SiteConfig = {
   title: 'AI Jam Sessions',
-  description: 'Three public-domain hymns, sung by a synthetic voice on the beat and measured before they were called a mix, from an MCP server that teaches AI to play piano and guitar, and to sing.',
+  description:
+    'Three public-domain hymns, sung by a synthetic voice on the beat and measured before they were called a mix, from an MCP server that teaches AI to play piano and guitar, and to sing.',
   logoBadge: '♪',
   brandName: 'AI Jam Sessions',
+  handbookUrl: 'handbook/',
+  handbookLabel: 'Handbook',
   repoUrl: 'https://github.com/mcp-tool-shop-org/ai-jam-sessions',
-  npmUrl: 'https://www.npmjs.com/package/@mcptoolshop/ai-jam-sessions',
-  footerText: 'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>',
+  packageUrl: 'https://www.npmjs.com/package/@mcptoolshop/ai-jam-sessions',
+  packageLabel: 'npm',
+  footerText:
+    'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>',
 
   hero: {
-    badge: 'Listen first',
+    badge: 'v2.14.0 · Listen first · MIT',
     headline: 'Three hymns, sung on the beat.',
     headlineAccent: 'Assembled from sixteen takes, measured, then heard.',
-    description: "Amazing Grace, America the Beautiful and the Battle Hymn of the Republic, every verse, sung by a synthetic voice over piano arrangements written for each hymn: each phrase chosen by a listener, placed on the score by warping, checked by two timing instruments and a pitch tracker, and passed by ear. Part of AI Jam Sessions, an MCP server that teaches AI to read, play and sing music.",
+    description:
+      'Amazing Grace, America the Beautiful, and the Battle Hymn of the Republic—sung by a synthetic voice over custom piano arrangements, warped onto the score, checked by two timing instruments and a pitch tracker, and passed by ear. Built on AI Jam Sessions, an MCP server that teaches AI to read, play, and sing music.',
     primaryCta: { href: '#listen', label: 'Listen' },
-    secondaryCta: { href: '#how', label: 'How it was made' },
+    secondaryCta: { href: 'handbook/', label: 'Read the Handbook' },
     previews: [
       { label: 'Install', code: 'npm install -g @mcptoolshop/ai-jam-sessions' },
       { label: 'Play', code: 'ai-jam-sessions play fur-elise --engine piano --speed 0.7' },
@@ -28,110 +34,31 @@ export const config: SiteConfig = {
       kind: 'features',
       id: 'features',
       title: 'What makes it tick',
-      subtitle: 'Five senses for a model that has none.',
+      subtitle: 'Musical senses, 58 MCP tools, and a verifiable tool-use dataset.',
       features: [
         {
           title: 'Reading',
-          desc: 'Real MIDI sheet music with deep musical annotations — parsed, analyzed, and explained. Not hand-written approximations.',
+          desc: 'Real MIDI sheet music with deep musical annotations — parsed, analyzed, and explained rather than hand-approximated.',
         },
         {
           title: 'Hearing',
-          desc: 'Six audio engines play through your speakers so the humans in the room become the AI\'s ears.',
+          desc: 'Six audio engines play through your speakers so the humans in the room become the model’s ears.',
         },
         {
           title: 'Seeing',
-          desc: 'Piano roll renders as SVG the model can read back. Interactive guitar tablature. Browser cockpit with visual keyboard.',
+          desc: 'Piano rolls render as SVG the model can inspect, alongside interactive guitar tablature and a Browser Cockpit.',
         },
         {
           title: 'Remembering',
-          desc: 'Practice journal persists across sessions. Next time, the AI reads its journal and picks up where it left off.',
+          desc: 'A persistent practice journal lets the AI pick up right where its previous session left off.',
         },
         {
           title: 'Singing',
-          desc: "Whole hymns sung by a score-conditioned singer and placed on the piano's clock (listen above), plus vocal tract synthesis with 20 voice presets and a sing-along mode with solfege, contour and syllable narration.",
+          desc: 'Score-conditioned hymns aligned to the piano clock, vocal tract synthesis with 20 voice presets, and sing-along narration.',
         },
         {
-          title: '56 MCP Tools + 4 Prompts',
-          desc: 'Learn, play, sing, build, score — browse songs, transpose keys, mute hands, preview teaching cues, render piano rolls, write annotations, and journal reflections.',
-        },
-        {
-          title: 'A Training Dataset to Match',
-          desc: 'jam-actions-v0 — a public corpus of 57 multi-turn MCP tool-use traces over classical piano, with a 7-axis release gate and cold-start reproducibility. CC-BY-SA-3.0-DE.',
-        },
-      ],
-    },
-    {
-      kind: 'features',
-      id: 'training-dataset',
-      title: 'jam-actions-v0 — a public training dataset',
-      subtitle: 'Multi-turn MCP tool-use traces over real classical piano. Grounded tool-use over symbolic music — not just text generation.',
-      features: [
-        {
-          title: '57 records · 4 piano pieces',
-          desc: 'Public subset 0.6.0: four piano-midi.de arrangements (Bach, Beethoven, Debussy, Mozart), 45 train and 12 held out. Version 0.6.0 withdrew 58 records from four songs whose files had no established arrangement licence. The 16-record canonical baseline was measured on the earlier composition.',
-        },
-        {
-          title: '7-axis release gate',
-          desc: 'Absolute floor, margin compound, tool-use rate, correct-after-tool, misinterpretation count, stratum floor (all blocking); enriched-vs-non reporting (informational). Admits a ceiling-saturated bucket so trivial wins do not dilute harder strata.',
-        },
-        {
-          title: 'Reproducible in under a minute',
-          desc: 'pnpm install, run the checksum verifier, run the release-gate CLI against the canonical baseline. .gitattributes pins LF for sha256 + dataset tree so it works on Windows native, macOS, Linux, and WSL.',
-        },
-        {
-          title: 'Slice 22 baseline PASSES',
-          desc: 'The revised gate (axes 2 + 6 with ceiling_saturated_pass) admits the canonical baseline cleanly. The Slice 19 baseline still FAILS — kept as a regression diagnostic so the gate has teeth.',
-        },
-        {
-          title: 'Cited and licensed end-to-end',
-          desc: 'CITATION.cff, Zenodo deposition metadata (13 fields, ISO 639-3 language code), CC-BY-SA-3.0-DE preserved across the MIDI arrangements (Krueger) and the annotations + traces + evals (mcp-tool-shop-org).',
-        },
-        {
-          title: 'Honest about provenance',
-          desc: 'Version 0.6.0 withdraws Chopin\'s Nocturne Op. 9 No. 2 and Prelude Op. 28 No. 4, Beethoven\'s Pathétique II, and Schumann\'s Träumerei. Those files came from midiworld.com and bitmidi.com and carry no established arrangement licence. The remaining 57 records are byte-identical to 0.5.0.',
-        },
-        {
-          title: 'Fine-tuning receipts, three arcs',
-          desc: 'Preregistered fine-tunes on sealed baselines: v0 was an honest negative (0.661 → 0.601); v1 hit +0.202 but missed its frozen 13/16 bar by one; B-1 cleared its ex-ante bar (0.678 → 0.890, 29/36 wins). The five seed adapters are withdrawn: they were trained on records that include the four songs 0.6.0 removed. The measurements stand as recorded.',
-        },
-      ],
-    },
-    {
-      kind: 'code-cards',
-      id: 'dataset-quick-start',
-      title: 'Use the dataset',
-      cards: [
-        {
-          title: 'Verify the package',
-          code: `git clone https://github.com/mcp-tool-shop-org/ai-jam-sessions.git
-cd ai-jam-sessions && pnpm install
-
-# 274 checksum entries; ~2 seconds.
-pnpm exec tsx scripts/verify-public-package-checksums.ts`,
-        },
-        {
-          title: 'Reproduce the canonical PASS',
-          code: `pnpm exec tsx scripts/check-release-gate.ts \\
-  datasets/jam-actions-v0-public/evals/\\
-slice21-fair-e3-baseline-results.json
-# → "Aggregate: PASS" (exit 0)`,
-        },
-        {
-          title: 'Read the dataset card',
-          code: `# Full HF-format dataset card + YAML frontmatter
-open datasets/jam-actions-v0-public/README.md
-
-# Zenodo deposition metadata (13 fields)
-cat datasets/jam-actions-v0-public/zenodo-metadata.json`,
-        },
-        {
-          title: 'Cite it',
-          code: `# Citation File Format (CFF)
-cat datasets/jam-actions-v0-public/CITATION.cff
-
-# Bernd Krueger (piano-midi.de) for the MIDI arrangements.
-# mcp-tool-shop-org for the annotations, traces, and evals.
-# Both under CC-BY-SA-3.0-DE.`,
+          title: '58 MCP Tools + 4 Prompts',
+          desc: 'Learn, play, sing, build, score, and audit vocal craft — backed by jam-actions-v0, a reproducible 57-record classical piano dataset (CC-BY-SA-3.0-DE).',
         },
       ],
     },
@@ -139,6 +66,7 @@ cat datasets/jam-actions-v0-public/CITATION.cff
       kind: 'code-cards',
       id: 'quick-start',
       title: 'Quick start',
+      subtitle: 'Install globally, wire Claude Desktop or Claude Code over stdio, and play your first measure in seconds.',
       cards: [
         {
           title: 'Install globally',
@@ -160,7 +88,7 @@ cat datasets/jam-actions-v0-public/CITATION.cff
 }`,
         },
         {
-          title: 'Play a song',
+          title: 'Play & sing a song',
           code: `# Play Fur Elise at 70% speed
 ai-jam-sessions play fur-elise --speed 0.7
 
@@ -171,12 +99,81 @@ ai-jam-sessions view autumn-leaves --measures 1-16
 ai-jam-sessions sing imagine --with-piano`,
         },
         {
-          title: 'Guitar tablature',
+          title: 'Guitar tablature & discovery',
           code: `# View interactive guitar tab
 ai-jam-sessions view-guitar greensleeves
 
-# List tunings and voices
+# List folk songs and tunings
 ai-jam-sessions list --genre folk`,
+        },
+      ],
+    },
+    {
+      kind: 'features',
+      id: 'training-dataset',
+      title: 'jam-actions-v0 — a public training dataset',
+      subtitle:
+        'Multi-turn MCP tool-use traces over real classical piano. Grounded tool-use over symbolic music — not just text generation.',
+      features: [
+        {
+          title: '57 records · 4 piano pieces',
+          desc: 'Public subset 0.6.0: four piano-midi.de arrangements (Bach, Beethoven, Debussy, Mozart), 45 train and 12 held out, withdrawing 58 records whose arrangements lacked established licences.',
+        },
+        {
+          title: '7-axis release gate',
+          desc: 'Absolute floor, margin compound, tool-use rate, correct-after-tool, misinterpretation count, and stratum floor (all blocking), plus enriched-vs-non reporting.',
+        },
+        {
+          title: 'Reproducible in under a minute',
+          desc: 'pnpm install, run the 274-entry checksum verifier, and run the release-gate CLI against the canonical baseline on Windows, macOS, Linux, or WSL.',
+        },
+        {
+          title: 'Slice 22 baseline PASSES',
+          desc: 'The revised gate admits the canonical baseline cleanly while keeping the Slice 19 baseline as a failing regression diagnostic so the gate has teeth.',
+        },
+        {
+          title: 'Cited and licensed end-to-end',
+          desc: 'CITATION.cff, 13-field Zenodo deposition metadata, and CC-BY-SA-3.0-DE preserved across MIDI arrangements (Krueger) and traces/evals (mcp-tool-shop-org).',
+        },
+        {
+          title: 'Fine-tuning receipts, three arcs',
+          desc: 'Preregistered fine-tunes on sealed baselines: v0 (0.661 → 0.601 negative), v1 (+0.202, one shy of frozen bar), and B-1 (0.678 → 0.890, 29/36 wins); earlier seed adapters withdrawn cleanly after 0.6.0 provenance audit.',
+        },
+      ],
+    },
+    {
+      kind: 'code-cards',
+      id: 'dataset-quick-start',
+      title: 'Use the dataset',
+      cards: [
+        {
+          title: 'Verify the package',
+          code: `git clone https://github.com/mcp-tool-shop-org/ai-jam-sessions.git
+cd ai-jam-sessions && pnpm install
+
+# 274 checksum entries; ~2 seconds.
+pnpm exec tsx scripts/verify-public-package-checksums.ts`,
+        },
+        {
+          title: 'Reproduce the canonical PASS',
+          code: `pnpm exec tsx scripts/check-release-gate.ts \\
+  datasets/jam-actions-v0-public/evals/slice21-fair-e3-baseline-results.json
+# → "Aggregate: PASS" (exit 0)`,
+        },
+        {
+          title: 'Read the dataset card',
+          code: `# Full HF-format dataset card + YAML frontmatter
+open datasets/jam-actions-v0-public/README.md
+
+# Zenodo deposition metadata (13 fields)
+cat datasets/jam-actions-v0-public/zenodo-metadata.json`,
+        },
+        {
+          title: 'Cite it',
+          code: `# Citation File Format (CFF)
+cat datasets/jam-actions-v0-public/CITATION.cff
+
+# Bernd Krueger (piano-midi.de) + mcp-tool-shop-org · CC-BY-SA-3.0-DE`,
         },
       ],
     },
@@ -188,7 +185,7 @@ ai-jam-sessions list --genre folk`,
       columns: ['Engine', 'Type', 'Character'],
       rows: [
         ['Oscillator Piano', 'Additive synthesis', 'Multi-harmonic piano with hammer noise, 48-voice polyphony, stereo imaging'],
-        ['Sample Piano', 'WAV playback', 'Salamander Grand Piano — 480 samples, 16 velocity layers, 88 keys (programmatic API; samples user-supplied)'],
+        ['Sample Piano', 'WAV playback', 'Salamander Grand Piano — 480 samples, 16 velocity layers, 88 keys (user-supplied samples)'],
         ['Vocal (Sample)', 'Pitch-shifted samples', 'Sustained vowel tones with portamento and legato mode'],
         ['Vocal Tract', 'Physical model', 'LF glottal waveform through 44-cell digital waveguide. Soprano, alto, tenor, bass'],
         ['Vocal Synth', 'Additive synthesis', '15 Kokoro voice presets with formant shaping, breathiness, vibrato'],
@@ -200,12 +197,12 @@ ai-jam-sessions list --genre folk`,
       kind: 'data-table',
       id: 'genres',
       title: 'Song library',
-      subtitle: '109 annotated songs across 12 genres. Each genre has a deeply annotated exemplar — now including a public-domain patriotic hymn.',
+      subtitle: '109 annotated songs across 12 genres. Each genre carries a deeply annotated exemplar.',
       columns: ['Genre', 'Exemplar', 'Key', 'Teaches'],
       rows: [
         ['Blues', 'The Thrill Is Gone', 'B minor', 'Minor blues form, call-and-response'],
         ['Classical', 'Fur Elise', 'A minor', 'Rondo form, touch differentiation'],
-        ['Film', 'Comptine d\'un autre ete', 'E minor', 'Arpeggiated textures, dynamic architecture'],
+        ['Film', "Comptine d'un autre ete", 'E minor', 'Arpeggiated textures, dynamic architecture'],
         ['Folk', 'America the Beautiful', 'F major', 'Tonic-dominant hymn harmony, patriotic phrasing, model-friendly range'],
         ['Jazz', 'Autumn Leaves', 'G minor', 'ii-V-I progressions, swing eighths'],
         ['Latin', 'The Girl from Ipanema', 'F major', 'Bossa nova rhythm, chromatic modulation'],
@@ -221,7 +218,8 @@ ai-jam-sessions list --genre folk`,
       kind: 'data-table',
       id: 'tools',
       title: 'MCP tools',
-      subtitle: '56 tools and 4 prompt templates across eight categories: Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.',
+      subtitle:
+        'A curated sample of the 58 tools and 4 prompt templates across eight categories: Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.',
       columns: ['Tool', 'Category', 'Description'],
       rows: [
         ['`list_songs`', 'Learn', 'Browse by genre, difficulty, or keyword'],

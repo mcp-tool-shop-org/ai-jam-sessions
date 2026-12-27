@@ -10,45 +10,42 @@ import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
 import Hymns from '../components/Hymns.astro';
 import { config } from '../site-config';
 
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const nav = [
   { href: '#listen', label: 'Listen' },
-  { href: '#how', label: 'How it was made' },
   { href: '#features', label: 'Features' },
   { href: '#quick-start', label: 'Quick start' },
   { href: '#training-dataset', label: 'Dataset' },
-  { href: '#tools', label: 'MCP tools' },
 ];
-const handbook = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}handbook/vocals/`;
+const vocalsHandbook = `${base}handbook/vocals/`;
+const mcpToolsHandbook = `${base}handbook/mcp-tools/`;
+const cockpitUrl = `${base}cockpit/`;
 
 // How a take becomes a performance, in the order the pipeline runs.
 const steps = [
   {
-    title: 'A score clock',
-    desc: "Every syllable gets its pitch, its onset and its length from the hymn's own arrangement, on the same timeline the piano plays. Held notes, rests and breaths included.",
+    title: '1. Score clock & calibration',
+    desc: 'Every syllable takes its pitch, onset, and duration from the piano arrangement, calibrated first on a sixteen-word timing footprint.',
   },
   {
-    title: 'A sound check first',
-    desc: "Before a song is rendered, the same voice sings a sixteen-word calibration phrase at the song's tempo. Its timing footprint, per consonant group and for held against short notes, says how many takes the song needs and which words are risky.",
+    title: '2. Sixteen takes on a rented GPU',
+    desc: 'A score-conditioned singer renders each hymn sixteen times through offrig with a leading second of silence trimmed to eliminate startup noise.',
   },
   {
-    title: 'Sixteen takes on a rented GPU',
-    desc: "A score-conditioned singer renders each hymn sixteen times on a rented A40 through offrig, so the local card stays free. Each phrase is sung with a second of silence in front, then trimmed, which keeps the model's start-up noise out.",
+    title: '3. One clean take per phrase',
+    desc: 'A blind local listener transcribes every take and measures pitch note by note; each phrase comes whole from the clearest, best-tuned take.',
   },
   {
-    title: 'One take per phrase',
-    desc: 'A local listener transcribes every phrase of every take without being given the lyrics, and pitch is measured note by note. Each phrase comes whole from the take that was understood best and sung most in tune.',
+    title: '4. Placed by warping, not cutting',
+    desc: 'Each phrase warps smoothly onto the score so vowels land on the beat with zero internal splices; takes meet only across rests.',
   },
   {
-    title: 'Placed by warping, not cutting',
-    desc: 'Each phrase is time-warped onto the score so every vowel lands on its beat, with nothing replayed or skipped inside the phrase. Takes meet only at the rests between phrases.',
+    title: '5. Two gates, two instruments',
+    desc: 'Timing pairs an energy detector with a singing forced aligner; pitch tracks every note in cents against the score.',
   },
   {
-    title: 'Two gates, two instruments',
-    desc: 'Timing: an energy detector dates each vowel, a singing forced aligner checks it, and a syllable fails only when both say it is off. Pitch: every note is tracked against the score in cents.',
-  },
-  {
-    title: 'A person listens last',
-    desc: "The listening review: press M wherever something sounds wrong, and a report joins each mark to the take, the join and the gates at that moment. A listener's ear settles where something sounds off; naming the cause weighs more from training. Its first marks found two defects no gate could see, both fixed at the root. It is moving into the cockpit next.",
+    title: '6. A person listens last',
+    desc: 'Press M wherever something sounds off to join each mark to the take, join, and gates at that moment—catching defects no automatic gate saw.',
   },
 ];
 ---
@@ -58,8 +55,11 @@ const steps = [
   description={config.description}
   logoBadge={config.logoBadge}
   brandName={config.brandName}
+  handbookUrl={config.handbookUrl}
+  handbookLabel={config.handbookLabel}
   repoUrl={config.repoUrl}
-  npmUrl={config.npmUrl}
+  packageUrl={config.packageUrl}
+  packageLabel={config.packageLabel}
   footerText={config.footerText}
   nav={nav}
 >
@@ -68,19 +68,23 @@ const steps = [
   <Section
     id="listen"
     title="Listen: three hymns, sung on the beat"
-    subtitle="Amazing Grace, America the Beautiful and the Battle Hymn of the Republic, every verse, sung by a synthetic voice over piano arrangements written for each hymn. Press play and the score follows the voice."
+    subtitle="Amazing Grace, America the Beautiful, and the Battle Hymn of the Republic—every verse sung over custom piano arrangements. Press play and the 3D score follows the voice."
   >
+    <div class="cockpit-callout">
+      <span>Want the interactive keyboard, sampled Concert Grand, and Composition Panel in your browser?</span>
+      <a class="cockpit-btn" href={cockpitUrl}>Open Browser Cockpit →</a>
+    </div>
     <Hymns />
   </Section>
 
   <Section
     id="how"
     title="How a take becomes a performance"
-    subtitle="No single render was good enough on its own. Each performance is assembled from sixteen, and measured before it is called a mix."
+    subtitle="No single render was good enough on its own. Each performance is assembled from sixteen takes and measured before it is called a mix."
   >
     <FeatureGrid features={steps} />
-    <p class="how-more">
-      The full route, its receipts and what is still imperfect: <a href={handbook}>handbook → Vocals</a>.
+    <p class="section-more">
+      Full route, receipts, and open vocal defects: <a href={vocalsHandbook}>Handbook → Vocals</a>.
     </p>
   </Section>
 
@@ -90,11 +94,67 @@ const steps = [
       {s.kind === 'data-table' && <DataTable columns={s.columns} rows={s.rows} />}
       {s.kind === 'code-cards' && <CodeCardGrid cards={s.cards} />}
       {s.kind === 'api' && <ApiList apis={s.apis} />}
+      {s.id === 'tools' && (
+        <p class="section-more">
+          Browse all 58 tools and 4 prompt templates with full schemas: <a href={mcpToolsHandbook}>Handbook → MCP tools reference</a>.
+        </p>
+      )}
     </Section>
   ))}
 </BaseLayout>
 
 <style>
-  .how-more { max-width: 960px; margin: 1.25rem auto 0; color: var(--color-dim); font-size: 0.9rem; text-align: center; }
-  .how-more a { color: var(--color-body); text-decoration: underline; }
+  .cockpit-callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-edge, #27272a);
+    background: var(--color-surface-raised, #18181b);
+    font-size: 0.9rem;
+    color: var(--color-muted, #d4d4d8);
+  }
+
+  .cockpit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-edge-interactive, #71717a);
+    color: var(--color-heading, #fafafa);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cockpit-btn:hover {
+    background: var(--color-surface-strong, #27272a);
+    border-color: var(--color-accent, #34d399);
+  }
+
+  .cockpit-btn:focus-visible,
+  .section-more a:focus-visible {
+    outline: 2px solid var(--color-accent, #34d399);
+    outline-offset: 2px;
+  }
+
+  .section-more {
+    max-width: 960px;
+    margin: 1.25rem auto 0;
+    color: var(--color-dim);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .section-more a {
+    color: var(--color-body);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 </style>
