@@ -25,7 +25,7 @@ const measured: Record<string, { timing: string; pitch: string; heard: string; p
           <strong>{s.title}</strong>
           <span class="hy-meta">{s.tune} · {s.key} · {s.bpm} BPM · {s.verses} verses · {mmss(s.duration)}</span>
         </figcaption>
-        <audio controls preload="metadata" data-song={s.id}>
+        <audio controls preload="metadata" data-song={s.id} aria-label={`Play ${s.title}`}>
           <source src={`${base}audio/${s.id}.opus`} type='audio/ogg; codecs="opus"' />
           <source src={`${base}audio/${s.id}.mp3`} type="audio/mpeg" />
         </audio>
@@ -64,7 +64,7 @@ const measured: Record<string, { timing: string; pitch: string; heard: string; p
 
   <div class="hy-numbers">
     <h3>What the gates measured on these performances</h3>
-    <div class="hy-scroll">
+    <div class="hy-scroll" tabindex="0" aria-label="Measured performance gates table">
       <table>
         <thead>
           <tr>
@@ -117,7 +117,7 @@ const measured: Record<string, { timing: string; pitch: string; heard: string; p
   .hy-picks, .hy-modes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .hy-bar button {
     font: inherit; font-size: 0.78rem; padding: 0.25rem 0.65rem; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--color-edge); background: var(--color-surface-raised); color: var(--color-body);
+    border: 1px solid var(--color-edge-interactive, #71717a); background: var(--color-surface-raised); color: var(--color-body);
   }
   .hy-bar button[aria-pressed='true'] { border-color: #ffc857; color: #ffc857; }
   .hy-bar button:focus-visible { outline: 2px solid #ffc857; outline-offset: 2px; }

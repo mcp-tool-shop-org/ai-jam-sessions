@@ -26,9 +26,14 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mcp-tool-shop-org/ai-jam-sessions' },
       ],
       sidebar: [
+        { label: '← AI Jam Sessions Home', link: '/' },
+        { label: 'Open Browser Cockpit', link: '/cockpit/' },
         { label: 'Handbook', items: [{ autogenerate: { directory: 'handbook' } }] },
       ],
       customCss: ['./src/styles/starlight-custom.css'],
+      components: {
+        Search: './src/components/Search.astro',
+      },
       disable404Route: true,
     }),
   ],
