@@ -219,7 +219,8 @@ export type VocalGlitchKind =
   | "lpc_click"
   | "orphan_chirp"
   | "voicing_flicker"
-  | "f0_accel_spike";
+  | "f0_accel_spike"
+  | "octave_jump";
 
 export interface VocalGlitchEvent {
   kind: VocalGlitchKind;
@@ -246,8 +247,15 @@ export interface VocalGlitchReport {
     orphan_chirp: number;
     voicing_flicker: number;
     f0_accel_spike: number;
+    octave_jump: number;
   };
   events: VocalGlitchEvent[];
+}
+
+export interface AuditVocalGlitchesOptions {
+  tOffsetSec?: number;
+  /** PAT-028 rubato-aware score alignment tolerance around note boundaries (ms). Default 0 (45 ms guard). */
+  maxRubatoLagMs?: number;
 }
 
 export interface AuditVocalPerformanceOptions {
@@ -1928,15 +1936,20 @@ export function auditVocalPerformance(options: AuditVocalPerformanceOptions): Vo
   };
 }
 
-// ─── 4-Gate White-Box Glitch & Hiccup Forensics (Monograph II) ──────────────
+// ─── 5-Gate White-Box Glitch & Hiccup Forensics (Monograph II + PAT-028) ────
 
 export function auditVocalGlitches(
   vocalSamples: ArrayLike<number>,
   sampleRate: number,
   score?: VocalScoreInput,
   precomputedF010ms?: ArrayLike<number>,
-  tOffsetSec = 0,
+  tOffsetOrOptions: number | AuditVocalGlitchesOptions = 0,
 ): VocalGlitchReport {
+  const tOffsetSec =
+    typeof tOffsetOrOptions === "number" ? tOffsetOrOptions : (tOffsetOrOptions.tOffsetSec ?? 0);
+  const maxRubatoLagMs =
+    typeof tOffsetOrOptions === "number" ? 0 : Math.max(0, tOffsetOrOptions.maxRubatoLagMs ?? 0);
+  const boundaryGuardSec = Math.max(0.045, maxRubatoLagMs / 1000);
   const n = vocalSamples.length;
   const f010ms =
     precomputedF010ms !== undefined
@@ -2132,15 +2145,17 @@ export function auditVocalGlitches(
     }
   }
 
-  // Gate 4: 1-3 frame voicing flicker & |Delta^2 F0| > 150c acceleration spikes
+  // Gate 4 & Gate 5: 1-3 frame voicing flicker, |Delta^2 F0| > 150c acceleration spikes, & octave jumps (~1200c)
   const nF = Math.min(n10, f010ms.length);
+  let lastOctaveJumpT = -1;
   for (let i = 2; i < nF - 2; i++) {
     const fPrev = Number(f010ms[i - 1] ?? 0);
     const fCur = Number(f010ms[i] ?? 0);
     const fNext = Number(f010ms[i + 1] ?? 0);
     const tSec = i * 0.01;
+    const nearBoundary = boundaryTimes.some((bt) => Math.abs(tSec - bt) <= boundaryGuardSec);
     if (fPrev > 75 && fCur <= 40 && fNext > 75 && db10[i]! > -34) {
-      if (!boundaryTimes.some((bt) => Math.abs(tSec - bt) <= 0.045)) {
+      if (!nearBoundary) {
         const { pid, text } = lookupSyl(tSec);
         events.push({
           kind: "voicing_flicker",
@@ -2158,8 +2173,23 @@ export function auditVocalGlitches(
       const cPrev = 1200 * Math.log2(fPrev / 440);
       const cCur = 1200 * Math.log2(fCur / 440);
       const cNext = 1200 * Math.log2(fNext / 440);
+      const stepIn = Math.abs(cCur - cPrev);
       const d2c = Math.abs(cNext - 2 * cCur + cPrev);
-      if (d2c >= 150 && !boundaryTimes.some((bt) => Math.abs(tSec - bt) <= 0.045)) {
+      if (!nearBoundary && stepIn >= 1050 && stepIn <= 1380 && tSec - lastOctaveJumpT >= 0.08) {
+        const { pid, text } = lookupSyl(tSec);
+        events.push({
+          kind: "octave_jump",
+          severity: "FAIL",
+          time_sec: roundTo(tSec, 3),
+          duration_ms: 10,
+          magnitude: roundTo(stepIn, 1),
+          unit: "cents",
+          phrase_id: pid,
+          syllable_text: text,
+          detail: `Gate-5 sudden octave flip (${stepIn.toFixed(0)}c) inside voiced hold`,
+        });
+        lastOctaveJumpT = tSec;
+      } else if (!nearBoundary && d2c >= 150) {
         const { pid, text } = lookupSyl(tSec);
         events.push({
           kind: "f0_accel_spike",
@@ -2186,6 +2216,7 @@ export function auditVocalGlitches(
     orphan_chirp: events.filter((e) => e.kind === "orphan_chirp").length,
     voicing_flicker: events.filter((e) => e.kind === "voicing_flicker").length,
     f0_accel_spike: events.filter((e) => e.kind === "f0_accel_spike").length,
+    octave_jump: events.filter((e) => e.kind === "octave_jump").length,
   };
   const cleanScore = Math.max(0, roundTo(100 - counts.fail_events * 18.5 - counts.warn_events * 4.5, 1));
   const verdict: CriticVerdict =
@@ -2247,7 +2278,7 @@ export function formatVocalCriticReport(rep: VocalCriticReport, svgSavedPath?: s
     `- **Backing Consonance & Timbre:** consonance \`${m.consonance_score}\`, clash frames \`${m.clash_frame_pct}%\`, backing mode \`${m.detected_backing_mode}\`, 2-7 kHz SFM \`${m.sfm_2_7k}\`, 10-16 kHz air \`${m.air_db} dB\``,
     ...(m.glitches
       ? [
-          `- **4-Gate White-Box Glitch Forensics:** \`${m.glitches.verdict}\` (\`${m.glitches.clean_score_0_100}/100\`, FAILs=\`${m.glitches.counts.fail_events}\`, clicks=\`${m.glitches.counts.lpc_click}\`, chirps=\`${m.glitches.counts.orphan_chirp}\`, notches=\`${m.glitches.counts.v_notch_hiccup}\`)`,
+          `- **5-Gate White-Box Glitch Forensics:** \`${m.glitches.verdict}\` (\`${m.glitches.clean_score_0_100}/100\`, FAILs=\`${m.glitches.counts.fail_events}\`, clicks=\`${m.glitches.counts.lpc_click}\`, chirps=\`${m.glitches.counts.orphan_chirp}\`, notches=\`${m.glitches.counts.v_notch_hiccup}\`, octave-jumps=\`${m.glitches.counts.octave_jump}\`)`,
         ]
       : []),
   ];

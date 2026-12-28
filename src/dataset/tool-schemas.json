@@ -1,8 +1,8 @@
 {
   "server_name": "ai-jam-sessions",
   "derived_from": "dist/mcp-server.js via MCP tools/list",
-  "derived_at": "2026-12-16T11:52:14.923Z",
-  "tool_count": 58,
+  "derived_at": "2026-12-28T00:00:03.234Z",
+  "tool_count": 61,
   "tools": [
     {
       "name": "add_section",
@@ -916,6 +916,57 @@
         "required": [
           "id"
         ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_production_lessons",
+      "description": "Query the empirical studio production lessons exported from dogfood-lab/dogfood-jazz-sessions (Sessions 001-009: JAZZ-001..JAZZ-012) and dogfood-lab/dogfood-vocals v0.3.0 (Waves 18-26 & Monographs I-II: PAT-001..PAT-046). Filter by source, domain, status (PROVEN / FALSIFIED / CANDIDATE), tag, or keyword to ground songwriting, voicing, mixing, and vocal QA in verified measurements.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "Filter by companion lab repository.",
+            "type": "string",
+            "enum": [
+              "dogfood-jazz-sessions",
+              "dogfood-vocals"
+            ]
+          },
+          "domain": {
+            "description": "Filter by musical or DSP domain.",
+            "type": "string",
+            "enum": [
+              "harmony-voicing",
+              "two-horn-frontline",
+              "rhythm-pocket",
+              "arrangement-breath",
+              "accompaniment-dsp",
+              "vocal-prosody",
+              "svs-hygiene",
+              "glitch-forensics",
+              "vibrato-expression",
+              "prompting-casting"
+            ]
+          },
+          "status": {
+            "description": "Filter by empirical verification status.",
+            "type": "string",
+            "enum": [
+              "PROVEN",
+              "FALSIFIED",
+              "CANDIDATE"
+            ]
+          },
+          "tag": {
+            "description": "Exact tag filter (e.g. 'horns', 'pat-045', 'vibrato', 'breath', 'viterbi').",
+            "type": "string"
+          },
+          "search": {
+            "description": "Free-text substring search across IDs, titles, rules, and evidence.",
+            "type": "string"
+          }
+        },
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
@@ -2645,6 +2696,143 @@
       }
     },
     {
+      "name": "verify_two_horn_frontline",
+      "description": "Verify a two-horn Blue Note frontline arrangement (Trumpet + Tenor Saxophone against a bar-by-bar chord chart) using the invariants proven in dogfood-jazz-sessions Sessions 008-009: crossing-free spacing (tenor <= trumpet - 3 st), zero sustained chord avoid-note clashes on both horns, Blue Note 6th/4th/3rd/octave-punch distribution, smooth Tenor voice-leading, and optional PAT-044 arrangement breathing check.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trumpet_notes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startBeat": {
+                  "type": "number"
+                },
+                "durationBeat": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "midi": {
+                  "type": "integer",
+                  "minimum": 21,
+                  "maximum": 108
+                },
+                "chordIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "startBeat",
+                "durationBeat",
+                "midi"
+              ]
+            },
+            "description": "Ordered Trumpet lead notes ({ startBeat, durationBeat, midi, chordIndex? })."
+          },
+          "tenor_notes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startBeat": {
+                  "type": "number"
+                },
+                "durationBeat": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "midi": {
+                  "type": "integer",
+                  "minimum": 21,
+                  "maximum": 108
+                },
+                "chordIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "startBeat",
+                "durationBeat",
+                "midi"
+              ]
+            },
+            "description": "Ordered Tenor Saxophone frontline harmony notes paired with trumpet_notes."
+          },
+          "chords": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Bar-by-bar chord progression symbols (e.g. ['Cm9', 'Fm9', 'Bb13', 'Ebmaj9'])."
+          },
+          "min_gap_semitones": {
+            "description": "Minimum semitone separation trumpet - tenor (default: 3).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "total_bars": {
+            "description": "Optional total bar count to also run the PAT-044 arrangement breathing audit.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sections": {
+            "description": "Optional section windows (mark leadMustLayOut: true on bass/rhythm solo sections).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "startBar": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endBar": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "leadMustLayOut": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "startBar",
+                "endBar"
+              ]
+            }
+          },
+          "min_rest_density": {
+            "description": "Optional minimum rest density for arrangement breathing audit (default: 0.30).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.95
+          }
+        },
+        "required": [
+          "trumpet_notes",
+          "tenor_notes",
+          "chords"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
       "name": "view_guitar_tab",
       "description": "Render an interactive guitar tablature editor for a song as a self-contained HTML page. Open the output file in a browser for real-time playback cursor, click-to-add notes, drag editing, string/fret reassignment, and JSON export. Supports configurable guitar tunings.",
       "inputSchema": {
@@ -2829,6 +3017,53 @@
                       }
                     }
                   },
+                  "chords": {
+                    "description": "Optional timed chord progression for pre-GPU minor-2nd melody-vs-chord clash detection",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "Jazz/pop chord symbol (e.g. 'Dm9', 'Fmaj9', 'Bbm6', 'C13sus4')",
+                          "type": "string"
+                        },
+                        "chord": {
+                          "type": "string"
+                        },
+                        "symbol": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number",
+                          "description": "Chord onset in seconds"
+                        },
+                        "end_sec": {
+                          "description": "Chord end time in seconds",
+                          "type": "number"
+                        },
+                        "duration_sec": {
+                          "description": "Chord duration in seconds if end_sec omitted",
+                          "type": "number"
+                        },
+                        "pitches": {
+                          "description": "Optional explicit MIDI pitches in the chord voicing",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "midi_pitches": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "start_sec"
+                      ]
+                    }
+                  },
                   "phrases": {
                     "type": "array",
                     "items": {
@@ -2875,6 +3110,10 @@
                                 "description": "Alternate duration field in seconds",
                                 "type": "number"
                               },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
+                                "type": "number"
+                              },
                               "note_type": {
                                 "description": "2 = regular syllable, 3 = melisma/slur continuation",
                                 "type": "integer",
@@ -2905,6 +3144,10 @@
                               },
                               "duration_sec": {
                                 "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
                                 "type": "number"
                               },
                               "note_type": {
@@ -2998,6 +3241,53 @@
                       }
                     }
                   },
+                  "chords": {
+                    "description": "Optional timed chord progression for pre-GPU minor-2nd melody-vs-chord clash detection",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "Jazz/pop chord symbol (e.g. 'Dm9', 'Fmaj9', 'Bbm6', 'C13sus4')",
+                          "type": "string"
+                        },
+                        "chord": {
+                          "type": "string"
+                        },
+                        "symbol": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number",
+                          "description": "Chord onset in seconds"
+                        },
+                        "end_sec": {
+                          "description": "Chord end time in seconds",
+                          "type": "number"
+                        },
+                        "duration_sec": {
+                          "description": "Chord duration in seconds if end_sec omitted",
+                          "type": "number"
+                        },
+                        "pitches": {
+                          "description": "Optional explicit MIDI pitches in the chord voicing",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "midi_pitches": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "start_sec"
+                      ]
+                    }
+                  },
                   "phrases": {
                     "type": "array",
                     "items": {
@@ -3044,6 +3334,10 @@
                                 "description": "Alternate duration field in seconds",
                                 "type": "number"
                               },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
+                                "type": "number"
+                              },
                               "note_type": {
                                 "description": "2 = regular syllable, 3 = melisma/slur continuation",
                                 "type": "integer",
@@ -3076,6 +3370,10 @@
                                 "description": "Alternate duration field in seconds",
                                 "type": "number"
                               },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
+                                "type": "number"
+                              },
                               "note_type": {
                                 "description": "2 = regular syllable, 3 = melisma/slur continuation",
                                 "type": "integer",
@@ -3105,6 +3403,219 @@
         },
         "required": [
           "score"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "vocal_studio_scorecard",
+      "description": "Run the unified 3-engine Studio Vocal Readiness Scorecard (exported from dogfood-vocals v0.3.0) on an isolated vocal WAV: 5-gate white-box glitch forensics (45%, incl. Gate 5 octave-jump & PAT-028 rubato alignment, hard-capped <= 49 on FAIL), Vibrato Mastery (30%, PAT-006/PAT-007 rate/extent/bloom/wobble/flat), and Expressiveness & Hygiene (25%, PAT-032 adjacent-phrase RMS cliff, PAT-036 2.6-3.8 kHz de-glare, CPPS, PAT-035/PAT-042 >= 110 ms breath-swoosh guard). Returns STUDIO_READY, NEEDS_POLISH, or FAIL with targeted PAT-* action items.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vocal_path": {
+            "type": "string",
+            "description": "Absolute path to an uncompressed isolated vocal WAV file."
+          },
+          "score": {
+            "description": "Optional drafted vocal score object or JSON string for boundary alignment and phrase segmentation.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "voice": {
+                    "type": "string"
+                  },
+                  "total_sec": {
+                    "type": "number"
+                  },
+                  "spoken_pickup": {
+                    "type": "object",
+                    "properties": {
+                      "duration_sec": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "chords": {
+                    "description": "Optional timed chord progression for pre-GPU minor-2nd melody-vs-chord clash detection",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "Jazz/pop chord symbol (e.g. 'Dm9', 'Fmaj9', 'Bbm6', 'C13sus4')",
+                          "type": "string"
+                        },
+                        "chord": {
+                          "type": "string"
+                        },
+                        "symbol": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number",
+                          "description": "Chord onset in seconds"
+                        },
+                        "end_sec": {
+                          "description": "Chord end time in seconds",
+                          "type": "number"
+                        },
+                        "duration_sec": {
+                          "description": "Chord duration in seconds if end_sec omitted",
+                          "type": "number"
+                        },
+                        "pitches": {
+                          "description": "Optional explicit MIDI pitches in the chord voicing",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "midi_pitches": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "start_sec"
+                      ]
+                    }
+                  },
+                  "phrases": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pid": {
+                          "type": "string"
+                        },
+                        "singer": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "harmony_of": {
+                          "type": "string"
+                        },
+                        "start_sec": {
+                          "type": "number"
+                        },
+                        "end_sec": {
+                          "type": "number"
+                        },
+                        "lyrics": {
+                          "type": "string"
+                        },
+                        "sembridge_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "pitch": {
+                                "type": "number",
+                                "description": "MIDI pitch (0 = rest)"
+                              },
+                              "duration": {
+                                "description": "Note duration in seconds",
+                                "type": "number"
+                              },
+                              "duration_sec": {
+                                "description": "Alternate duration field in seconds",
+                                "type": "number"
+                              },
+                              "start_sec": {
+                                "description": "Optional explicit note onset in seconds",
+                                "type": "number"
+                              },
+                              "note_type": {
+                                "description": "2 = regular syllable, 3 = melisma/slur continuation",
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "pitch"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "phrases"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "max_rubato_lag_ms": {
+            "description": "Optional PAT-028 rubato-aware alignment tolerance around note boundaries in milliseconds (e.g. 120-200 ms for ballads).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "min_hold_sec": {
+            "description": "Minimum sustained voiced hold duration in seconds for vibrato analysis (default: 0.70).",
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "vocal_path"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }

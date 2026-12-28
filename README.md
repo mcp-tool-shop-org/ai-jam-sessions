@@ -393,13 +393,13 @@ Requires **Node.js 22+** (v2.0.0 raised the floor with `node-web-audio-api` 2.0)
 
 ### Progressive Discovery (`tool-compass` v2.6+)
 
-Exposing all 58 tools at once — or pairing AI Jam Sessions with sibling studio servers ([Voice Soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard), [Sensor Humor](https://github.com/mcp-tool-shop-org/sensor-humor), and [Ollama Intern](https://github.com/mcp-tool-shop-org/ollama-intern-mcp), ~100+ tools combined) — consumes significant prompt schema budget every turn. [`@mcptoolshop/tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) sits in front as a single semantic + keyword gateway (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop inline schemas and native SVG/PNG multimodal passthrough (`view_piano_roll`, `view_scored_piano_roll`, `view_spectrogram`):
+Exposing all 61 tools at once — or pairing AI Jam Sessions with sibling studio servers ([Voice Soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard), [Sensor Humor](https://github.com/mcp-tool-shop-org/sensor-humor), and [Ollama Intern](https://github.com/mcp-tool-shop-org/ollama-intern-mcp), ~100+ tools combined) — consumes significant prompt schema budget every turn. [`@mcptoolshop/tool-compass`](https://github.com/mcp-tool-shop-org/tool-compass) (`v2.6.0+`) sits in front as a single semantic + keyword gateway (`compass`, `compass_servers`, `describe`, `execute`) with 2-hop inline schemas and native SVG/PNG multimodal passthrough (`view_piano_roll`, `view_scored_piano_roll`, `view_spectrogram`):
 
 ```bash
 # Write a 4-server jam-studio gateway config + print your MCP client snippet
 ai-jam-sessions compass --out compass_config.json --client claude
 
-# Or wrap only AI Jam Sessions' 58 tools using Intel NPU embeddings (zero GPU VRAM)
+# Or wrap only AI Jam Sessions' 61 tools using Intel NPU embeddings (zero GPU VRAM)
 ai-jam-sessions compass --mode solo --embedder npu --out compass_config.json --client antigravity
 ```
 
@@ -429,7 +429,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 
 ## MCP Tools
 
-58 tools and 4 prompt templates across eight categories:
+61 tools and 4 prompt templates across eight categories:
 
 ### Learn
 
@@ -444,6 +444,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 | `practice_setup` | Recommended speed, mode, voice settings, and CLI command for a song |
 | `compare_songs` | Cross-genre pattern recognition — key relationships, pitch/interval similarity, shared forms, teaching connections |
 | `annotation_progress` | Track annotation quality across the library — scores, grades, and improvement suggestions |
+| `get_production_lessons` | Query empirical studio lessons exported from `dogfood-jazz-sessions` (`JAZZ-001`–`JAZZ-012`) and `dogfood-vocals` `v0.3.0` (`PAT-001`–`PAT-046`) by source, domain, status, tag, or keyword |
 | `server_info` | Server version, library stats, engine list, active session |
 
 ### Play
@@ -477,6 +478,7 @@ in Ollama, with the measured cost of a 4-bit base: [docs/ollama-adapters.md](doc
 | `sing_along` | Singable text — note-names, solfege, contour, or syllables. With or without piano accompaniment. |
 | `ai_jam_sessions` | Generate a jam brief — chord progression, melody outline, and style hints for reinterpretation |
 | `verify_harmony` | The maker loop's verification gate: a proposed reharmonization is checked by the platform's own deterministic tools — chord fidelity (the chord engine must detect each intended chord), melody consonance (tone/tension/chromatic), bass voice-leading, key membership |
+| `verify_two_horn_frontline` | Verify a two-horn Blue Note frontline (Trumpet + Tenor Saxophone against a chord chart) for crossing-free spacing (`tenor <= trumpet - 3 st`), zero sustained avoid-note clashes, idiomatic 6ths/4ths/3rds/octave punches, and optional `PAT-044` arrangement breathing |
 | `auto_reharmonize` | The maker loop in one call — a local model proposes a reharmonization, `verify_harmony`'s deterministic gate checks every voicing, best-of-n until a verified interpretation comes back |
 | `compose_panel` | Run the voice-leading composition panel on any songs: four systems realize accompaniments, blind cross-family LLM judges rank them, Bradley-Terry aggregates — with a discrimination-floor gate that voids uninterpretable runs (directional signal only, never a quality score). Runs for minutes and streams progress notifications while it works. |
 
@@ -543,6 +545,7 @@ a picture.
 | `compare_balance` | Compare a render's tonal balance against a reference, band by band in dB, with the change in brightness and tilt. Loudness cancels out |
 | `vocal_score_preflight` | Pre-GPU melodic singability &amp; harmony gate — catches cramped syllable density (`> 8.4`/phrase), monotone durations, sub-250 ms melisma splits, singer sweet-spot strain, vocal deserts, and dissonant 2-part harmony intervals before synthesis |
 | `vocal_critic_audit` | 5-pillar Zero-Bias-Subtraction Vocal Craft Critic — uncorrected `A4 = 440 Hz` pitch truth, 36-bin/octave CQT backing consonance + Krumhansl-Schmuckler mode detection, horizontal vibrato ribbon vs EKG flow, `2–7 kHz` metallic flatness, and Visual Pitch-vs-Harmony SVG sheet |
+| `vocal_studio_scorecard` | Unified 3-engine Studio Vocal Readiness Scorecard (`dogfood-vocals` `v0.3.0`) combining 5-gate glitch forensics (incl. Gate 5 octave-jump & `PAT-028` rubato tolerance), Vibrato Mastery (`PAT-006`/`007`), and Expressiveness/Hygiene (`PAT-032`/`035`/`036`/`042`) into `STUDIO_READY`, `NEEDS_POLISH`, or `FAIL` |
 | `ensemble_now` | What every instrument is playing **right now**, mid-performance. Notes come from what was sent, so they are exact rather than estimated |
 
 Each audio tool reads WAV files up to 600 s, with a byte cap derived from the WAV header and a 1 GiB fallback when the header can't be read (`AJS_AUDIO_MAX_DURATION_SEC`, `AJS_AUDIO_MAX_FILE_BYTES`).

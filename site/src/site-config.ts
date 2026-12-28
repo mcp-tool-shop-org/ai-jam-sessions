@@ -34,7 +34,7 @@ export const config: SiteConfig = {
       kind: 'features',
       id: 'features',
       title: 'What makes it tick',
-      subtitle: 'Musical senses, 58 MCP tools, and a verifiable tool-use dataset.',
+      subtitle: 'Musical senses, 61 MCP tools, and a verifiable tool-use dataset.',
       features: [
         {
           title: 'Reading',
@@ -57,8 +57,8 @@ export const config: SiteConfig = {
           desc: 'Score-conditioned hymns aligned to the piano clock, vocal tract synthesis with 20 voice presets, and sing-along narration.',
         },
         {
-          title: '58 MCP Tools + 4 Prompts',
-          desc: 'Learn, play, sing, build, score, and audit vocal craft — backed by jam-actions-v0, a reproducible 57-record classical piano dataset (CC-BY-SA-3.0-DE).',
+          title: '61 MCP Tools + 4 Prompts',
+          desc: 'Learn, play, sing, build, score, verify two-horn jazz frontlines, and run 3-engine Studio Vocal Scorecards — backed by jam-actions-v0 (57-record classical piano dataset, CC-BY-SA-3.0-DE) and exported dogfood-lab lessons.',
         },
       ],
     },
@@ -219,7 +219,7 @@ cat datasets/jam-actions-v0-public/CITATION.cff
       id: 'tools',
       title: 'MCP tools',
       subtitle:
-        'A curated sample of the 58 tools and 4 prompt templates across eight categories: Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.',
+        'A curated sample of the 61 tools and 4 prompt templates across eight categories: Learn, Play, Practice, Sing, Guitar, Build, Score, and Listen.',
       columns: ['Tool', 'Category', 'Description'],
       rows: [
         ['`list_songs`', 'Learn', 'Browse by genre, difficulty, or keyword'],

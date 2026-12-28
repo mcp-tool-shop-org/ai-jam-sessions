@@ -320,6 +320,22 @@ export type {
 } from "./maker/verify-harmony.js";
 export { voiceChord, renderReharmonization } from "./maker/voicer.js";
 export type { VoicingOptions } from "./maker/voicer.js";
+export {
+  chordAvoidPitchClasses,
+  verifyTwoHornFrontline,
+  auditArrangementBreath,
+  formatTwoHornVerdict,
+} from "./maker/jazz-frontline.js";
+export type {
+  FrontlineNote,
+  VerifyTwoHornOptions,
+  TwoHornViolation,
+  TwoHornIntervalStats,
+  TwoHornFrontlineVerdict,
+  ArrangementSectionWindow,
+  AuditArrangementBreathOptions,
+  ArrangementBreathReport,
+} from "./maker/jazz-frontline.js";
 
 // Export Tool Compass (v2.6+) semantic MCP gateway & client config generators
 export {
@@ -389,5 +405,39 @@ export type {
   VocalGlitchKind,
   VocalGlitchEvent,
   VocalGlitchReport,
+  AuditVocalGlitchesOptions,
   AuditVocalPerformanceOptions,
 } from "./audio/vocal-critic.js";
+
+// Export 3-engine Studio Vocal Scorecard (dogfood-vocals v0.3.0) & Dogfood Production Lessons Catalog
+export {
+  auditVocalVibrato,
+  auditVocalExpressiveness,
+  auditStudioVocalScorecard,
+  formatStudioVocalScorecard,
+} from "./audio/vocal-scorecard.js";
+export type {
+  VibratoClassification,
+  ExpressivenessVerdict,
+  StudioReadinessVerdict,
+  VibratoHoldMetric,
+  VibratoAuditReport,
+  BreathSwooshEvent,
+  ExpressivenessAuditReport,
+  StudioVocalScorecard,
+  AuditVocalVibratoOptions,
+  AuditVocalExpressivenessOptions,
+  AuditStudioVocalScorecardOptions,
+} from "./audio/vocal-scorecard.js";
+export {
+  PRODUCTION_LESSONS,
+  queryProductionLessons,
+  formatProductionLessonsBrief,
+} from "./audio/production-lessons.js";
+export type {
+  LessonSource,
+  LessonStatus,
+  LessonDomain,
+  ProductionLesson,
+  QueryLessonsOptions,
+} from "./audio/production-lessons.js";
