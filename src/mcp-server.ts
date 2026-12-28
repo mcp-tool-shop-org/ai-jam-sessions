@@ -84,6 +84,13 @@ import {
   type ReharmonizedMeasure,
 } from "./maker/verify-harmony.js";
 import {
+  verifyTwoHornFrontline,
+  auditArrangementBreath,
+  formatTwoHornVerdict,
+  type FrontlineNote,
+  type ArrangementSectionWindow,
+} from "./maker/jazz-frontline.js";
+import {
   reharmonizeProgressNotification,
   reharmonizeSongSection,
   type AutoReharmonizeToolResult,
@@ -178,9 +185,16 @@ import {
   type DecodedAudio,
   auditVocalScorePreflight,
   auditVocalPerformance,
+  auditStudioVocalScorecard,
   formatVocalPreflightReport,
   formatVocalCriticReport,
+  formatStudioVocalScorecard,
+  queryProductionLessons,
+  formatProductionLessonsBrief,
   type VocalScoreInput,
+  type LessonSource,
+  type LessonDomain,
+  type LessonStatus,
 } from "./audio/index.js";
 import { deflateSync } from "node:zlib";
 import { scoreAnnotation, formatAnnotationScore } from "./annotation-scorer.js";
@@ -412,6 +426,8 @@ const TOOL_HINTS: Record<string, ToolHints> = {
   practice_status: RO,
   ai_jam_sessions: RO,       // deterministic jam brief; the LLM path starts at auto_reharmonize
   verify_harmony: RO,        // deterministic verifier; no network
+  verify_two_horn_frontline: RO, // deterministic two-horn jazz frontline & arrangement-breath verifier
+  get_production_lessons: RO,    // read-only query over exported dogfood-jazz-sessions & dogfood-vocals lessons
   detect_chord: RO,
   view_piano_roll: RO,       // renders SVG to an INLINE string; no temp file (unlike the scored/spectrogram/tab views)
   analyze_audio: RO,         // reads a local WAV + DSP
@@ -419,6 +435,7 @@ const TOOL_HINTS: Record<string, ToolHints> = {
   check_loop_seam: RO,       // reads a local WAV + DSP
   compare_balance: RO,       // reads two local WAVs + DSP
   vocal_score_preflight: RO, // pure in-memory pre-GPU melodic singability & harmony gate
+  vocal_studio_scorecard: RO, // reads local WAV + 3-engine studio readiness DSP (writes no files)
   ensemble_now: RO,          // reads the in-memory live-ensemble snapshot; getSharedAudioContext is a pure getter
   list_keyboards: RO,
   get_keyboard_config: RO,
@@ -4090,6 +4107,177 @@ registerTool(
         {
           type: "text" as const,
           text: `${md}\n\n\`\`\`json\n${JSON.stringify({ ...jsonSummary, visual_svg: svgPath }, null, 2)}\n\`\`\``,
+        },
+      ],
+    };
+  },
+);
+
+registerTool(
+  "vocal_studio_scorecard",
+  "Run the unified 3-engine Studio Vocal Readiness Scorecard (exported from dogfood-vocals v0.3.0) on an isolated vocal WAV: 5-gate white-box glitch forensics (45%, incl. Gate 5 octave-jump & PAT-028 rubato alignment, hard-capped <= 49 on FAIL), Vibrato Mastery (30%, PAT-006/PAT-007 rate/extent/bloom/wobble/flat), and Expressiveness & Hygiene (25%, PAT-032 adjacent-phrase RMS cliff, PAT-036 2.6-3.8 kHz de-glare, CPPS, PAT-035/PAT-042 >= 110 ms breath-swoosh guard). Returns STUDIO_READY, NEEDS_POLISH, or FAIL with targeted PAT-* action items.",
+  {
+    vocal_path: z.string().describe("Absolute path to an uncompressed isolated vocal WAV file."),
+    score: z.union([zVocalScoreInput, z.string()]).optional().describe("Optional drafted vocal score object or JSON string for boundary alignment and phrase segmentation."),
+    max_rubato_lag_ms: z.number().min(0).max(500).optional().describe("Optional PAT-028 rubato-aware alignment tolerance around note boundaries in milliseconds (e.g. 120-200 ms for ballads)."),
+    min_hold_sec: z.number().min(0.25).max(5).optional().describe("Minimum sustained voiced hold duration in seconds for vibrato analysis (default: 0.70)."),
+  },
+  async ({
+    vocal_path,
+    score,
+    max_rubato_lag_ms,
+    min_hold_sec,
+  }: {
+    vocal_path: string;
+    score?: VocalScoreInput | string;
+    max_rubato_lag_ms?: number;
+    min_hold_sec?: number;
+  }) => {
+    const vocLoaded = loadAudioFile(vocal_path);
+    if (!vocLoaded.ok) return vocLoaded.result;
+
+    let parsedScore: VocalScoreInput | undefined;
+    if (score !== undefined) {
+      if (typeof score === "string") {
+        try {
+          parsedScore = zVocalScoreInput.parse(JSON.parse(score));
+        } catch (err) {
+          return {
+            content: [{ type: "text" as const, text: `Invalid vocal score JSON: ${err instanceof Error ? err.message : String(err)}` }],
+            isError: true as const,
+          };
+        }
+      } else {
+        parsedScore = score;
+      }
+    }
+
+    const card = auditStudioVocalScorecard({
+      vocalSamples: vocLoaded.audio.samples,
+      sampleRate: vocLoaded.audio.sampleRate,
+      score: parsedScore,
+      maxRubatoLagMs: max_rubato_lag_ms,
+      minHoldSec: min_hold_sec,
+    });
+    const md = formatStudioVocalScorecard(card);
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `${md}\n\n\`\`\`json\n${JSON.stringify(card, null, 2)}\n\`\`\``,
+        },
+      ],
+    };
+  },
+);
+
+const zFrontlineNote = z.object({
+  startBeat: z.number(),
+  durationBeat: z.number().positive(),
+  midi: z.number().int().min(21).max(108),
+  chordIndex: z.number().int().min(0).optional(),
+});
+
+const zSectionWindow = z.object({
+  name: z.string().min(1),
+  startBar: z.number().int().min(0),
+  endBar: z.number().int().min(1),
+  leadMustLayOut: z.boolean().optional(),
+});
+
+registerTool(
+  "verify_two_horn_frontline",
+  "Verify a two-horn Blue Note frontline arrangement (Trumpet + Tenor Saxophone against a bar-by-bar chord chart) using the invariants proven in dogfood-jazz-sessions Sessions 008-009: crossing-free spacing (tenor <= trumpet - 3 st), zero sustained chord avoid-note clashes on both horns, Blue Note 6th/4th/3rd/octave-punch distribution, smooth Tenor voice-leading, and optional PAT-044 arrangement breathing check.",
+  {
+    trumpet_notes: z.array(zFrontlineNote).min(1).describe("Ordered Trumpet lead notes ({ startBeat, durationBeat, midi, chordIndex? })."),
+    tenor_notes: z.array(zFrontlineNote).min(1).describe("Ordered Tenor Saxophone frontline harmony notes paired with trumpet_notes."),
+    chords: z.array(z.string().min(1)).min(1).describe("Bar-by-bar chord progression symbols (e.g. ['Cm9', 'Fm9', 'Bb13', 'Ebmaj9'])."),
+    min_gap_semitones: z.number().int().min(1).max(12).optional().describe("Minimum semitone separation trumpet - tenor (default: 3)."),
+    total_bars: z.number().int().min(1).optional().describe("Optional total bar count to also run the PAT-044 arrangement breathing audit."),
+    sections: z.array(zSectionWindow).optional().describe("Optional section windows (mark leadMustLayOut: true on bass/rhythm solo sections)."),
+    min_rest_density: z.number().min(0).max(0.95).optional().describe("Optional minimum rest density for arrangement breathing audit (default: 0.30)."),
+  },
+  async ({
+    trumpet_notes,
+    tenor_notes,
+    chords,
+    min_gap_semitones,
+    total_bars,
+    sections,
+    min_rest_density,
+  }: {
+    trumpet_notes: FrontlineNote[];
+    tenor_notes: FrontlineNote[];
+    chords: string[];
+    min_gap_semitones?: number;
+    total_bars?: number;
+    sections?: ArrangementSectionWindow[];
+    min_rest_density?: number;
+  }) => {
+    const verdict = verifyTwoHornFrontline(trumpet_notes, tenor_notes, chords, {
+      minGapSemitones: min_gap_semitones,
+    });
+    const breath =
+      total_bars !== undefined
+        ? auditArrangementBreath(trumpet_notes, total_bars, sections ?? [], {
+            minRestDensity: min_rest_density,
+          })
+        : null;
+    const md = breath
+      ? `${formatTwoHornVerdict(verdict)}\n\n## Arrangement Breathing (PAT-044)\n- ${breath.summary}`
+      : formatTwoHornVerdict(verdict);
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `${md}\n\n\`\`\`json\n${JSON.stringify({ frontline: verdict, breath }, null, 2)}\n\`\`\``,
+        },
+      ],
+    };
+  },
+);
+
+registerTool(
+  "get_production_lessons",
+  "Query the empirical studio production lessons exported from dogfood-lab/dogfood-jazz-sessions (Sessions 001-009: JAZZ-001..JAZZ-012) and dogfood-lab/dogfood-vocals v0.3.0 (Waves 18-26 & Monographs I-II: PAT-001..PAT-046). Filter by source, domain, status (PROVEN / FALSIFIED / CANDIDATE), tag, or keyword to ground songwriting, voicing, mixing, and vocal QA in verified measurements.",
+  {
+    source: z.enum(["dogfood-jazz-sessions", "dogfood-vocals"]).optional().describe("Filter by companion lab repository."),
+    domain: z.enum([
+      "harmony-voicing",
+      "two-horn-frontline",
+      "rhythm-pocket",
+      "arrangement-breath",
+      "accompaniment-dsp",
+      "vocal-prosody",
+      "svs-hygiene",
+      "glitch-forensics",
+      "vibrato-expression",
+      "prompting-casting",
+    ]).optional().describe("Filter by musical or DSP domain."),
+    status: z.enum(["PROVEN", "FALSIFIED", "CANDIDATE"]).optional().describe("Filter by empirical verification status."),
+    tag: z.string().optional().describe("Exact tag filter (e.g. 'horns', 'pat-045', 'vibrato', 'breath', 'viterbi')."),
+    search: z.string().optional().describe("Free-text substring search across IDs, titles, rules, and evidence."),
+  },
+  async ({
+    source,
+    domain,
+    status,
+    tag,
+    search,
+  }: {
+    source?: LessonSource;
+    domain?: LessonDomain;
+    status?: LessonStatus;
+    tag?: string;
+    search?: string;
+  }) => {
+    const lessons = queryProductionLessons({ source, domain, status, tag, search });
+    const md = formatProductionLessonsBrief(lessons);
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `${md}\n\n\`\`\`json\n${JSON.stringify({ count: lessons.length, lessons }, null, 2)}\n\`\`\``,
         },
       ],
     };

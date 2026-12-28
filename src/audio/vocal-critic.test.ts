@@ -511,7 +511,7 @@ describe("vocal-critic — 5-pillar Eyes + Ears Vocal Craft Critic", () => {
     expect(repBad.metrics.glitches?.counts.v_notch_hiccup).toBeGreaterThanOrEqual(1);
     expect(repBad.metrics.glitches?.counts.lpc_click).toBeGreaterThanOrEqual(1);
     expect(repBad.metrics.glitches?.counts.orphan_chirp).toBeGreaterThanOrEqual(1);
-    expect(formatVocalCriticReport(repBad)).toContain("4-Gate White-Box Glitch Forensics:");
+    expect(formatVocalCriticReport(repBad)).toContain("5-Gate White-Box Glitch Forensics:");
 
     // Also verify Gate 4 direct F0 voicing flicker & >150c acceleration spike detection
     const synthF0 = new Float64Array(Math.floor(n / Math.round(0.01 * sr)));

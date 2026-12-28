@@ -313,5 +313,35 @@ export {
   type VocalGlitchKind,
   type VocalGlitchEvent,
   type VocalGlitchReport,
+  type AuditVocalGlitchesOptions,
   type AuditVocalPerformanceOptions,
 } from "./vocal-critic.js";
+
+export {
+  auditVocalVibrato,
+  auditVocalExpressiveness,
+  auditStudioVocalScorecard,
+  formatStudioVocalScorecard,
+  type VibratoClassification,
+  type ExpressivenessVerdict,
+  type StudioReadinessVerdict,
+  type VibratoHoldMetric,
+  type VibratoAuditReport,
+  type BreathSwooshEvent,
+  type ExpressivenessAuditReport,
+  type StudioVocalScorecard,
+  type AuditVocalVibratoOptions,
+  type AuditVocalExpressivenessOptions,
+  type AuditStudioVocalScorecardOptions,
+} from "./vocal-scorecard.js";
+
+export {
+  PRODUCTION_LESSONS,
+  queryProductionLessons,
+  formatProductionLessonsBrief,
+  type LessonSource,
+  type LessonStatus,
+  type LessonDomain,
+  type ProductionLesson,
+  type QueryLessonsOptions,
+} from "./production-lessons.js";

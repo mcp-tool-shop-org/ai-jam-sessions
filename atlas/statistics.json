@@ -185,7 +185,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 13,
+      "qualifyingSourceCommits": 14,
       "rebaseline": null
     },
     {
@@ -326,8 +326,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 96,
-        "lines": 2266,
+        "commits": 97,
+        "lines": 2272,
         "path": "CHANGELOG.md"
       },
       {
@@ -1251,8 +1251,8 @@
         "path": "apps/cockpit/vite.config.ts"
       },
       {
-        "commits": 40,
-        "lines": 1531,
+        "commits": 41,
+        "lines": 1539,
         "path": "atlas/README.md"
       },
       {
@@ -1261,18 +1261,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 40,
-        "lines": 7242,
+        "commits": 41,
+        "lines": 7258,
         "path": "atlas/page.json"
       },
       {
-        "commits": 40,
-        "lines": 70694,
+        "commits": 41,
+        "lines": 70772,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 40,
-        "lines": 168730,
+        "commits": 41,
+        "lines": 168744,
         "path": "atlas/structure.json"
       },
       {
@@ -11796,18 +11796,18 @@
         "path": "logo.svg"
       },
       {
-        "commits": 50,
-        "lines": 250,
+        "commits": 51,
+        "lines": 252,
         "path": "package.json"
       },
       {
-        "commits": 29,
-        "lines": 67,
+        "commits": 30,
+        "lines": 69,
         "path": "plugin/.claude-plugin/marketplace.json"
       },
       {
-        "commits": 29,
-        "lines": 68,
+        "commits": 30,
+        "lines": 70,
         "path": "plugin/.claude-plugin/plugin.json"
       },
       {
@@ -12901,8 +12901,8 @@
         "path": "scripts/voice_gate.py"
       },
       {
-        "commits": 5,
-        "lines": 23,
+        "commits": 6,
+        "lines": 28,
         "path": "site/astro.config.mjs"
       },
       {
@@ -12911,13 +12911,13 @@
         "path": "site/hymns-audio.sha256"
       },
       {
-        "commits": 6,
-        "lines": 7971,
+        "commits": 7,
+        "lines": 8101,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 3,
-        "lines": 12,
+        "commits": 4,
+        "lines": 18,
         "path": "site/package.json"
       },
       {
@@ -13001,9 +13001,14 @@
         "path": "site/public/og-card.png"
       },
       {
-        "commits": 8,
-        "lines": 398,
+        "commits": 9,
+        "lines": 404,
         "path": "site/src/components/Hymns.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 27,
+        "path": "site/src/components/Search.astro"
       },
       {
         "commits": 4,
@@ -13016,13 +13021,13 @@
         "path": "site/src/content/docs/handbook/browser-cockpit.md"
       },
       {
-        "commits": 8,
-        "lines": 55,
+        "commits": 9,
+        "lines": 145,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 19,
-        "lines": 62,
+        "commits": 20,
+        "lines": 163,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
@@ -13091,14 +13096,24 @@
         "path": "site/src/lib/hymn-view.ts"
       },
       {
-        "commits": 16,
-        "lines": 566,
+        "commits": 17,
+        "lines": 678,
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 24,
-        "lines": 180,
+        "commits": 25,
+        "lines": 340,
         "path": "site/src/site-config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 36,
+        "path": "site/src/styles/global.css"
+      },
+      {
+        "commits": 1,
+        "lines": 230,
+        "path": "site/src/styles/starlight-custom.css"
       },
       {
         "commits": 6,
@@ -15981,9 +15996,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-17T07:29:30.926Z",
+  "generatedAt": "2026-12-28T00:03:25.791Z",
   "generatedFrom": {
-    "commit": "c5da170b7af1feea0b0111eb3e398a7b141625ae"
+    "commit": "114bf488cfce2a909bb79f02c008167a8680c70a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16207,43 +16222,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 27,
-      "shared": 27,
+      "either": 28,
+      "shared": 28,
       "strength": 1
     },
     {
@@ -16298,8 +16313,8 @@
     {
       "a": "plugin/.claude-plugin/marketplace.json",
       "b": "plugin/.claude-plugin/plugin.json",
-      "either": 20,
-      "shared": 20,
+      "either": 21,
+      "shared": 21,
       "strength": 1
     },
     {
@@ -16348,16 +16363,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-17T02:27:27-05:00",
-    "inScopeFiles": 3125,
+    "headDate": "2026-12-27T14:59:04-05:00",
+    "inScopeFiles": 3134,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 674,
+    "qualifyingCommits": 676,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-20T07:27:27.000Z",
+    "since": "2026-06-30T19:59:04.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
