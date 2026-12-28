@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-27
+
+### Added — Cross-repo jazz & vocals lessons export, 5-gate vocal forensics, studio vocal scorecard, frontline harmony verifier, and 3 MCP tools (`58 -> 61`)
+- **5-Gate White-Box Vocal Glitch Forensics (`src/audio/vocal-critic.ts`, #158):** Upgraded `auditVocalGlitches` with Gate 5 (`octave_jump` `1050–1380 c` mid-vowel octave-flip detection) and `PAT-028` optional rubato-aware score boundary tolerance (`{ tOffsetSec, maxRubatoLagMs }`, backward-compatible with numeric offsets).
+- **3-Engine Studio Vocal Readiness Scorecard (`src/audio/vocal-scorecard.ts`, MCP `vocal_studio_scorecard`, #158):** Ported `dogfood-vocals v0.3.0` vibrato FFT bandpass & delayed-bloom scoring (`PAT-006`/`PAT-007`), adjacent-phrase RMS cliff (`PAT-032`), `2.6–3.8 kHz` glare-to-warmth (`PAT-036`), CPPS prominence, unvoiced breath-swoosh gating (`PAT-035`/`PAT-042`), and `45%/30%/25%` composite grading with `<= 49.0 / FAIL` glitch cap.
+- **Two-Horn Blue Note Frontline & Arrangement Breath Verifiers (`src/maker/jazz-frontline.ts`, MCP `verify_two_horn_frontline`, #158):** Ported `dogfood-jazz-sessions` Sessions `008`–`009` crossing/spacing (`tenor <= trumpet - 3 st`) and Mark Levine avoid-note checks alongside 7-movement rest-density and spotlight lay-out auditing (`PAT-044`).
+- **Queryable Production Lessons Catalog (`src/audio/production-lessons.ts`, MCP `get_production_lessons`, `docs/dogfood-lessons-export.md`, #158):** Exported `JAZZ-001..JAZZ-012` (including `PAT-045` damper-release click gating) and `PAT-003..PAT-046` + `PAT-MON2-LAWS` with refreshed `src/dataset/tool-schemas.json` (`61` tools) and `docs/soul-vocal-prosody-playbook.md` (Part V).
+
+### Changed — Landing page & Starlight handbook UX/a11y polish (`site/`, #157)
+- Upgraded `@mcptoolshop/site-theme` to `2.4.0` and applied Stitch UX, accessibility, navigation, and Expressive Code token refinements across the landing page and Starlight handbook.
+
 ## [2.14.0] - 2026-12-17
 
 ### Added — Sub-50 ms vocal glitch forensics (`auditVocalGlitches`) and Monograph II Laws I–VIII
