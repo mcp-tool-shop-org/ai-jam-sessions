@@ -42,7 +42,8 @@
     "mcp": "node dist/mcp-server.js",
     "test:coverage": "vitest run --coverage",
     "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
-    "smoke": "node --import tsx src/smoke.ts",
+    "smoke": "node --import tsx src/smoke.ts && node scripts/smoke-node-esm.mjs",
+    "smoke:node-esm": "node scripts/smoke-node-esm.mjs",
     "setup": "tsx scripts/generate-carriers.ts"
   },
   "keywords": [

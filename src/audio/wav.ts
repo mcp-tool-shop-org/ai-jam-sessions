@@ -29,17 +29,29 @@
 //   trackPitch(audio.samples, { sampleRate: audio.sampleRate });
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Explicit channel semantics of a decoded WAV payload. */
+export type WavChannelMode =
+  | "mono"
+  | "mono-downmix"
+  | "first-channel"
+  | "stereo"
+  | "multichannel";
+
 /** Decoded audio, ready for the analysis layer. */
 export interface DecodedAudio {
-  /** Mono sample data in [-1, 1], unless `keepChannels` was requested. */
+  /** Mono sample data in [-1, 1] (always populated for monophonic analysers). */
   samples: Float64Array;
+  /** Per-channel sample buffers in [-1, 1], populated when `keepChannels: true`. */
+  channels?: Float64Array[];
   sampleRate: number;
   /** Channels in the SOURCE file, before any downmix. */
   sourceChannels: number;
+  /** Explicit channel semantics of this decoded audio. */
+  channelMode: WavChannelMode;
   durationSec: number;
   /** Bit depth of the source, for reporting. */
   bitDepth: number;
-  /** True when the source was multi-channel and has been averaged to mono. */
+  /** True when the source was multi-channel and `samples` has been averaged to mono. */
   downmixed: boolean;
 }
 
@@ -50,6 +62,14 @@ export interface DecodeWavOptions {
    * is the default because it keeps a hard-panned performance audible.
    */
   firstChannelOnly?: boolean;
+  /**
+   * Also retain per-channel sample buffers in `DecodedAudio.channels` (in
+   * `[-1, 1]`), setting `channelMode` to `"stereo"` or `"multichannel"` (or
+   * `"mono"` for 1-channel sources). `samples` remains populated with the mono
+   * downmix (or channel 0 if `firstChannelOnly` is set) so monophonic
+   * consumers keep working unchanged.
+   */
+  keepChannels?: boolean;
 }
 
 const FORMAT_PCM = 0x0001;
@@ -175,7 +195,13 @@ export function decodeWav(
 
   const frameCount = Math.floor(dataLength / (bytesPerSample * channels));
   const wantMono = channels > 1 && !options.firstChannelOnly;
+  const keepChannels = options.keepChannels === true;
   const out = new Float64Array(frameCount);
+  const channelBuffers = keepChannels
+    ? (channels === 1
+      ? [out]
+      : Array.from({ length: channels }, () => new Float64Array(frameCount)))
+    : undefined;
 
   const readOne = (offset: number): number => {
     switch (bitDepth) {
@@ -206,7 +232,17 @@ export function decodeWav(
   const stride = bytesPerSample * channels;
   for (let f = 0; f < frameCount; f++) {
     const base = dataStart + f * stride;
-    if (options.firstChannelOnly || channels === 1) {
+    if (channels === 1) {
+      out[f] = readOne(base);
+    } else if (channelBuffers) {
+      let sum = 0;
+      for (let c = 0; c < channels; c++) {
+        const v = readOne(base + c * bytesPerSample);
+        channelBuffers[c]![f] = v;
+        sum += v;
+      }
+      out[f] = options.firstChannelOnly ? channelBuffers[0]![f]! : sum / channels;
+    } else if (options.firstChannelOnly) {
       out[f] = readOne(base);
     } else {
       let sum = 0;
@@ -215,10 +251,23 @@ export function decodeWav(
     }
   }
 
+  let channelMode: WavChannelMode;
+  if (channels === 1) {
+    channelMode = "mono";
+  } else if (keepChannels) {
+    channelMode = channels === 2 ? "stereo" : "multichannel";
+  } else if (options.firstChannelOnly) {
+    channelMode = "first-channel";
+  } else {
+    channelMode = "mono-downmix";
+  }
+
   return {
     samples: out,
+    ...(channelBuffers ? { channels: channelBuffers } : {}),
     sampleRate,
     sourceChannels: channels,
+    channelMode,
     durationSec: frameCount / sampleRate,
     bitDepth,
     // Selecting one channel is not a downmix. This flag means "several

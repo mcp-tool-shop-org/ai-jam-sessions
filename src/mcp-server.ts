@@ -183,6 +183,7 @@ import {
   SEAM_STEP_CLICK_RISK,
   SEAM_LEVEL_STEP_DB,
   type DecodedAudio,
+  type DecodeWavOptions,
   auditVocalScorePreflight,
   auditVocalPerformance,
   auditStudioVocalScorecard,
@@ -3286,7 +3287,7 @@ export {
 };
 
 /** Load a WAV from disk for any of the audio tools, with actionable failures. */
-function loadAudioFile(path: string):
+function loadAudioFile(path: string, decodeOptions?: DecodeWavOptions):
   | { ok: true; audio: DecodedAudio }
   | { ok: false; result: { content: { type: "text"; text: string }[]; isError: true } } {
   if (!existsSync(path)) {
@@ -3319,7 +3320,7 @@ function loadAudioFile(path: string):
     return { ok: false, result: caps.result };
   }
   try {
-    return { ok: true, audio: decodeWav(readFileSync(path)) };
+    return { ok: true, audio: decodeWav(readFileSync(path), decodeOptions) };
   } catch (err) {
     return {
       ok: false,
@@ -3361,7 +3362,9 @@ function formatBalance(b: BalanceReport | null): string[] {
 function describeAudio(audio: DecodedAudio, path: string): string {
   const chans = audio.sourceChannels === 1
     ? "mono"
-    : `${audio.sourceChannels} channels, averaged to mono`;
+    : audio.channels && audio.channels.length > 1
+      ? `${audio.sourceChannels} channels (${audio.channelMode} levels; mono downmix for pitch/onset)`
+      : `${audio.sourceChannels} channels, averaged to mono`;
   return (
     `**${path}**\n` +
     `${audio.durationSec.toFixed(2)} s · ${audio.sampleRate} Hz · ` +
@@ -3378,7 +3381,7 @@ registerTool(
     end_sec: z.number().optional().describe("Analyse up to this time. Defaults to the end of the file."),
   },
   async ({ path, start_sec, end_sec }: { path: string; start_sec?: number; end_sec?: number }) => {
-    const loaded = loadAudioFile(path);
+    const loaded = loadAudioFile(path, { keepChannels: true });
     if (!loaded.ok) return loaded.result;
     const { audio } = loaded;
 
@@ -3405,7 +3408,10 @@ registerTool(
     const track = trackPitch(window, { sampleRate: audio.sampleRate });
     const voiced = track.frames.filter((f) => f.f0Hz !== null && f.confidence >= 0.5);
 
-    const levels = measureLevels(window, { sampleRate: audio.sampleRate });
+    const levelInput = audio.channels && audio.channels.length > 1
+      ? audio.channels.map((ch) => ch.subarray(from, to))
+      : window;
+    const levels = measureLevels(levelInput, { sampleRate: audio.sampleRate });
     const gaps = detectGaps(window, { sampleRate: audio.sampleRate });
     const bursts = detectBursts(window, { sampleRate: audio.sampleRate });
 
@@ -3431,7 +3437,7 @@ registerTool(
       `Peak ${levels.peakLinear.toFixed(3)} (${fmtDb(levels.peakDbFs)} at ` +
         `${(levels.peakTimeSec + offset).toFixed(3)} s) · ` +
         `RMS ${levels.rmsLinear.toFixed(4)} (${fmtDb(levels.rmsDbFs)}) · ` +
-        `integrated ${fmtLufs(levels.integratedLufs)} · ` +
+        `integrated ${fmtLufs(levels.integratedLufs)} (${levels.channelMode} BS.1770) · ` +
         `momentary max ${fmtLufs(levels.momentaryMaxLufs)}`,
       levels.clippedSamples === 0
         ? "Clipping: none."

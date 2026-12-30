@@ -15,7 +15,9 @@
 import { describe, it, expect } from "vitest";
 import {
   BS1770_ABSOLUTE_GATE_LUFS,
+  BS1770_SURROUND_WEIGHT,
   CLIP_THRESHOLD,
+  bs1770ChannelWeights,
   kWeightingBiquads,
   filterBiquad,
   kWeight,
@@ -263,5 +265,130 @@ describe("filterBiquad / kWeight plumbing", () => {
 
   it("the absolute gate constant is the standard's −70", () => {
     expect(BS1770_ABSOLUTE_GATE_LUFS).toBe(-70);
+  });
+});
+
+describe("multichannel ITU-R BS.1770-4 loudness & channelMode", () => {
+  const SR = 48000;
+
+  it("reports channelMode mono on single-buffer and 1-element array inputs", () => {
+    const tone = sine({ frequency: 1000, duration: 1, sampleRate: SR, amplitude: 0.5 });
+    const monoDirect = measureLevels(tone, { sampleRate: SR });
+    const monoWrapped = measureLevels([tone], { sampleRate: SR });
+    expect(monoDirect.channelMode).toBe("mono");
+    expect(monoDirect.channelCount).toBe(1);
+    expect(monoWrapped.channelMode).toBe("mono");
+    expect(monoWrapped.channelCount).toBe(1);
+    expect(monoWrapped.integratedLufs).toBeCloseTo(monoDirect.integratedLufs!, 10);
+  });
+
+  it("sums stereo energy: identical correlated L=R sine measures +3.0103 dB over mono", () => {
+    const tone = sine({ frequency: 1000, duration: 2, sampleRate: SR, amplitude: 0.5 });
+    const mono = measureLevels(tone, { sampleRate: SR });
+    const stereo = measureLevels([tone, tone], { sampleRate: SR });
+
+    expect(stereo.channelMode).toBe("stereo");
+    expect(stereo.channelCount).toBe(2);
+    expect(stereo.integratedLufs).not.toBeNull();
+    expect(stereo.integratedLufs! - mono.integratedLufs!).toBeCloseTo(10 * Math.log10(2), 4);
+    expect(stereo.momentaryMaxLufs! - mono.momentaryMaxLufs!).toBeCloseTo(10 * Math.log10(2), 4);
+    // Peak and RMS of identical L=R equal mono
+    expect(stereo.peakLinear).toBeCloseTo(mono.peakLinear, 10);
+    expect(stereo.rmsLinear).toBeCloseTo(mono.rmsLinear, 10);
+  });
+
+  it("measures single-sided stereo [x, silence] equal to mono (unlike -6.02 dB mono downmix)", () => {
+    const tone = sine({ frequency: 1000, duration: 2, sampleRate: SR, amplitude: 0.5 });
+    const silence = new Float64Array(tone.length);
+    const downmix = Float64Array.from(tone, (v) => v / 2);
+
+    const mono = measureLevels(tone, { sampleRate: SR });
+    const stereo = measureLevels([tone, silence], { sampleRate: SR });
+    const downmixReport = measureLevels(downmix, { sampleRate: SR });
+
+    expect(stereo.channelMode).toBe("stereo");
+    expect(stereo.integratedLufs!).toBeCloseTo(mono.integratedLufs!, 4);
+    // Confirm the mono-downmix discrepancy this fixes: -6.0206 dB quieter
+    expect(downmixReport.integratedLufs! - stereo.integratedLufs!).toBeCloseTo(-20 * Math.log10(2), 4);
+    // Stereo peak still reflects the active channel; RMS averages power across both channels
+    expect(stereo.peakLinear).toBeCloseTo(mono.peakLinear, 10);
+    expect(stereo.rmsLinear).toBeCloseTo(mono.rmsLinear / Math.SQRT2, 6);
+  });
+
+  it("applies ITU-R BS.1770-4 5.1 channel weights (LFE = 0.0, surrounds = 1.41)", () => {
+    expect(bs1770ChannelWeights(1)).toEqual([1.0]);
+    expect(bs1770ChannelWeights(2)).toEqual([1.0, 1.0]);
+    expect(bs1770ChannelWeights(3)).toEqual([1.0, 1.0, 1.0]);
+    expect(bs1770ChannelWeights(4)).toEqual([1.0, 1.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT]);
+    expect(bs1770ChannelWeights(5)).toEqual([1.0, 1.0, 1.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT]);
+    expect(bs1770ChannelWeights(6)).toEqual([1.0, 1.0, 1.0, 0.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT]);
+    expect(bs1770ChannelWeights(8)).toEqual([
+      1.0, 1.0, 1.0, 0.0,
+      BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT,
+      BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT,
+    ]);
+
+    const tone = sine({ frequency: 1000, duration: 1, sampleRate: SR, amplitude: 0.4 });
+    const zero = new Float64Array(tone.length);
+    const mono = measureLevels(tone, { sampleRate: SR });
+
+    // Signal only in LFE (channel index 3) is excluded from BS.1770 loudness (G_3 = 0.0)
+    const lfeOnly = measureLevels([zero, zero, zero, tone, zero, zero], { sampleRate: SR });
+    expect(lfeOnly.channelMode).toBe("multichannel");
+    expect(lfeOnly.channelCount).toBe(6);
+    expect(lfeOnly.integratedLufs).toBeNull();
+    expect(lfeOnly.peakLinear).toBeCloseTo(0.4, 5);
+
+    // Signal only in Ls (channel index 4) gets G_4 = 1.41 (+1.492 dB)
+    const lsOnly = measureLevels([zero, zero, zero, zero, tone, zero], { sampleRate: SR });
+    expect(lsOnly.channelMode).toBe("multichannel");
+    expect(lsOnly.integratedLufs! - mono.integratedLufs!).toBeCloseTo(10 * Math.log10(BS1770_SURROUND_WEIGHT), 4);
+  });
+
+  it("tracks peak, clipping, and clip runs across stereo channels and supports custom weights", () => {
+    const left = new Float64Array(SR);
+    const right = new Float64Array(SR);
+    const clipStart = Math.round(0.25 * SR);
+    for (let i = clipStart; i < clipStart + 40; i++) right[i] = -1.0;
+    left[Math.round(0.1 * SR)] = 0.7;
+
+    const report = measureLevels([left, right], { sampleRate: SR });
+    expect(report.channelMode).toBe("stereo");
+    expect(report.peakLinear).toBeCloseTo(1.0, 10);
+    expect(report.peakTimeSec).toBeCloseTo(0.25, 3);
+    expect(report.clippedSamples).toBe(40);
+    expect(report.clipRuns).toHaveLength(1);
+    expect(report.longestClipRunSamples).toBe(40);
+
+    // Empty stereo input returns clean zero-duration silence
+    const empty = measureLevels([new Float64Array(0), new Float64Array(0)], { sampleRate: SR });
+    expect(empty.channelMode).toBe("stereo");
+    expect(empty.durationSec).toBe(0);
+    expect(empty.integratedLufs).toBeNull();
+
+    // Custom channelWeights override
+    const tone = sine({ frequency: 1000, duration: 1, sampleRate: SR, amplitude: 0.5 });
+    const mono = measureLevels(tone, { sampleRate: SR });
+    const custom = measureLevels([tone, tone], { sampleRate: SR, channelWeights: [1.0, 0.0] });
+    expect(custom.integratedLufs!).toBeCloseTo(mono.integratedLufs!, 4);
+  });
+
+  it("validates unequal channel lengths, invalid weights, and invalid channel counts", () => {
+    expect(() => bs1770ChannelWeights(0)).toThrow(/positive integer/i);
+    expect(() =>
+      measureLevels([new Float64Array(100), new Float64Array(99)], { sampleRate: SR }),
+    ).toThrow(/equal length/i);
+    expect(() =>
+      measureLevels([new Float64Array(100), new Float64Array(100)], {
+        sampleRate: SR,
+        channelWeights: [1.0],
+      }),
+    ).toThrow(/channelWeights length/i);
+    expect(() =>
+      measureLevels([new Float64Array(100), new Float64Array(100)], {
+        sampleRate: SR,
+        channelWeights: [1.0, -0.5],
+      }),
+    ).toThrow(/non-negative finite/i);
   });
 });

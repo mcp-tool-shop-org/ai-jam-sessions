@@ -1683,6 +1683,26 @@ function writeWav16(path: string, samples: Float64Array, sampleRate: number): vo
   writeFileSync(path, buf);
 }
 
+function writeStereoWav16(
+  path: string,
+  left: Float64Array,
+  right: Float64Array,
+  sampleRate: number,
+): void {
+  const n = left.length;
+  const buf = Buffer.alloc(44 + n * 4);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 4, 4); buf.write("WAVE", 8);
+  buf.write("fmt ", 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
+  buf.writeUInt32LE(sampleRate, 24); buf.writeUInt32LE(sampleRate * 4, 28);
+  buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write("data", 36); buf.writeUInt32LE(n * 4, 40);
+  for (let i = 0; i < n; i++) {
+    buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, left[i]!)) * 32767), 44 + i * 4);
+    buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, right[i]!)) * 32767), 44 + i * 4 + 2);
+  }
+  writeFileSync(path, buf);
+}
+
 describe("mcp-server.ts — audio inspection tools", () => {
   const SR = 22050;
   let server: Awaited<ReturnType<typeof spawnIsolatedServer>>;
@@ -1706,6 +1726,9 @@ describe("mcp-server.ts — audio inspection tools", () => {
     writeWav16(join(dir, "bright.wav"), tone(3000, 2), SR);
     writeWav16(join(dir, "dark.wav"), tone(200, 2), SR);
     writeWav16(join(dir, "other-rate.wav"), Float64Array.from(tone(200, 2)), 44100);
+    const stereoTone = tone(1000, 2, 0.4);
+    writeWav16(join(dir, "mono-1k.wav"), stereoTone, SR);
+    writeStereoWav16(join(dir, "stereo-1k.wav"), stereoTone, stereoTone, SR);
   }, 30000);
 
   afterAll(async () => {
@@ -1717,10 +1740,20 @@ describe("mcp-server.ts — audio inspection tools", () => {
     const r = await call("analyze_audio", { path: join(dir, "gap.wav") });
     expect(r.isError).toBeFalsy();
     const text = extractText(r);
-    expect(text).toMatch(/## Level[\s\S]*LUFS/);
+    expect(text).toMatch(/## Level[\s\S]*LUFS \(mono BS\.1770\)/);
     expect(text).toMatch(/Clipping: none\./);
     expect(text).toMatch(/Gap \(dropout\): 1\.5\d\d s/);
     expect(text).toMatch(/## Balance[\s\S]*\| low-mid \| 250–500 Hz \| 9\d\.\d%/);
+  }, 20000);
+
+  it("analyze_audio reports true stereo BS.1770 loudness (~+3.0 LU over mono for identical L=R)", async () => {
+    const monoText = extractText(await call("analyze_audio", { path: join(dir, "mono-1k.wav") }));
+    const stereoText = extractText(await call("analyze_audio", { path: join(dir, "stereo-1k.wav") }));
+    expect(stereoText).toContain("2 channels (stereo levels; mono downmix for pitch/onset)");
+    expect(stereoText).toContain("(stereo BS.1770)");
+    const monoLufs = Number(monoText.match(/integrated (-?\d+\.\d) LUFS \(mono BS\.1770\)/)![1]);
+    const stereoLufs = Number(stereoText.match(/integrated (-?\d+\.\d) LUFS \(stereo BS\.1770\)/)![1]);
+    expect(stereoLufs - monoLufs).toBeCloseTo(3.0, 0);
   }, 20000);
 
   it("check_loop_seam passes a seamless loop and flags one cut mid-cycle", async () => {
