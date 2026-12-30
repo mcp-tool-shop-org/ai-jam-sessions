@@ -141,9 +141,11 @@ export {
   BS1770_ABSOLUTE_GATE_LUFS,
   BS1770_RELATIVE_GATE_LU,
   BS1770_LOUDNESS_OFFSET,
+  BS1770_SURROUND_WEIGHT,
   LOUDNESS_BLOCK_SEC,
   LOUDNESS_BLOCK_OVERLAP,
   CLIP_THRESHOLD,
+  bs1770ChannelWeights,
   kWeightingBiquads,
   filterBiquad,
   kWeight,
@@ -151,6 +153,8 @@ export {
   measureLevels,
   type BiquadCoeffs,
   type ClipRun,
+  type LoudnessChannelMode,
+  type LevelInput,
   type LevelReport,
   type LevelOptions,
 } from "./loudness.js";
@@ -198,6 +202,7 @@ export {
 
 export {
   decodeWav,
+  type WavChannelMode,
   type DecodedAudio,
   type DecodeWavOptions,
 } from "./wav.js";

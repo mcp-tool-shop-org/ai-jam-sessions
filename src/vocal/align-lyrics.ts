@@ -9,6 +9,7 @@
 import type {
   AlignOptions,
   AlignResult,
+  BorrowReleasePolicy,
   LyricG2P,
   LyricSyllable,
   NoteSyllableMap,
@@ -22,6 +23,37 @@ const DEFAULT_MAX_ONSET = 0.08;
 const DEFAULT_MAX_CODA = 0.08;
 const DEFAULT_MIN_VOWEL = 0.55;
 const DEFAULT_DIPHTHONG_SPLIT = 0.75;
+const MIN_PHONEME_SEC = 0.005;
+
+export const DEFAULT_BORROW_RELEASE: Required<BorrowReleasePolicy> = {
+  maxFraction: 0.24,
+  maxSec: 0.10,
+  minRetainedSec: 0.04,
+};
+
+/** Resolve an optional borrowRelease flag/policy into concrete clamped bounds, or null when disabled. */
+export function resolveBorrowRelease(
+  option?: boolean | BorrowReleasePolicy,
+): Required<BorrowReleasePolicy> | null {
+  if (!option) return null;
+  if (option === true) return { ...DEFAULT_BORROW_RELEASE };
+  const maxFraction = Math.max(0, Math.min(1, option.maxFraction ?? DEFAULT_BORROW_RELEASE.maxFraction));
+  const maxSec = Math.max(0, option.maxSec ?? DEFAULT_BORROW_RELEASE.maxSec);
+  const minRetainedSec = Math.max(0, option.minRetainedSec ?? DEFAULT_BORROW_RELEASE.minRetainedSec);
+  return { maxFraction, maxSec, minRetainedSec };
+}
+
+interface PrevNoteEmission {
+  startSec: number;
+  durationSec: number;
+  minVowel: number;
+  vowelStartIdx: number;
+  vowelCount: number;
+  codaStartIdx: number;
+  codaCount: number;
+  vowelDur: number;
+  codaDur: number;
+}
 
 const PLOSIVES = new Set(["P", "T", "K", "B", "D", "G", "Q"]);
 const AFFRICATES = new Set(["CH", "JH"]);
@@ -69,6 +101,7 @@ export function alignSyllablesToNotes(
   const minVowelFrac = options.minVowelFraction ?? DEFAULT_MIN_VOWEL;
   const diphthongSplitSec = options.diphthongSplitSec ?? DEFAULT_DIPHTHONG_SPLIT;
   const timbreFor = options.timbreFor ?? defaultTimbre;
+  const borrowPolicy = resolveBorrowRelease(options.borrowRelease);
 
   const warnings: string[] = [];
   const events: ScorePhoneme[] = [];
@@ -88,6 +121,7 @@ export function alignSyllablesToNotes(
   }
 
   let prevOccupiedEnd = 0;
+  let prevEmission: PrevNoteEmission | null = null;
 
   for (let i = 0; i < notes.length; i++) {
     const note = notes[i];
@@ -114,13 +148,85 @@ export function alignSyllablesToNotes(
     }
 
     const vowelStart = note.startSec;
+
+    // Opt-in release borrowing: when consecutive notes are rhythmically
+    // adjacent (no pre-roll gap), trim only the release tail of the previous
+    // note's emitted coda/nucleus — never mutating caller notes and keeping
+    // every vowel locked to its original note.startSec.
+    if (
+      borrowPolicy !== null &&
+      prevEmission !== null &&
+      totalOnset > 0 &&
+      prevOccupiedEnd <= vowelStart + 1e-6
+    ) {
+      const prevEnd = Math.min(prevOccupiedEnd, vowelStart);
+      const existingGap = Math.max(0, vowelStart - prevEnd);
+      const shortfall = totalOnset - existingGap;
+      if (shortfall > 1e-9) {
+        const minRetained = Math.max(
+          borrowPolicy.minRetainedSec,
+          prevEmission.minVowel,
+          1e-3,
+        );
+        const prevSpan = Math.max(0, prevEnd - prevEmission.startSec);
+        const maxByRetained = Math.max(0, prevSpan - minRetained);
+        const maxByFraction = prevEmission.durationSec * borrowPolicy.maxFraction;
+        const borrow = Math.min(
+          shortfall,
+          borrowPolicy.maxSec,
+          maxByFraction,
+          maxByRetained,
+        );
+        if (borrow > 1e-9 && existingGap + borrow >= MIN_PHONEME_SEC) {
+          const newPrevEnd = prevEnd - borrow;
+          const retainedDur = newPrevEnd - prevEmission.startSec;
+          const cut = Math.max(0, (prevEmission.vowelDur + prevEmission.codaDur) - retainedDur);
+          let newCodaDur = Math.max(0, prevEmission.codaDur - cut);
+          let newVowelDur = retainedDur - newCodaDur;
+
+          if (prevEmission.codaCount > 0 && newCodaDur < MIN_PHONEME_SEC) {
+            events.splice(prevEmission.codaStartIdx, prevEmission.codaCount);
+            prevEmission.codaCount = 0;
+            newCodaDur = 0;
+            newVowelDur = retainedDur;
+          }
+
+          if (prevEmission.vowelCount === 2) {
+            const firstDur = newVowelDur * 0.4;
+            const secondDur = newVowelDur - firstDur;
+            events[prevEmission.vowelStartIdx]!.durSec = firstDur;
+            events[prevEmission.vowelStartIdx + 1]!.tSec = prevEmission.startSec + firstDur;
+            events[prevEmission.vowelStartIdx + 1]!.durSec = secondDur;
+          } else {
+            events[prevEmission.vowelStartIdx]!.durSec = newVowelDur;
+          }
+
+          if (prevEmission.codaCount > 0 && newCodaDur > 0) {
+            const codaEachPrev = newCodaDur / prevEmission.codaCount;
+            let ct = prevEmission.startSec + newVowelDur;
+            for (let c = 0; c < prevEmission.codaCount; c++) {
+              const ev = events[prevEmission.codaStartIdx + c]!;
+              ev.tSec = ct;
+              ev.durSec = c === prevEmission.codaCount - 1
+                ? Math.max(1e-6, newPrevEnd - ct)
+                : codaEachPrev;
+              ct += ev.durSec;
+            }
+          }
+
+          const lastPrevEv = events[events.length - 1]!;
+          prevOccupiedEnd = Math.max(newPrevEnd, lastPrevEv.tSec + lastPrevEv.durSec);
+        }
+      }
+    }
+
     let onsetStart = vowelStart - totalOnset;
     if (onsetStart < prevOccupiedEnd) onsetStart = prevOccupiedEnd;
     if (onsetStart < 0) onsetStart = 0;
 
     let onsetWindow = vowelStart - onsetStart;
     if (onsetWindow < totalOnset - 1e-9) {
-      if (onsetWindow < 0.005) {
+      if (onsetWindow < MIN_PHONEME_SEC) {
         if (onsetSyms.length > 0) {
           warnings.push(
             `Note ${i} (${note.id}): onset consonants truncated (no pre-roll before the beat)`,
@@ -157,8 +263,11 @@ export function alignSyllablesToNotes(
       }
     }
 
+    const vowelStartIdx = events.length;
     const split = DIPHTHONG_SPLIT[syl.nucleus];
+    let vowelCount = 1;
     if (split && vowelDur >= diphthongSplitSec) {
+      vowelCount = 2;
       const firstDur = vowelDur * 0.4;
       const secondDur = vowelDur - firstDur;
       events.push({
@@ -186,6 +295,8 @@ export function alignSyllablesToNotes(
     }
 
     t = vowelStart + vowelDur;
+    const codaStartIdx = events.length;
+    let codaCount = 0;
     if (codaEach > 0) {
       for (const p of codaSyms) {
         events.push({
@@ -196,6 +307,7 @@ export function alignSyllablesToNotes(
           strength: consonantStrength(p),
         });
         t += codaEach;
+        codaCount++;
       }
     }
 
@@ -207,6 +319,17 @@ export function alignSyllablesToNotes(
     });
 
     prevOccupiedEnd = Math.max(t, note.startSec + note.durationSec);
+    prevEmission = {
+      startSec: note.startSec,
+      durationSec: note.durationSec,
+      minVowel,
+      vowelStartIdx,
+      vowelCount,
+      codaStartIdx,
+      codaCount,
+      vowelDur,
+      codaDur: codaCount > 0 ? codaDur : 0,
+    };
   }
 
   return { events, warnings, mapping };

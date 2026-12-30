@@ -50,12 +50,23 @@ export type { VocalEngineOptions } from "./vocal-engine.js";
 export {
   alignLyricsToNotes,
   alignSyllablesToNotes,
+  DEFAULT_BORROW_RELEASE,
+  resolveBorrowRelease,
   extractMelodyNotes,
   buildScoreLockedVocals,
   createScoreSinger,
   loadEngineG2P,
 } from "./vocal/index.js";
-export type { ScoreNote, ScorePhoneme, BuiltVocalScore } from "./vocal/index.js";
+export type {
+  ScoreNote,
+  ScorePhoneme,
+  LyricSyllable,
+  AlignOptions,
+  BorrowReleasePolicy,
+  AlignResult,
+  LyricG2P,
+  BuiltVocalScore,
+} from "./vocal/index.js";
 
 // Export tract engine (Pink Trombone physical vocal tract model)
 export { createTractEngine, TRACT_VOICE_IDS } from "./vocal-tract-engine.js";

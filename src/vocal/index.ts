@@ -1,4 +1,10 @@
-export { alignLyricsToNotes, alignSyllablesToNotes, tokenizeLyricUnits } from "./align-lyrics.js";
+export {
+  alignLyricsToNotes,
+  alignSyllablesToNotes,
+  tokenizeLyricUnits,
+  DEFAULT_BORROW_RELEASE,
+  resolveBorrowRelease,
+} from "./align-lyrics.js";
 export { extractMelodyNotes, applyPhraseVibrato } from "./melody-notes.js";
 export { buildScoreLockedVocals, scoreDurationSec } from "./score-locked.js";
 export { createScoreSinger, renderScoreLockedPcm, listScoreSingerPresets } from "./score-singer.js";
@@ -20,7 +26,16 @@ export {
 } from "./kokoro-lead.js";
 export { renderSoulxLead, createSoulxScoreSinger } from "./soulx-singer.js";
 export { deriveScoreClock, detectMelodyTrack } from "./score-clock.js";
-export type { ScoreNote, ScorePhoneme, LyricSyllable, AlignResult, LyricG2P } from "./types.js";
+export type {
+  ScoreNote,
+  ScorePhoneme,
+  LyricSyllable,
+  AlignOptions,
+  BorrowReleasePolicy,
+  NoteSyllableMap,
+  AlignResult,
+  LyricG2P,
+} from "./types.js";
 export type { BuiltVocalScore } from "./score-locked.js";
 export type { ScoreSinger } from "./score-singer.js";
 export type { SoulxSingerConfig } from "./soulx-singer.js";

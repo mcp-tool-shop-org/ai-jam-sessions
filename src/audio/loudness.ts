@@ -27,10 +27,15 @@
 // so here because libebur128 pads instead, so a sub-block clip can disagree
 // with ffmpeg by a few tenths of a LU.
 //
-// INPUT IS MONO. DecodedAudio arrives already averaged to one channel
-// (wav.ts), so this module never sees channels to weight. Multichannel
-// loudness sums per-channel K-weighted energies with the BS.1770 weights;
-// that is a different question and it starts at decode, not here.
+// CHANNELS. Accepts either a single mono buffer (`ArrayLike<number>`) or an
+// array of per-channel buffers (`readonly ArrayLike<number>[]`, e.g. from
+// `decodeWav(buf, { keepChannels: true }).channels`). For stereo and
+// multichannel input, each channel passes through its own K-weighting biquad
+// chain and block mean-square energies are summed with the ITU-R BS.1770-4
+// channel weights G_i (`1.0` for L/R/C, `0.0` for LFE, `1.41` for surrounds)
+// before absolute and relative gating. The returned report always names its
+// `channelMode` (`"mono" | "stereo" | "multichannel"`) so cross-tool
+// comparisons never confuse mono-downmix loudness with stereo BS.1770 loudness.
 //
 // SAMPLE PEAK IS NOT TRUE PEAK. Inter-sample overshoots need 4× oversampling;
 // what this module reports is the sample peak in dBFS plus a clipping count
@@ -241,14 +246,89 @@ export interface ClipRun {
   samples: number;
 }
 
+/** Channel semantics reported by {@link measureLevels}. */
+export type LoudnessChannelMode = "mono" | "stereo" | "multichannel";
+
+/** Single mono buffer or array of equal-length per-channel buffers. */
+export type LevelInput = ArrayLike<number> | readonly ArrayLike<number>[];
+
+/** BS.1770-4 Table 3 surround-channel energy weight (+1.5 dB ≈ 1.41). */
+export const BS1770_SURROUND_WEIGHT = 1.41;
+
+/**
+ * Standard ITU-R BS.1770-4 channel weights G_i in WAVE channel order:
+ * - 1 ch (mono): `[1.0]`
+ * - 2 ch (L, R): `[1.0, 1.0]`
+ * - 3 ch (L, R, C): `[1.0, 1.0, 1.0]`
+ * - 4 ch (L, R, Ls, Rs): `[1.0, 1.0, 1.41, 1.41]`
+ * - 5 ch (L, R, C, Ls, Rs): `[1.0, 1.0, 1.0, 1.41, 1.41]`
+ * - 6 ch (5.1: L, R, C, LFE, Ls, Rs): `[1.0, 1.0, 1.0, 0.0, 1.41, 1.41]`
+ * - >6 ch (e.g. 7.1): L/R/C = 1.0, LFE = 0.0, remaining surrounds = 1.41.
+ */
+export function bs1770ChannelWeights(channelCount: number): number[] {
+  if (!Number.isInteger(channelCount) || channelCount < 1) {
+    throw new Error(`channelCount must be a positive integer, got ${channelCount}.`);
+  }
+  switch (channelCount) {
+    case 1: return [1.0];
+    case 2: return [1.0, 1.0];
+    case 3: return [1.0, 1.0, 1.0];
+    case 4: return [1.0, 1.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT];
+    case 5: return [1.0, 1.0, 1.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT];
+    case 6: return [1.0, 1.0, 1.0, 0.0, BS1770_SURROUND_WEIGHT, BS1770_SURROUND_WEIGHT];
+    default: {
+      const weights = [1.0, 1.0, 1.0, 0.0];
+      for (let i = 4; i < channelCount; i++) weights.push(BS1770_SURROUND_WEIGHT);
+      return weights;
+    }
+  }
+}
+
+function isChannelArray(input: LevelInput): input is readonly ArrayLike<number>[] {
+  if (!Array.isArray(input) || input.length === 0) return false;
+  const first = input[0];
+  return typeof first === "object" && first !== null && "length" in first;
+}
+
+/**
+ * Weighted multichannel block mean-square energies: z_b = Σ_i G_i * z_{i,b},
+ * per ITU-R BS.1770-4 Eq. 2. Each channel is independently K-weighted.
+ */
+function multichannelLoudnessBlocks(
+  channels: readonly ArrayLike<number>[],
+  weights: readonly number[],
+  sampleRate: number,
+): Float64Array {
+  const n = channels[0]!.length;
+  if (n === 0) return new Float64Array(0);
+
+  let combined: Float64Array | null = null;
+  for (let c = 0; c < channels.length; c++) {
+    const g = weights[c]!;
+    if (g === 0) continue;
+    const chBlocks = loudnessBlocks(kWeight(channels[c]!, sampleRate), sampleRate);
+    if (combined === null) {
+      combined = new Float64Array(chBlocks.length);
+    }
+    for (let b = 0; b < chBlocks.length; b++) {
+      combined[b]! += g * chBlocks[b]!;
+    }
+  }
+  return combined ?? new Float64Array(0);
+}
+
 /** Every level number measureLevels() knows how to produce. */
 export interface LevelReport {
   durationSec: number;
-  /** Largest |x| in the window. */
+  /** Channel semantics of this measurement ("mono", "stereo", or "multichannel"). */
+  channelMode: LoudnessChannelMode;
+  /** Number of channels measured (1 for mono, 2 for stereo, etc.). */
+  channelCount: number;
+  /** Largest |x| across all measured channels in the window. */
   peakLinear: number;
   /** 20·log10 of the peak, −Infinity for digital silence. */
   peakDbFs: number;
-  /** Time of the first sample that sets the peak. */
+  /** Time of the first sample frame that sets the peak. */
   peakTimeSec: number;
   rmsLinear: number;
   rmsDbFs: number;
@@ -258,6 +338,7 @@ export interface LevelReport {
   momentaryMaxLufs: number | null;
   /** The threshold clipping was counted against (see CLIP_THRESHOLD). */
   clipThreshold: number;
+  /** Count of sample frames where at least one channel reached |x| >= clipThreshold (identical to sample count on mono). */
   clippedSamples: number;
   clipRuns: ClipRun[];
   longestClipRunSamples: number;
@@ -272,14 +353,20 @@ export interface LevelOptions {
    * lower value for a conservative "near full scale" check.
    */
   clipThreshold?: number;
+  /**
+   * Optional explicit ITU-R BS.1770 channel weights G_i (length must match the
+   * number of channels). Defaults to {@link bs1770ChannelWeights}.
+   */
+  channelWeights?: readonly number[];
 }
 
 /**
  * The level half of the integrity check: peak, RMS, BS.1770-4 integrated and
- * momentary loudness, and where the signal touched full scale.
+ * momentary loudness (mono, stereo, or multichannel), and where the signal
+ * touched full scale.
  */
 export function measureLevels(
-  samples: ArrayLike<number>,
+  input: LevelInput,
   options: LevelOptions,
 ): LevelReport {
   const { sampleRate, clipThreshold = CLIP_THRESHOLD } = options;
@@ -290,7 +377,33 @@ export function measureLevels(
     throw new Error(`clipThreshold must be positive, got ${clipThreshold}.`);
   }
 
-  const n = samples.length;
+  const channels: readonly ArrayLike<number>[] = isChannelArray(input)
+    ? input
+    : [input];
+  const channelCount = channels.length;
+  const n = channels[0]!.length;
+  for (let c = 1; c < channelCount; c++) {
+    if (channels[c]!.length !== n) {
+      throw new Error(
+        `All channels must have equal length (channel 0 has ${n}, channel ${c} has ${channels[c]!.length}).`,
+      );
+    }
+  }
+
+  const weights = options.channelWeights ?? bs1770ChannelWeights(channelCount);
+  if (weights.length !== channelCount) {
+    throw new Error(
+      `channelWeights length (${weights.length}) must match channel count (${channelCount}).`,
+    );
+  }
+  for (let c = 0; c < channelCount; c++) {
+    if (!Number.isFinite(weights[c]!) || weights[c]! < 0) {
+      throw new Error(`channelWeights[${c}] must be a non-negative finite number, got ${weights[c]}.`);
+    }
+  }
+
+  const channelMode: LoudnessChannelMode =
+    channelCount === 1 ? "mono" : channelCount === 2 ? "stereo" : "multichannel";
   const durationSec = n / sampleRate;
 
   let peak = 0;
@@ -302,15 +415,19 @@ export function measureLevels(
   let runStart = -1;
 
   for (let i = 0; i < n; i++) {
-    const v = samples[i]!;
-    const a = Math.abs(v);
-    if (a > peak) {
-      peak = a;
+    let frameMax = 0;
+    for (let c = 0; c < channelCount; c++) {
+      const v = channels[c]![i]!;
+      const a = Math.abs(v);
+      if (a > frameMax) frameMax = a;
+      sumSquares += v * v;
+    }
+    if (frameMax > peak) {
+      peak = frameMax;
       peakTimeSec = i / sampleRate;
     }
-    sumSquares += v * v;
 
-    if (a >= clipThreshold) {
+    if (frameMax >= clipThreshold) {
       if (runStart < 0) runStart = i;
       clippedSamples++;
     } else if (runStart >= 0) {
@@ -336,10 +453,13 @@ export function measureLevels(
     if (samples_ > longestClipRunSamples) longestClipRunSamples = samples_;
   }
 
-  const rms = Math.sqrt(n > 0 ? sumSquares / n : 0);
+  const totalSamples = n * channelCount;
+  const rms = Math.sqrt(totalSamples > 0 ? sumSquares / totalSamples : 0);
   const db = (linear: number): number => 20 * Math.log10(linear);
 
-  const blocks = loudnessBlocks(kWeight(samples, sampleRate), sampleRate);
+  const blocks = channelCount === 1 && weights[0] === 1.0
+    ? loudnessBlocks(kWeight(channels[0]!, sampleRate), sampleRate)
+    : multichannelLoudnessBlocks(channels, weights, sampleRate);
   let momentaryMaxLufs: number | null = null;
   for (let b = 0; b < blocks.length; b++) {
     if (blocks[b]! <= 0) continue;
@@ -349,6 +469,8 @@ export function measureLevels(
 
   return {
     durationSec,
+    channelMode,
+    channelCount,
     peakLinear: peak,
     peakDbFs: db(peak),
     peakTimeSec,

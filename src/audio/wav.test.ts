@@ -92,6 +92,8 @@ describe("decodeWav — basics", () => {
 
     expect(audio.sampleRate).toBe(44100);
     expect(audio.sourceChannels).toBe(1);
+    expect(audio.channelMode).toBe("mono");
+    expect(audio.channels).toBeUndefined();
     expect(audio.bitDepth).toBe(16);
     expect(audio.downmixed).toBe(false);
     expect(audio.samples.length).toBe(4);
@@ -141,9 +143,11 @@ describe("decodeWav — bit depths", () => {
 });
 
 describe("decodeWav — channels", () => {
-  it("averages stereo to mono by default", () => {
+  it("averages stereo to mono by default and labels channelMode mono-downmix", () => {
     const audio = decodeWav(buildWav({ channels: 2, frames: [[1, 0], [0.5, 0.5]] }));
     expect(audio.sourceChannels).toBe(2);
+    expect(audio.channelMode).toBe("mono-downmix");
+    expect(audio.channels).toBeUndefined();
     expect(audio.downmixed).toBe(true);
     expect(audio.samples.length).toBe(2);
     expect(audio.samples[0]).toBeCloseTo(0.5, 3);
@@ -153,16 +157,55 @@ describe("decodeWav — channels", () => {
   it("keeps a hard-panned take audible, which taking channel 0 would not", () => {
     // Everything on the right channel. Averaging halves it; channel 0 loses it.
     const audio = decodeWav(buildWav({ channels: 2, frames: [[0, 0.8], [0, 0.8]] }));
+    expect(audio.channelMode).toBe("mono-downmix");
     expect(audio.samples[0]).toBeCloseTo(0.4, 3);
   });
 
-  it("takes the first channel when asked", () => {
+  it("takes the first channel when asked and labels channelMode first-channel", () => {
     const audio = decodeWav(
       buildWav({ channels: 2, frames: [[1, 0], [1, 0]] }),
       { firstChannelOnly: true },
     );
+    expect(audio.channelMode).toBe("first-channel");
+    expect(audio.channels).toBeUndefined();
     expect(audio.samples[0]).toBeCloseTo(1, 3);
     expect(audio.downmixed).toBe(false);
+  });
+
+  it("retains per-channel stereo buffers when keepChannels is true while preserving mono downmix samples", () => {
+    const audio = decodeWav(
+      buildWav({ channels: 2, frames: [[0.8, -0.2], [0.4, 0.6]] }),
+      { keepChannels: true },
+    );
+    expect(audio.sourceChannels).toBe(2);
+    expect(audio.channelMode).toBe("stereo");
+    expect(audio.downmixed).toBe(true);
+    expect(audio.channels).toHaveLength(2);
+    expect(audio.channels![0]![0]).toBeCloseTo(0.8, 3);
+    expect(audio.channels![1]![0]).toBeCloseTo(-0.2, 3);
+    expect(audio.channels![0]![1]).toBeCloseTo(0.4, 3);
+    expect(audio.channels![1]![1]).toBeCloseTo(0.6, 3);
+    // Mono downmix remains populated for monophonic analysers
+    expect(audio.samples[0]).toBeCloseTo(0.3, 3);
+    expect(audio.samples[1]).toBeCloseTo(0.5, 3);
+  });
+
+  it("supports keepChannels with mono (channelMode mono) and 4-channel (channelMode multichannel)", () => {
+    const mono = decodeWav(buildWav({ channels: 1, frames: [[0.25], [-0.5]] }), { keepChannels: true });
+    expect(mono.channelMode).toBe("mono");
+    expect(mono.channels).toHaveLength(1);
+    expect(mono.channels![0]![0]).toBeCloseTo(0.25, 3);
+
+    const quad = decodeWav(
+      buildWav({ channels: 4, frames: [[0.8, 0.4, -0.2, -0.6]] }),
+      { keepChannels: true, firstChannelOnly: true },
+    );
+    expect(quad.channelMode).toBe("multichannel");
+    expect(quad.downmixed).toBe(false);
+    expect(quad.channels).toHaveLength(4);
+    expect(quad.channels![0]![0]).toBeCloseTo(0.8, 3);
+    expect(quad.channels![3]![0]).toBeCloseTo(-0.6, 3);
+    expect(quad.samples[0]).toBeCloseTo(0.8, 3);
   });
 });
 
