@@ -13844,7 +13844,7 @@
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 36,
+      "dynamicReads": 37,
       "dynamicSpawns": 4,
       "dynamicSpawnsInTests": 1,
       "dynamicWrites": 33,
@@ -16749,47 +16749,17 @@
             {
               "in": "assert",
               "kind": "throw",
-              "line": 14
-            }
-          ],
-          "hash": "fd69e0e0461f08b8be42f1361ba6a152e9d8fd8da3043a83fc6eb51816f188df",
-          "importsFiles": [
-            "src/audio/index.ts",
-            "src/index.ts",
-            "src/vocal/index.ts"
-          ],
-          "path": "scripts/smoke-node-esm.mjs",
-          "sequences": [
+              "line": 16
+            },
             {
-              "calls": [
-                {
-                  "line": 24,
-                  "name": "loadEngineG2P",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
-                },
-                {
-                  "line": 41,
-                  "name": "alignSyllablesToNotes",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
-                },
-                {
-                  "line": 61,
-                  "name": "measureLevels",
-                  "target": {
-                    "file": "src/audio/index.ts"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": true,
-              "isDefaultExport": false,
-              "name": "main"
+              "in": "importDist",
+              "kind": "throw",
+              "line": 23
             }
-          ]
+          ],
+          "hash": "395f44cfcf3f6787631641df1f1f24e522ffd1a613a83405fc0b957cf0187090",
+          "path": "scripts/smoke-node-esm.mjs",
+          "sequences": []
         },
         {
           "exports": [
@@ -17826,9 +17796,14 @@
           "path": "scripts/cast-kokoro-lock.mjs",
           "specifier": null,
           "why": "dynamic"
+        },
+        {
+          "path": "scripts/smoke-node-esm.mjs",
+          "specifier": null,
+          "why": "dynamic"
         }
       ],
-      "unresolvedSites": 2
+      "unresolvedSites": 3
     },
     {
       "dynamicReads": 0,
@@ -47309,7 +47284,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "56b9ff0063e59d1c28bcebef1251f2f33d3c26a3",
+    "commit": "56836dc071b27e8b07d0e26fe3884a83966d4364",
     "tracked": 3130
   },
   "landings": [

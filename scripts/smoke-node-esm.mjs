@@ -5,9 +5,11 @@
 // .ts paths from `@mcptoolshop/vocal-synth-engine/phonemize`) that `node
 // --import tsx` can mask.
 
-import { loadEngineG2P, alignSyllablesToNotes } from "../dist/index.js";
-import { loadEngineG2P as loadVocalEngineG2P } from "../dist/vocal/index.js";
-import { decodeWav, measureLevels } from "../dist/audio/index.js";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function assert(condition, msg) {
   if (!condition) {
@@ -15,7 +17,23 @@ function assert(condition, msg) {
   }
 }
 
+async function importDist(relPath) {
+  const fullPath = resolve(repoRoot, "dist", relPath);
+  if (!existsSync(fullPath)) {
+    throw new Error(`Missing compiled artifact dist/${relPath}; run "pnpm build" first.`);
+  }
+  return import(pathToFileURL(fullPath).href);
+}
+
 async function main() {
+  const rootMod = await importDist("index.js");
+  const vocalMod = await importDist("vocal/index.js");
+  const audioMod = await importDist("audio/index.js");
+
+  const { loadEngineG2P, alignSyllablesToNotes } = rootMod;
+  const { loadEngineG2P: loadVocalEngineG2P } = vocalMod;
+  const { decodeWav, measureLevels } = audioMod;
+
   assert(
     loadEngineG2P === loadVocalEngineG2P,
     "root dist/index.js and dist/vocal/index.js must export the same loadEngineG2P",
