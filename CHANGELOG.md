@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.15.1] - 2026-12-29
+
+### Added
+- **Plain-Node ESM G2P smoke test (`scripts/smoke-node-esm.mjs`, `src/vocal/g2p.test.ts`, [#160](https://github.com/mcp-tool-shop-org/ai-jam-sessions/pull/160)):** Verified compiled `dist/` resolution of `loadEngineG2P()` (`@mcptoolshop/vocal-synth-engine/phonemize`) under bare `node` with no `tsx` loader.
+- **Opt-in consonant release borrowing (`src/vocal/align-lyrics.ts`, `src/vocal/types.ts`, [#160](https://github.com/mcp-tool-shop-org/ai-jam-sessions/pull/160)):** Added `AlignOptions.borrowRelease` (`DEFAULT_BORROW_RELEASE`: `maxFraction: 0.24`, `maxSec: 0.10`, `minRetainedSec: 0.04`) performing non-mutating coda-first release trimming while keeping original MIDI pitches and vowel beat onsets locked.
+- **Explicit `channelMode` and true stereo/multichannel ITU-R BS.1770-4 loudness (`src/audio/wav.ts`, `src/audio/loudness.ts`, `src/mcp-server.ts`, [#160](https://github.com/mcp-tool-shop-org/ai-jam-sessions/pull/160)):** Added `DecodedAudio.channelMode`, `DecodeWavOptions.keepChannels`, per-channel BS.1770-4 K-weighted energy summation in `measureLevels()`, and stereo-aware loudness reporting in `analyze_audio` while preserving mono compatibility.
+
 ## [2.15.0] - 2026-12-27
 
 ### Added — Cross-repo jazz & vocals lessons export, 5-gate vocal forensics, studio vocal scorecard, frontline harmony verifier, and 3 MCP tools (`58 -> 61`)

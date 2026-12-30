@@ -15,7 +15,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>',
 
   hero: {
-    badge: 'v2.15.0 · Listen first · MIT',
+    badge: 'v2.15.1 · Listen first · MIT',
     headline: 'Three hymns, sung on the beat.',
     headlineAccent: 'Assembled from sixteen takes, measured, then heard.',
     description:
