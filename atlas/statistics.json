@@ -185,7 +185,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 16,
+      "qualifyingSourceCommits": 17,
       "rebaseline": null
     },
     {
@@ -238,7 +238,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 177,
+      "qualifyingSourceCommits": 178,
       "rebaseline": null
     }
   ],
@@ -326,8 +326,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 98,
-        "lines": 2283,
+        "commits": 99,
+        "lines": 2290,
         "path": "CHANGELOG.md"
       },
       {
@@ -1252,7 +1252,7 @@
       },
       {
         "commits": 43,
-        "lines": 1583,
+        "lines": 1581,
         "path": "atlas/README.md"
       },
       {
@@ -1262,17 +1262,17 @@
       },
       {
         "commits": 43,
-        "lines": 7385,
+        "lines": 7368,
         "path": "atlas/page.json"
       },
       {
         "commits": 43,
-        "lines": 71057,
+        "lines": 71104,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 43,
-        "lines": 169587,
+        "lines": 169566,
         "path": "atlas/structure.json"
       },
       {
@@ -11801,18 +11801,18 @@
         "path": "logo.svg"
       },
       {
-        "commits": 54,
-        "lines": 259,
+        "commits": 55,
+        "lines": 261,
         "path": "package.json"
       },
       {
-        "commits": 31,
-        "lines": 71,
+        "commits": 32,
+        "lines": 73,
         "path": "plugin/.claude-plugin/marketplace.json"
       },
       {
-        "commits": 31,
-        "lines": 72,
+        "commits": 32,
+        "lines": 74,
         "path": "plugin/.claude-plugin/plugin.json"
       },
       {
@@ -11836,13 +11836,13 @@
         "path": "plugin/agents/piano-teacher.md"
       },
       {
-        "commits": 19,
-        "lines": 6501,
+        "commits": 20,
+        "lines": 6511,
         "path": "pnpm-lock.yaml"
       },
       {
-        "commits": 11,
-        "lines": 78,
+        "commits": 12,
+        "lines": 80,
         "path": "pnpm-workspace.yaml"
       },
       {
@@ -12762,7 +12762,7 @@
       },
       {
         "commits": 1,
-        "lines": 75,
+        "lines": 93,
         "path": "scripts/smoke-node-esm.mjs"
       },
       {
@@ -12921,8 +12921,8 @@
         "path": "site/hymns-audio.sha256"
       },
       {
-        "commits": 7,
-        "lines": 8101,
+        "commits": 8,
+        "lines": 8107,
         "path": "site/package-lock.json"
       },
       {
@@ -13111,8 +13111,8 @@
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 27,
-        "lines": 350,
+        "commits": 28,
+        "lines": 352,
         "path": "site/src/site-config.ts"
       },
       {
@@ -15576,8 +15576,13 @@
         "path": "src/vocal-engine.ts"
       },
       {
-        "commits": 8,
-        "lines": 232,
+        "commits": 1,
+        "lines": 74,
+        "path": "src/vocal-synth-adapter.test.ts"
+      },
+      {
+        "commits": 9,
+        "lines": 255,
         "path": "src/vocal-synth-adapter.ts"
       },
       {
@@ -15801,13 +15806,13 @@
         "path": "src/vocal/score-locked.ts"
       },
       {
-        "commits": 9,
-        "lines": 968,
+        "commits": 10,
+        "lines": 995,
         "path": "src/vocal/score-singer.test.ts"
       },
       {
-        "commits": 13,
-        "lines": 1165,
+        "commits": 14,
+        "lines": 1182,
         "path": "src/vocal/score-singer.ts"
       },
       {
@@ -15821,8 +15826,8 @@
         "path": "src/vocal/song-generate.ts"
       },
       {
-        "commits": 3,
-        "lines": 1525,
+        "commits": 4,
+        "lines": 1529,
         "path": "src/vocal/soulx-singer-cache.test.ts"
       },
       {
@@ -15831,8 +15836,8 @@
         "path": "src/vocal/soulx-singer.test.ts"
       },
       {
-        "commits": 4,
-        "lines": 1788,
+        "commits": 5,
+        "lines": 1792,
         "path": "src/vocal/soulx-singer.ts"
       },
       {
@@ -16041,9 +16046,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-30T00:23:21.476Z",
+  "generatedAt": "2027-01-01T07:13:38.046Z",
   "generatedFrom": {
-    "commit": "56836dc071b27e8b07d0e26fe3884a83966d4364"
+    "commit": "3af29a225de225c686de04c5d184dd8fa4c3f52b"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -16358,8 +16363,8 @@
     {
       "a": "plugin/.claude-plugin/marketplace.json",
       "b": "plugin/.claude-plugin/plugin.json",
-      "either": 22,
-      "shared": 22,
+      "either": 23,
+      "shared": 23,
       "strength": 1
     },
     {
@@ -16408,16 +16413,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-29T19:15:55-05:00",
-    "inScopeFiles": 3135,
+    "headDate": "2027-01-01T01:28:24-05:00",
+    "inScopeFiles": 3136,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 679,
+    "qualifyingCommits": 683,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-03T00:15:55.000Z",
+    "since": "2026-07-05T06:28:24.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -928,8 +928,8 @@ export function createSoulxScoreSinger(
         setSharedAudioContext(ownedCtx);
         ctx = ownedCtx;
       }
-      const rate = Number(ctx.sampleRate) || pcmRate;
-      const buffer = ctx.createBuffer(1, pcm.length, rate);
+      // The buffer describes the source clock. Web Audio resamples it on playback.
+      const buffer = ctx.createBuffer(1, pcm.length, pcmRate);
       const ch = buffer.getChannelData(0);
       ch.set(pcm.subarray(0, ch.length));
       source = ctx.createBufferSource();

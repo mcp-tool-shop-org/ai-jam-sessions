@@ -13161,11 +13161,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "931b75a6d16bdebd2f75a7190bd082b7d918ef1914a73257a7f2dcc8eaea79dd",
+          "hash": "eec1c2b3ec5f1c294277dd4861bb09ab9bb848d51e235e711d06e7840ad9aa7e",
           "path": "plugin/.claude-plugin/marketplace.json"
         },
         {
-          "hash": "61c931c0541799594804d286d69bc26b88734b99d8657fc8ee086a449ae56029",
+          "hash": "1992065c0fa60fca5329e67d6bc0b75b375964ce71890cb17ecc82bd620601b2",
           "path": "plugin/.claude-plugin/plugin.json"
         },
         {
@@ -13244,7 +13244,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "587286de975b18f8472bcb45bd654b87c92f7764d9db19c8589d8503583837af",
+          "hash": "9173053a31029720bb24a9fd2f53c5762b9da2f32d085df28b44e55ad9527b72",
           "path": "CHANGELOG.md"
         },
         {
@@ -13336,15 +13336,15 @@
           "path": "logo.svg"
         },
         {
-          "hash": "397eb61982e42c645bd90d65e72fb77992d9f7f04346e3fe4a4adcf8d29c4d63",
+          "hash": "ae6b501b9ffae6884a922e0fe3ae774069c95864be48bfe6675166487d8e3867",
           "path": "package.json"
         },
         {
-          "hash": "aa1ca745496a0d32cfd063da3017eac3252666a087ab4c837d14570f690287dc",
+          "hash": "7f044505a9a4fc3308d59c4ce0411b67cb40505269dd1e4685a66e79904ab950",
           "path": "pnpm-lock.yaml"
         },
         {
-          "hash": "955a0b5f204d3fe50216221c39e5b194c488419e5d0e77803c24ffceb31f7622",
+          "hash": "0b03f24319aaf8005d04cafd0b664d5f186116f84e5f51ff6638a3e099cc7e9e",
           "path": "pnpm-workspace.yaml"
         },
         {
@@ -17874,7 +17874,7 @@
           "path": "site/hymns-audio.sha256"
         },
         {
-          "hash": "0eb637f7bd1dc048445757c4cd6e546be2435a1d01ae0918e8a999292fa03faa",
+          "hash": "d7b0c76886a7c4152131f7426aed7d95102e459a560ee9d8785002de407b9d0b",
           "path": "site/package-lock.json"
         },
         {
@@ -18202,7 +18202,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "f2e37fc4eb50138b65031c7f6e1b2216e881830ffde22280dce75a9ba59d2a13",
+          "hash": "9f1490cf0d986441450f8611fcc4264640f979aa40a5b38ce8c5bf486b4052af",
           "importNames": [
             {
               "form": "import",
@@ -37610,6 +37610,46 @@
           "path": "src/vocal-engine.ts"
         },
         {
+          "hash": "330f24abe580159456b22f1a5b53d303822e406aadeeda805d9934dc7f79715c",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/vocal-synth-adapter.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "src/vocal-synth-adapter.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "exports": [
             "createVocalSynthEngine",
             "listVocalSynthPresets"
@@ -37640,24 +37680,29 @@
               "line": 216
             },
             {
+              "in": "connect",
+              "kind": "catch",
+              "line": 243
+            },
+            {
+              "in": "connect",
+              "kind": "throw",
+              "line": 245
+            },
+            {
               "in": "scriptNode.onaudioprocess",
               "kind": "catch",
-              "line": 262
+              "line": 267
             },
             {
               "in": "disconnect",
               "kind": "catch",
-              "line": 298
+              "line": 303
             },
             {
               "in": "disconnect",
               "kind": "catch",
-              "line": 302
-            },
-            {
-              "in": "disconnect",
-              "kind": "catch",
-              "line": 306
+              "line": 307
             },
             {
               "in": "disconnect",
@@ -37665,12 +37710,17 @@
               "line": 311
             },
             {
+              "in": "disconnect",
+              "kind": "catch",
+              "line": 316
+            },
+            {
               "in": "createTapOutput",
               "kind": "throw",
-              "line": 338
+              "line": 343
             }
           ],
-          "hash": "1c35009a1d472c99697f7e0686b1568d93b27916cce5db6d780e142e1f81b4a5",
+          "hash": "5dead89d9f7f5b260f86db5e158216323b043867493ed5d412157ea450531e52",
           "importNames": [
             {
               "form": "dynamic",
@@ -39186,7 +39236,7 @@
           "path": "src/vocal/score-locked.ts"
         },
         {
-          "hash": "f428db0b7d07f279a54d228a6f62385c3d1abf4b4d3da5b771085bc02eb08d12",
+          "hash": "3508306d3c6411607f2f4b9a97678e5f62069b6d141835397c6cda6e9d0ee733",
           "importNames": [
             {
               "form": "import",
@@ -39257,39 +39307,54 @@
             {
               "in": "renderScoreLockedPcm",
               "kind": "throw",
-              "line": 90
+              "line": 80
+            },
+            {
+              "in": "renderScoreLockedPcm",
+              "kind": "throw",
+              "line": 93
             },
             {
               "in": "connect",
               "kind": "throw",
-              "line": 167
+              "line": 170
+            },
+            {
+              "in": "connect",
+              "kind": "throw",
+              "line": 179
+            },
+            {
+              "in": "connect",
+              "kind": "throw",
+              "line": 181
             },
             {
               "in": "stop",
               "kind": "catch",
-              "line": 206
+              "line": 213
             },
             {
               "in": "stop",
               "kind": "catch",
-              "line": 207
+              "line": 214
             },
             {
               "in": "stop",
               "kind": "catch",
-              "line": 211
+              "line": 218
             },
             {
               "in": "stop",
               "kind": "catch",
-              "line": 216
+              "line": 223
             }
           ],
-          "hash": "39649a51ec6590932016519d4f91f64c7dc912f8b2e07357740184e4e1419a8f",
+          "hash": "1e3e79b639399585ee8e450bb447c767cd12717ba650f625dd74c86057a78be8",
           "importNames": [
             {
               "form": "dynamic",
-              "line": 82,
+              "line": 85,
               "names": [
                 {
                   "name": "StreamingVocalSynthEngine"
@@ -39301,7 +39366,7 @@
             },
             {
               "form": "dynamic",
-              "line": 85,
+              "line": 88,
               "names": [
                 {
                   "name": "loadVoicePreset"
@@ -39313,7 +39378,7 @@
             },
             {
               "form": "dynamic",
-              "line": 178,
+              "line": 185,
               "names": [
                 {
                   "name": "*"
@@ -39390,7 +39455,7 @@
           "path": "src/vocal/song-generate.ts"
         },
         {
-          "hash": "a6a9860fb48ddc0ca202f6164bcaa6a6679dc5116fa631271c5d58468b9b58cd",
+          "hash": "543ff332baceeb6a9178a1ea587b7a60dbf1420e04b84554ffdef7490c040d5f",
           "importNames": [
             {
               "form": "import",
@@ -39682,7 +39747,7 @@
               "line": 976
             }
           ],
-          "hash": "1359c55d7799b927a637b2db9a7990d926bd47b8038bbbcc244d41cd35779d39",
+          "hash": "3f34daaed77e69872c8e33e480dae49fed1db844c955a134ffbf1b5e0de62606",
           "importNames": [
             {
               "form": "dynamic",
@@ -40283,7 +40348,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 230,
+      "testedBy": 231,
       "unresolvedSites": 0
     }
   ],
@@ -40648,7 +40713,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 445
+          "files": 446
         }
       ],
       "readers": [
@@ -43124,7 +43189,7 @@
           "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 556,
+      "runsCount": 557,
       "runsCut": true,
       "secrets": [],
       "sends": {
@@ -43141,7 +43206,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 255,
+          "files": 256,
           "job": "ci",
           "runner": "vitest",
           "step": "Test",
@@ -43152,7 +43217,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 255,
+          "files": 256,
           "job": "ci",
           "runner": "vitest",
           "step": "Test with coverage",
@@ -44323,7 +44388,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 445
+          "files": 446
         }
       ],
       "readers": [
@@ -46816,7 +46881,7 @@
           "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 489,
+      "runsCount": 490,
       "runsCut": true,
       "secrets": [
         "GITHUB_TOKEN"
@@ -46845,7 +46910,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 255,
+          "files": 256,
           "job": "publish-npm",
           "runner": "vitest",
           "step": "5",
@@ -47284,8 +47349,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "56836dc071b27e8b07d0e26fe3884a83966d4364",
-    "tracked": 3130
+    "commit": "3af29a225de225c686de04c5d184dd8fa4c3f52b",
+    "tracked": 3131
   },
   "landings": [
     {
@@ -60340,7 +60405,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.15.0"
+      "version": "2.15.1"
     },
     {
       "name": "site",
@@ -60615,12 +60680,12 @@
       "name": "@mcptoolshop/ai-jam-sessions",
       "purl": "pkg:npm/%40mcptoolshop/ai-jam-sessions",
       "repository": "https://github.com/mcp-tool-shop-org/ai-jam-sessions",
-      "version": "2.15.0"
+      "version": "2.15.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 272,
+  "testFiles": 273,
   "testsNotRun": [
     "scripts/detector/test_detector.py",
     "scripts/test_aligner_fill.py",

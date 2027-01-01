@@ -229,6 +229,11 @@ describe("listScoreSingerPresets", () => {
 });
 
 describe("renderScoreLockedPcm", () => {
+  it("rejects an unsupported explicit backend before loading the additive engine", async () => {
+    await expect(renderScoreLockedPcm(shortScore(), { backend: "soulx" }))
+      .rejects.toThrow(/only the additive backend.*soulx/);
+  });
+
   it("renders a short score at the requested rate", async () => {
     const score = shortScore();
     const { pcm, sampleRate } = await renderScoreLockedPcm(score, {
@@ -254,6 +259,19 @@ describe("renderScoreLockedPcm", () => {
 });
 
 describe("createScoreSinger", () => {
+  it("requires the score-clock path for SoulX and never substitutes tract", async () => {
+    const singer = createScoreSinger(shortScore(), { backend: "soulx" });
+    await expect(singer.connect()).rejects.toThrow(/createSoulxScoreSinger.*score clock/);
+    singer.start();
+    expect(audio.buffers).toEqual([]);
+    expect(audio.ctorOpts).toEqual([]);
+  });
+
+  it("rejects unknown backend names from untyped callers", async () => {
+    const singer = createScoreSinger(shortScore(), { backend: "unknown" as never });
+    await expect(singer.connect()).rejects.toThrow(/Unsupported score singer backend 'unknown'/);
+  });
+
   it("throws the kokoro hint when no lock wav is configured", async () => {
     hideKokoroLock();
     const singer = createScoreSinger(shortScore(), {});
@@ -310,10 +328,10 @@ describe("createScoreSinger", () => {
     expect(audio.buffers.length).toBe(buffersBefore);
   });
 
-  it("uses a shared context and leaves it in place on stop", async () => {
+  it("keeps 24 kHz PCM on a shared 48 kHz context and leaves the context open", async () => {
     const dir = mkdtempSync(join(tmpdir(), "score-lock-"));
     const wav = join(dir, "lock.wav");
-    writeFileSync(wav, monoWav(8000, Array.from({ length: 4000 }, () => 12000)));
+    writeFileSync(wav, monoWav(24000, Array.from({ length: 12000 }, () => 12000)));
     process.env.JAM_KOKORO_LOCK_WAV = wav;
     delete process.env.JAM_KOKORO_LOCK_DIR;
     const started: number[] = [];
@@ -322,10 +340,11 @@ describe("createScoreSinger", () => {
     const sources: Array<{ stopped: boolean; disconnected: boolean; sink: unknown }> = [];
     const gains: Array<{ gain: { value: number }; sink: unknown; disconnected: boolean }> = [];
     const shared = {
-      sampleRate: 8000,
+      sampleRate: 48000,
       destination,
       createBuffer(_ch: number, length: number, rate: number) {
-        expect(rate).toBe(8000);
+        expect(rate).toBe(24000);
+        expect(length / rate).toBeCloseTo(scoreDurationSec(score) + 0.2, 4);
         copied = new Float32Array(length);
         return { getChannelData: () => copied };
       },

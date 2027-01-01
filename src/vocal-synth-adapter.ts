@@ -31,7 +31,7 @@ export interface VocalSynthOptions {
   preset?: string;
   /** Maximum simultaneous voices. Default: 8. */
   maxPolyphony?: number;
-  /** Sample rate in Hz. Default: 48000. */
+  /** Requested context rate in Hz (default 48000). Live rendering follows the opened context. */
   sampleRate?: number;
   /** Block size for rendering. Default: 1024 (~21.3ms at 48kHz — prevents ScriptProcessorNode overruns). */
   blockSize?: number;
@@ -225,20 +225,25 @@ export function createVocalSynthEngine(options?: VocalSynthOptions): VmpkConnect
         ? defaultTimbre
         : timbreNames[0];
 
-      // Create engine
+      // ScriptProcessor consumes one synth frame per context frame. The device
+      // can negotiate a different rate from the one requested.
+      const AudioContext = await loadAudioContext();
+      ctx = new AudioContext({ sampleRate });
+      const actualRate = Number(ctx.sampleRate);
       const config: LiveEngineConfigType = {
-        sampleRateHz: sampleRate,
+        sampleRateHz: Number.isFinite(actualRate) && actualRate > 0 ? actualRate : sampleRate,
         blockSize,
         maxPolyphony,
         defaultTimbre: resolvedTimbre,
         rngSeed: seed,
       };
-      engine = new LiveSynthEngine(config, preset);
-      engine.play();
-
-      // Create audio context and connect
-      const AudioContext = await loadAudioContext();
-      ctx = new AudioContext({ sampleRate });
+      try {
+        engine = new LiveSynthEngine(config, preset);
+        engine.play();
+      } catch (error) {
+        await this.disconnect();
+        throw error;
+      }
 
       // Master gain
       gainNode = ctx.createGain();

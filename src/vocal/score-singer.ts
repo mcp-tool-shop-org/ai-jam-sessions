@@ -25,7 +25,7 @@ export interface ScoreSingerOptions {
   /**
    * `kokoro` — locked Kokoro take + voice-changer (fx-dub PERFORM). Default.
    * `tract` / `additive` — leftover engines; not the singing lead.
-   * `soulx` — SoulX-Singer score-conditioned neural SVS (local GPU).
+   * `soulx` requires a score clock and the dedicated createSoulxScoreSinger path.
    */
   backend?: "kokoro" | "tract" | "additive" | "soulx";
 }
@@ -70,12 +70,15 @@ export interface ScoreSinger {
 }
 
 /**
- * Render the score offline to mono PCM (tests / --out wav). Deterministic.
+ * Render the score offline with the additive engine. Deterministic mono PCM.
  */
 export async function renderScoreLockedPcm(
   score: BuiltVocalScore,
   options: ScoreSingerOptions = {},
 ): Promise<{ pcm: Float32Array; sampleRate: number }> {
+  if (options.backend !== undefined && options.backend !== "additive") {
+    throw new Error(`renderScoreLockedPcm supports only the additive backend, received '${options.backend}'.`);
+  }
   const sampleRate = options.sampleRate ?? 48000;
   const blockSize = options.blockSize ?? 1024;
   const presetId = options.preset ?? "kokoro-af-heart";
@@ -170,8 +173,12 @@ export function createScoreSinger(
         rendered = renderKokoroLead(score, lock.pcm, lock.sampleRate);
       } else if (backend === "additive") {
         rendered = await renderScoreLockedPcm(score, options);
-      } else {
+      } else if (backend === "tract") {
         rendered = renderTractScore(score, { sampleRate: options.sampleRate });
+      } else if (backend === "soulx") {
+        throw new Error("createScoreSinger cannot run soulx. Use createSoulxScoreSinger with a score clock.");
+      } else {
+        throw new Error(`Unsupported score singer backend '${backend}'. Expected kokoro, additive, or tract.`);
       }
       pcm = peakNormalize(rendered.pcm, 0.45);
       pcmRate = rendered.sampleRate;
@@ -188,8 +195,8 @@ export function createScoreSinger(
         setSharedAudioContext(ownedCtx);
         ctx = ownedCtx;
       }
-      const rate = Number(ctx.sampleRate) || pcmRate;
-      const buffer = ctx.createBuffer(1, pcm.length, rate);
+      // The buffer describes the source clock. Web Audio resamples it on playback.
+      const buffer = ctx.createBuffer(1, pcm.length, pcmRate);
       const ch = buffer.getChannelData(0);
       ch.set(pcm.subarray(0, ch.length));
       source = ctx.createBufferSource();
