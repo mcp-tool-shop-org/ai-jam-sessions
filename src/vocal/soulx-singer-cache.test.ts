@@ -679,13 +679,13 @@ describe("createSoulxScoreSinger", () => {
     expect(getSharedAudioContext()).toBe(null);
   });
 
-  it("plays on a shared context and does not close it", async () => {
+  it("keeps the placed 16 kHz PCM rate on a shared 48 kHz context and leaves it open", async () => {
     const destination = { id: "shared-dest" };
     let copied = new Float32Array(0);
     const sources: Array<{ stopped: boolean; disconnected: boolean; sink: unknown }> = [];
     const gains: Array<{ gain: { value: number }; sink: unknown; disconnected: boolean }> = [];
     const shared = {
-      sampleRate: 16000,
+      sampleRate: 48000,
       destination,
       createBuffer(_ch: number, length: number, rate: number) {
         expect(rate).toBe(16000);
