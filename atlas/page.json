@@ -106,36 +106,60 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 13,
+      "changed": 3,
       "moved": 0,
-      "parts": 4,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI runs 1 more file than before.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release runs 1 more file than before.",
+        "sentence": "Release no longer starts when a release is published.",
         "subjects": [
           ".github/workflows/release.yml"
         ]
       },
       {
+        "kind": "landing",
+        "sentence": "samples/vocal/carrier-*.wav is now written by scripts/bake-carriers.ts, scripts/generate-carriers.ts and scripts/synth-carriers.ts.",
+        "subjects": [
+          "samples/vocal/carrier-*.wav",
+          "scripts/bake-carriers.ts",
+          "scripts/generate-carriers.ts",
+          "scripts/synth-carriers.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "samples/vocal/carrier-c2.wav is now read by samples/vocal/manifest.json.",
+        "subjects": [
+          "samples/vocal/carrier-c2.wav",
+          "samples/vocal/manifest.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "samples/vocal/carrier-c3.wav is now read by samples/vocal/manifest.json.",
+        "subjects": [
+          "samples/vocal/carrier-c3.wav",
+          "samples/vocal/manifest.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 10 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "1 file added and 13 changed content, across 4 parts.",
+        "sentence": "1 file added and 3 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "56836dc071b27e8b07d0e26fe3884a83966d4364",
-      "generatedAt": "2026-12-30T00:23:21.476Z"
+      "commit": "3af29a225de225c686de04c5d184dd8fa4c3f52b",
+      "generatedAt": "2027-01-01T07:13:38.046Z"
     },
     "unchanged": false
   },
@@ -162,7 +186,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 5,
-  "commit": "3af29a225de225c686de04c5d184dd8fa4c3f52b",
+  "commit": "12b6ef1a6546c6217e62b28c00b50e3a16b99bef",
   "defaultBranch": "main",
   "derived": "14 parts, mostly TypeScript (651 files), Python (77), JavaScript (33), shell (30), Astro (3), PowerShell (3), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.",
   "doors": [
@@ -680,7 +704,6 @@
       "stages": [],
       "triggers": [
         "when a tag matching `v*` is pushed",
-        "when a release is published",
         "or by hand"
       ]
     },
@@ -1721,13 +1744,13 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-01T07:13:38.046Z",
+  "generatedAt": "2027-01-01T23:51:51.645Z",
   "limits": [
     "5 import sites name declared dependencies that share their names with local modules (datasets and spaces); they are read as the dependencies, which are not in this repository.",
     "5 imports could not be resolved: `apps/cockpit/src/panel.test.ts` imports `../index.html?raw`, which is not in this repository; `apps/cockpit/src/review.test.ts` imports `../index.html?raw`, which is not in this repository; `scripts/cast-kokoro-lock.mjs` imports a path built at run time; and 2 more.",
     "59 writes and 127 reads use paths built at run time and are not named here.",
     "29 writes go to places this repository does not track, so they are not listed as generated.",
-    "121 writes and 412 reads go to a path their caller passes, not to this repository.",
+    "121 writes and 418 reads go to a path their caller passes, not to this repository.",
     "1 write and 19 reads go to the directory the command is run in, not to this repository.",
     "3 writes and 11 reads go to the home directory (.ssh/), not to this repository.",
     "10 writes and 4 reads go to a temporary directory, not to this repository.",

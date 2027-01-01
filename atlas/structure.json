@@ -37,7 +37,7 @@
           "path": ".github/workflows/push-jam-actions-v0-hf.yml"
         },
         {
-          "hash": "2f286f135ca2ea9a304cafef441c8b0188b57eacd3fbe55095915ed32bfa6908",
+          "hash": "3d9a8730a967478a94f46d4037f7347deb8e4d40a8fd1ba1d7ed2dc26f2b167f",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -13438,6 +13438,10 @@
         {
           "hash": "d984ec4a95f6df984f98f88ce2f742da04037ef2239ae6880947b13be8da1e65",
           "path": "samples/vocal/carrier-fs6.wav"
+        },
+        {
+          "hash": "1ccba80d6b94d017cc9ab2620c4f97b6ab56fb30b8f85f88c9df0efce27f16c9",
+          "path": "samples/vocal/manifest.json"
         }
       ],
       "globs": [
@@ -37408,7 +37412,7 @@
           "path": "src/vmpk.ts"
         },
         {
-          "hash": "7279a70e8644cb6180d98dd29bc7955976b4373580c98dc81a96b3de33f557c3",
+          "hash": "fc629b2a423a5b34c002cf802073efd47ade8e3020680f254d63915fe272b544",
           "importNames": [
             {
               "form": "import",
@@ -37443,49 +37447,52 @@
         },
         {
           "exports": [
+            "computeFileSha256",
             "defaultCarrierDir",
             "filenameToMidi",
             "loadCarrierBank",
-            "pickCarrier"
+            "loadCarrierManifest",
+            "pickCarrier",
+            "verifyCarrierManifest"
           ],
           "failurePaths": [
             {
               "in": "parseWavToAudioBuffer",
               "kind": "throw",
-              "line": 94
+              "line": 143
             },
             {
               "in": "parseWavToAudioBuffer",
               "kind": "throw",
-              "line": 95
+              "line": 144
             },
             {
               "in": "parseWavToAudioBuffer",
               "kind": "throw",
-              "line": 110
+              "line": 159
             },
             {
               "in": "parseWavToAudioBuffer",
               "kind": "throw",
-              "line": 136
+              "line": 185
             },
             {
               "in": "loadCarrierBank",
               "kind": "throw",
-              "line": 157
+              "line": 206
             },
             {
               "in": "loadCarrierBank",
               "kind": "catch",
-              "line": 175
+              "line": 224
             },
             {
               "in": "loadCarrierBank",
               "kind": "throw",
-              "line": 183
+              "line": 232
             }
           ],
-          "hash": "3c21d5a321aa796890a668ac560335f0ab83ae2d703341c2a5e4414ec42bfb9c",
+          "hash": "de43be84f4ef43a9e5b76b8f11e045a87ca8985cd55f5c1e4ed7f4c08e29d813",
           "path": "src/vocal-carriers.ts"
         },
         {
@@ -40260,7 +40267,7 @@
       "origin": "mixed",
       "outsidePlaces": [
         {
-          "reads": 133,
+          "reads": 139,
           "where": [
             "caller"
           ],
@@ -40342,7 +40349,7 @@
           "writes": 10
         }
       ],
-      "outsideReads": 152,
+      "outsideReads": 158,
       "outsideWrites": 42,
       "role": "code",
       "testRunners": [
@@ -44175,9 +44182,10 @@
           "dir": "",
           "job": "publish-npm",
           "programs": [
-            "pnpm"
+            "echo",
+            "node"
           ],
-          "step": "3"
+          "step": "Verify release tag matches package.json version"
         },
         {
           "dir": "",
@@ -44194,6 +44202,14 @@
             "pnpm"
           ],
           "step": "5"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "pnpm"
+          ],
+          "step": "6"
         },
         {
           "dir": "",
@@ -46913,7 +46929,7 @@
           "files": 256,
           "job": "publish-npm",
           "runner": "vitest",
-          "step": "5",
+          "step": "6",
           "through": [
             "pnpm test"
           ]
@@ -46924,12 +46940,6 @@
           "event": "push",
           "tags": [
             "v*"
-          ]
-        },
-        {
-          "event": "release",
-          "types": [
-            "published"
           ]
         },
         {
@@ -47349,8 +47359,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "3af29a225de225c686de04c5d184dd8fa4c3f52b",
-    "tracked": 3131
+    "commit": "12b6ef1a6546c6217e62b28c00b50e3a16b99bef",
+    "tracked": 3132
   },
   "landings": [
     {
@@ -56153,6 +56163,145 @@
       ]
     },
     {
+      "readers": [],
+      "target": "samples/vocal/carrier-*.wav",
+      "writers": [
+        {
+          "by": "scripts/bake-carriers.ts",
+          "confidence": "ast"
+        },
+        {
+          "by": "scripts/generate-carriers.ts",
+          "confidence": "ast"
+        },
+        {
+          "by": "scripts/synth-carriers.ts",
+          "confidence": "ast"
+        }
+      ]
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c2.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c3.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c4.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c5.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c6.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-c7.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-fs2.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-fs3.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-fs4.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-fs5.wav",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "samples/vocal/carrier-fs6.wav",
+      "writers": []
+    },
+    {
       "readers": [
         {
           "by": "docs/music-wing-professional-arc.md",
@@ -57399,6 +57548,17 @@
         }
       ],
       "target": "scripts/export_soulx_target.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "samples/vocal/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "scripts/generate-carriers.ts",
       "writers": []
     },
     {

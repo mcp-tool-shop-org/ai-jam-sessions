@@ -1,6 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { filenameToMidi, pickCarrier, defaultCarrierDir } from "./vocal-carriers.js";
-import type { CarrierBank, VocalCarrier } from "./vocal-carriers.js";
+import { mkdtempSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  filenameToMidi,
+  pickCarrier,
+  defaultCarrierDir,
+  computeFileSha256,
+  loadCarrierManifest,
+  verifyCarrierManifest,
+} from "./vocal-carriers.js";
+import type { CarrierBank, VocalCarrierManifest } from "./vocal-carriers.js";
 
 describe("filenameToMidi", () => {
   it("parses natural note carriers", () => {
@@ -185,5 +195,152 @@ describe("defaultCarrierDir", () => {
   it("returns a non-empty path", () => {
     const dir = defaultCarrierDir();
     expect(dir.length).toBeGreaterThan(0);
+  });
+});
+
+// ── Vocal Carrier Manifest & Provenance Verification ────────────────────────
+
+describe("vocal carrier manifest and provenance", () => {
+  it("validates all 11 shipped vocal carriers against manifest SHA-256 digests and metadata", () => {
+    const result = verifyCarrierManifest();
+    expect(result.errors).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect(result.carrierCount).toBe(11);
+
+    const manifest = loadCarrierManifest();
+    expect(manifest.schemaVersion).toBe(1);
+    expect(manifest.license).toBe("MIT");
+    expect(manifest.licenseUrl).toBe("https://opensource.org/licenses/MIT");
+    expect(manifest.provenance.synthetic).toBe(true);
+    expect(manifest.provenance.humanVoiceRecording).toBe(false);
+    expect(manifest.provenance.voiceCloning).toBe(false);
+    expect(manifest.provenance.syntheticVoiceDisclosure).toMatch(/synthesized/i);
+    expect(manifest.consent.status).toBe("not-applicable-synthetic");
+    expect(manifest.consent.humanSubjectCount).toBe(0);
+    expect(manifest.consent.biometricData).toBe(false);
+
+    const midis = manifest.carriers.map((c) => c.midi);
+    expect(midis).toEqual([36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96]);
+  });
+
+  it("reports missing manifest.json", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vocal-manifest-missing-"));
+    try {
+      const result = verifyCarrierManifest(dir);
+      expect(result.ok).toBe(false);
+      expect(result.carrierCount).toBe(0);
+      expect(result.errors[0]).toMatch(/Missing manifest\.json/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("detects digest tampering, size mismatch, missing files, and unlisted carriers", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vocal-manifest-tamper-"));
+    try {
+      const srcDir = defaultCarrierDir();
+      const baseManifest = loadCarrierManifest(srcDir);
+      const c4Entry = baseManifest.carriers.find((c) => c.file === "carrier-c4.wav")!;
+      copyFileSync(join(srcDir, "carrier-c4.wav"), join(dir, "carrier-c4.wav"));
+      // Unlisted carrier on disk
+      copyFileSync(join(srcDir, "carrier-c5.wav"), join(dir, "carrier-c5.wav"));
+
+      // Tamper carrier-c4.wav bytes
+      writeFileSync(join(dir, "carrier-c4.wav"), Buffer.from("tampered-wav"));
+      expect(computeFileSha256(join(dir, "carrier-c4.wav"))).not.toBe(c4Entry.sha256);
+
+      const badManifest: VocalCarrierManifest = {
+        ...baseManifest,
+        carriers: [
+          c4Entry,
+          // Duplicate entry
+          c4Entry,
+          // Missing file + MIDI mismatch + invalid sha256 format
+          {
+            file: "carrier-c6.wav",
+            note: "C6",
+            midi: 99,
+            frequencyHz: 1046.5,
+            bytes: 192044,
+            sha256: "not-a-valid-sha256",
+          },
+        ],
+      };
+      writeFileSync(join(dir, "manifest.json"), JSON.stringify(badManifest, null, 2));
+
+      const result = verifyCarrierManifest(dir);
+      expect(result.ok).toBe(false);
+      expect(result.errors.some((e) => e.includes("Byte size mismatch for carrier-c4.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("SHA-256 mismatch for carrier-c4.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("Duplicate manifest entry for carrier-c4.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("MIDI mismatch for carrier-c6.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("Invalid SHA-256 format for carrier-c6.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("Missing carrier file on disk: carrier-c6.wav"))).toBe(true);
+      expect(result.errors.some((e) => e.includes("Unlisted carrier file on disk: carrier-c5.wav"))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("detects missing or invalid license, consent, and synthetic provenance metadata", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vocal-manifest-meta-"));
+    try {
+      const invalidManifest = {
+        schemaVersion: 2,
+        assetSet: "test",
+        description: "test",
+        generator: "",
+        license: "",
+        licenseUrl: "",
+        author: "",
+        provenance: {
+          synthetic: false,
+          method: "",
+          humanVoiceRecording: true,
+          voiceCloning: true,
+          syntheticVoiceDisclosure: "",
+        },
+        consent: {
+          status: "",
+          humanSubjectCount: 1,
+          biometricData: true,
+          notes: "",
+        },
+        format: {
+          container: "wav",
+          encoding: "pcm_s16le",
+          sampleRate: 24000,
+          channels: 1,
+          bitDepth: 16,
+          durationSeconds: 4,
+        },
+        carriers: "not-an-array",
+      };
+      writeFileSync(join(dir, "manifest.json"), JSON.stringify(invalidManifest));
+
+      const result = verifyCarrierManifest(dir);
+      expect(result.ok).toBe(false);
+      expect(result.carrierCount).toBe(0);
+      expect(result.errors).toEqual(
+        expect.arrayContaining([
+          "Unsupported schemaVersion: 2",
+          "Missing required field: license",
+          "Missing required field: licenseUrl",
+          "Missing required field: author",
+          "Missing required field: generator",
+          "provenance.synthetic must be true for synthesized vocal carriers",
+          "Missing required field: provenance.method",
+          "provenance.humanVoiceRecording must be false",
+          "provenance.voiceCloning must be false",
+          "Missing required field: provenance.syntheticVoiceDisclosure",
+          "Missing required field: consent.status",
+          "consent.humanSubjectCount must be 0 for synthetic carriers",
+          "consent.biometricData must be false",
+          "Missing required field: consent.notes",
+        ]),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
