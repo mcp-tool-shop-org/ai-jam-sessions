@@ -1,19 +1,21 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2026-12-30 from commit 56836dc by Atlas 1.28.0.
+Mapped at 2027-01-01 from commit 3af29a2 by Atlas 1.28.0.
 
 ## What this is
 
-14 parts, mostly TypeScript (650 files), Python (77), JavaScript (33), shell (30), Astro (3), PowerShell (3), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
+14 parts, mostly TypeScript (651 files), Python (77), JavaScript (33), shell (30), Astro (3), PowerShell (3), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
 
-## What changed since 2026-12-30 (56b9ff0)
+## What changed since 2026-12-30 (56836dc)
 
-Nothing structural changed since 2026-12-30; 1 file changed content.
+- CI runs 1 more file than before.
+- Release runs 1 more file than before.
+- 1 file added and 13 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push to main touching 21 paths; or by hand. Runs scripts/smoke-node-esm.mjs, scripts/verify-plugin-manifests.ts, src/mcp-server.ts and 429 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 78 more; checks scripts/analysis-chords.ts, scripts/analysis-patterns.ts, scripts/analysis-sections.ts and 60 more; packs LICENSE, README.md, logo.png and 451 more into an image.
-2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 394 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more; packs LICENSE, README.md, logo.png and 451 more into an image.
+1. **CI.** On a pull request; on a push to main touching 21 paths; or by hand. Runs scripts/smoke-node-esm.mjs, scripts/verify-plugin-manifests.ts, src/mcp-server.ts and 430 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 78 more; checks scripts/analysis-chords.ts, scripts/analysis-patterns.ts, scripts/analysis-sections.ts and 60 more; packs LICENSE, README.md, logo.png and 452 more into an image.
+2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 395 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more; packs LICENSE, README.md, logo.png and 452 more into an image.
 3. **Deploy site to GitHub Pages.** On a pull request to main touching 3 paths; on a push to main touching 3 paths; or by hand. Runs apps/cockpit/src/, apps/cockpit/vite.config.ts, site/astro.config.mjs and 3 more.
 4. **Publish jam-actions-v0.** By hand. Runs scripts/check-release-gate.ts, scripts/verify-public-package-checksums.ts and src/dataset/published-evidence.test.ts.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 19 * * 6`), Saturday at 19:41 UTC; or by hand. Runs no file this map can see.
@@ -38,7 +40,7 @@ Nothing structural changed since 2026-12-30; 1 file changed content.
 
 ## The other doors
 
-**Release** runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 394 more, builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more, packs LICENSE, README.md, logo.png and 451 more into an image, writes to datasets/jam-actions-v1/PROVENANCE-NOTE.md, datasets/jam-actions-v1/README.md, datasets/jam-actions-v1/checksums.sha256, datasets/jam-actions-v1/coverage.json, datasets/jam-actions-v1/manifest.json, datasets/jam-actions-v1/records/, datasets/jam-actions-v1/records.jsonl and datasets/jam-actions-v1/splits.json, publishes to npm and a container image, and creates a GitHub release on a tag push.
+**Release** runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 395 more, builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more, packs LICENSE, README.md, logo.png and 452 more into an image, writes to datasets/jam-actions-v1/PROVENANCE-NOTE.md, datasets/jam-actions-v1/README.md, datasets/jam-actions-v1/checksums.sha256, datasets/jam-actions-v1/coverage.json, datasets/jam-actions-v1/manifest.json, datasets/jam-actions-v1/records/, datasets/jam-actions-v1/records.jsonl and datasets/jam-actions-v1/splits.json, publishes to npm and a container image, and creates a GitHub release on a tag push.
 
 **Deploy site to GitHub Pages** runs apps/cockpit/src/, apps/cockpit/vite.config.ts, site/astro.config.mjs and 3 more, reaches src, writes to site/dist, which is not tracked, and deploys the site on a push to main or by hand.
 
@@ -250,8 +252,8 @@ Beside the path, src/mcp-server.ts also calls src/stdio-supervisor.ts and src/st
 - 19 commands are built at run time and not followed, 4 of them in tests.
 - There is a docker-compose.yml that no workflow runs; what deploys from it does so from outside this repository, and is not on this page.
 - There is a Hugging Face Space under spaces/jam-actions-live/; what ships from it goes from outside this repository, and is not on this page.
-- CI runs or checks 556 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 556.
-- Release runs or checks 489 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 489.
+- CI runs or checks 557 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 557.
+- Release runs or checks 490 files and directories; the map records 200 of them, some from every directory, and walks its reach from all 490.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
