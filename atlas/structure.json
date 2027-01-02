@@ -37,7 +37,7 @@
           "path": ".github/workflows/push-jam-actions-v0-hf.yml"
         },
         {
-          "hash": "2f286f135ca2ea9a304cafef441c8b0188b57eacd3fbe55095915ed32bfa6908",
+          "hash": "3d9a8730a967478a94f46d4037f7347deb8e4d40a8fd1ba1d7ed2dc26f2b167f",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -44182,9 +44182,10 @@
           "dir": "",
           "job": "publish-npm",
           "programs": [
-            "pnpm"
+            "echo",
+            "node"
           ],
-          "step": "3"
+          "step": "Verify release tag matches package.json version"
         },
         {
           "dir": "",
@@ -44201,6 +44202,14 @@
             "pnpm"
           ],
           "step": "5"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "pnpm"
+          ],
+          "step": "6"
         },
         {
           "dir": "",
@@ -46920,7 +46929,7 @@
           "files": 256,
           "job": "publish-npm",
           "runner": "vitest",
-          "step": "5",
+          "step": "6",
           "through": [
             "pnpm test"
           ]
@@ -46931,12 +46940,6 @@
           "event": "push",
           "tags": [
             "v*"
-          ]
-        },
-        {
-          "event": "release",
-          "types": [
-            "published"
           ]
         },
         {
