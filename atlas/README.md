@@ -1,6 +1,6 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2027-01-01 from commit 12b6ef1 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 12b6ef1 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,17 +8,16 @@ Mapped at 2027-01-01 from commit 12b6ef1 by Atlas 1.28.0.
 
 ## What changed since 2027-01-01 (3af29a2)
 
-- Release no longer starts when a release is published.
 - samples/vocal/carrier-*.wav is now written by scripts/bake-carriers.ts, scripts/generate-carriers.ts and scripts/synth-carriers.ts.
 - samples/vocal/carrier-c2.wav is now read by samples/vocal/manifest.json.
 - samples/vocal/carrier-c3.wav is now read by samples/vocal/manifest.json.
 - And 10 more new writers and readers of places.
-- 1 file added and 3 changed content, across 3 parts.
+- 1 file added and 2 changed content, across 2 parts.
 
 ## What comes in
 
 1. **CI.** On a pull request; on a push to main touching 21 paths; or by hand. Runs scripts/smoke-node-esm.mjs, scripts/verify-plugin-manifests.ts, src/mcp-server.ts and 430 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 78 more; checks scripts/analysis-chords.ts, scripts/analysis-patterns.ts, scripts/analysis-sections.ts and 60 more; packs LICENSE, README.md, logo.png and 452 more into an image.
-2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 395 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more; packs LICENSE, README.md, logo.png and 452 more into an image.
+2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/mcp-server.ts, apps/cockpit/src/capture.test.ts, apps/cockpit/src/clipboard.test.ts and 395 more; builds src/analysis/analyze.ts, src/analysis/baseline.ts, src/analysis/chord-id.ts and 81 more; packs LICENSE, README.md, logo.png and 452 more into an image.
 3. **Deploy site to GitHub Pages.** On a pull request to main touching 3 paths; on a push to main touching 3 paths; or by hand. Runs apps/cockpit/src/, apps/cockpit/vite.config.ts, site/astro.config.mjs and 3 more.
 4. **Publish jam-actions-v0.** By hand. Runs scripts/check-release-gate.ts, scripts/verify-public-package-checksums.ts and src/dataset/published-evidence.test.ts.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 19 * * 6`), Saturday at 19:41 UTC; or by hand. Runs no file this map can see.
