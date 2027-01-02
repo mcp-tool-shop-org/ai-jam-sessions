@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "assetSet": "ai-jam-sessions-vocal-carriers",
+  "description": "Synthesized sustained 'aah' vowel carrier WAVs for the ai-jam-sessions vocal engine",
+  "generator": "scripts/generate-carriers.ts",
+  "license": "MIT",
+  "licenseUrl": "https://opensource.org/licenses/MIT",
+  "author": "mcp-tool-shop",
+  "provenance": {
+    "synthetic": true,
+    "method": "additive-formant-synthesis",
+    "humanVoiceRecording": false,
+    "voiceCloning": false,
+    "syntheticVoiceDisclosure": "All vocal carrier audio assets in this pack are 100% programmatically synthesized using additive harmonic formant synthesis (F1-F5 open 'aah' vowel model in scripts/generate-carriers.ts). No human vocal recordings, biometric voiceprints, or third-party voice models were used."
+  },
+  "consent": {
+    "status": "not-applicable-synthetic",
+    "humanSubjectCount": 0,
+    "biometricData": false,
+    "notes": "No human speaker or singer was recorded; assets are mathematically generated waveforms authored under the repository MIT license."
+  },
+  "format": {
+    "container": "wav",
+    "encoding": "pcm_s16le",
+    "sampleRate": 24000,
+    "channels": 1,
+    "bitDepth": 16,
+    "durationSeconds": 4
+  },
+  "carriers": [
+    {
+      "file": "carrier-c2.wav",
+      "note": "C2",
+      "midi": 36,
+      "frequencyHz": 65.41,
+      "bytes": 192044,
+      "sha256": "ae54df3430c00f0b5da289671f92377313b0125900a9a2ba171f29fa9aebfa69"
+    },
+    {
+      "file": "carrier-fs2.wav",
+      "note": "F#2",
+      "midi": 42,
+      "frequencyHz": 92.5,
+      "bytes": 192044,
+      "sha256": "7bd2f50315199b2a7434fd9b2f502e9ccdabbd52db813043b4a50ea6a76c51f3"
+    },
+    {
+      "file": "carrier-c3.wav",
+      "note": "C3",
+      "midi": 48,
+      "frequencyHz": 130.81,
+      "bytes": 192044,
+      "sha256": "ad94bcc6e1621ef72b29c1c545b35bc4745ec6ed8f2b9bc7ea788bd96ef63392"
+    },
+    {
+      "file": "carrier-fs3.wav",
+      "note": "F#3",
+      "midi": 54,
+      "frequencyHz": 185,
+      "bytes": 192044,
+      "sha256": "5034dd722a105e0b463c41c6986d670c8c50903e332fdcd8351a3d6b31feb346"
+    },
+    {
+      "file": "carrier-c4.wav",
+      "note": "C4",
+      "midi": 60,
+      "frequencyHz": 261.63,
+      "bytes": 192044,
+      "sha256": "95c7f9edf9a5ceb52865e000487f01eb199ef0d8078268b06a0e6b69ab42a494"
+    },
+    {
+      "file": "carrier-fs4.wav",
+      "note": "F#4",
+      "midi": 66,
+      "frequencyHz": 369.99,
+      "bytes": 192044,
+      "sha256": "83734c8acc30cfbca0b0057f741e92d8170d892dfec1ceea6f23165307f9e81b"
+    },
+    {
+      "file": "carrier-c5.wav",
+      "note": "C5",
+      "midi": 72,
+      "frequencyHz": 523.25,
+      "bytes": 192044,
+      "sha256": "ce3203def841b322bb6c57a42d06c5f7a23d65fed63e5ae4505bb43ce993b117"
+    },
+    {
+      "file": "carrier-fs5.wav",
+      "note": "F#5",
+      "midi": 78,
+      "frequencyHz": 739.99,
+      "bytes": 192044,
+      "sha256": "6eb1daf5ca172e59b4c8b57b2aaad0e8c054ea73d228d68d11f85c09eee5076b"
+    },
+    {
+      "file": "carrier-c6.wav",
+      "note": "C6",
+      "midi": 84,
+      "frequencyHz": 1046.5,
+      "bytes": 192044,
+      "sha256": "e59c8e93e1975923ac8e0b0b8e7fa256d9aa7b77fecc1d371159920bad6b977f"
+    },
+    {
+      "file": "carrier-fs6.wav",
+      "note": "F#6",
+      "midi": 90,
+      "frequencyHz": 1479.98,
+      "bytes": 192044,
+      "sha256": "d984ec4a95f6df984f98f88ce2f742da04037ef2239ae6880947b13be8da1e65"
+    },
+    {
+      "file": "carrier-c7.wav",
+      "note": "C7",
+      "midi": 96,
+      "frequencyHz": 2093,
+      "bytes": 192044,
+      "sha256": "0bfab77a574bb06d7a51e29fb3ea0c67cde719440526c3eb4b4a70f95d208a1d"
+    }
+  ]
+}

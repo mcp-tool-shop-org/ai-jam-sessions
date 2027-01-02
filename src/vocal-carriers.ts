@@ -15,7 +15,8 @@
 //   const { carrier, rate } = pickCarrier(bank, 64);  // target E4
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +34,54 @@ export interface VocalCarrier {
 export interface CarrierBank {
   /** Sorted array of carriers (ascending by MIDI note). */
   carriers: VocalCarrier[];
+}
+
+export interface VocalCarrierManifestEntry {
+  file: string;
+  note: string;
+  midi: number;
+  frequencyHz: number;
+  bytes: number;
+  sha256: string;
+}
+
+export interface VocalCarrierManifest {
+  schemaVersion: 1;
+  assetSet: string;
+  description: string;
+  generator: string;
+  license: string;
+  licenseUrl: string;
+  author: string;
+  provenance: {
+    synthetic: boolean;
+    method: string;
+    humanVoiceRecording: boolean;
+    voiceCloning: boolean;
+    syntheticVoiceDisclosure: string;
+  };
+  consent: {
+    status: string;
+    humanSubjectCount: number;
+    biometricData: boolean;
+    notes: string;
+  };
+  format: {
+    container: string;
+    encoding: string;
+    sampleRate: number;
+    channels: number;
+    bitDepth: number;
+    durationSeconds: number;
+  };
+  carriers: VocalCarrierManifestEntry[];
+}
+
+export interface CarrierManifestVerificationResult {
+  ok: boolean;
+  manifestPath: string;
+  carrierCount: number;
+  errors: string[];
 }
 
 // ─── Carrier Filename → MIDI Note Mapping ───────────────────────────────────
@@ -235,4 +284,134 @@ export function defaultCarrierDir(): string {
   // From dist/vocal-carriers.js → ../samples/vocal/
   const thisDir = dirname(fileURLToPath(import.meta.url));
   return join(thisDir, "..", "samples", "vocal");
+}
+
+/**
+ * Compute lowercase hex SHA-256 digest of a file on disk.
+ */
+export function computeFileSha256(filePath: string): string {
+  return createHash("sha256").update(readFileSync(filePath)).digest("hex");
+}
+
+/**
+ * Load the canonical vocal carrier manifest from a carrier directory.
+ */
+export function loadCarrierManifest(carrierDir: string = defaultCarrierDir()): VocalCarrierManifest {
+  const manifestPath = join(carrierDir, "manifest.json");
+  return JSON.parse(readFileSync(manifestPath, "utf8")) as VocalCarrierManifest;
+}
+
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+
+/**
+ * Verify a vocal carrier directory against its manifest.json:
+ * checks schema/license/consent/synthetic-voice provenance metadata,
+ * confirms every carrier WAV on disk is listed in the manifest, and
+ * validates file existence, MIDI mapping, byte size, and SHA-256 digest.
+ */
+export function verifyCarrierManifest(
+  carrierDir: string = defaultCarrierDir(),
+): CarrierManifestVerificationResult {
+  const manifestPath = join(carrierDir, "manifest.json");
+  const errors: string[] = [];
+
+  if (!existsSync(manifestPath)) {
+    return {
+      ok: false,
+      manifestPath,
+      carrierCount: 0,
+      errors: [`Missing manifest.json at ${manifestPath}`],
+    };
+  }
+
+  const manifest = loadCarrierManifest(carrierDir);
+
+  if (manifest.schemaVersion !== 1) {
+    errors.push(`Unsupported schemaVersion: ${String(manifest.schemaVersion)}`);
+  }
+  if (!manifest.license?.trim()) errors.push("Missing required field: license");
+  if (!manifest.licenseUrl?.trim()) errors.push("Missing required field: licenseUrl");
+  if (!manifest.author?.trim()) errors.push("Missing required field: author");
+  if (!manifest.generator?.trim()) errors.push("Missing required field: generator");
+
+  if (!manifest.provenance || manifest.provenance.synthetic !== true) {
+    errors.push("provenance.synthetic must be true for synthesized vocal carriers");
+  }
+  if (!manifest.provenance?.method?.trim()) {
+    errors.push("Missing required field: provenance.method");
+  }
+  if (manifest.provenance?.humanVoiceRecording !== false) {
+    errors.push("provenance.humanVoiceRecording must be false");
+  }
+  if (manifest.provenance?.voiceCloning !== false) {
+    errors.push("provenance.voiceCloning must be false");
+  }
+  if (!manifest.provenance?.syntheticVoiceDisclosure?.trim()) {
+    errors.push("Missing required field: provenance.syntheticVoiceDisclosure");
+  }
+
+  if (!manifest.consent?.status?.trim()) {
+    errors.push("Missing required field: consent.status");
+  }
+  if (manifest.consent?.humanSubjectCount !== 0) {
+    errors.push("consent.humanSubjectCount must be 0 for synthetic carriers");
+  }
+  if (manifest.consent?.biometricData !== false) {
+    errors.push("consent.biometricData must be false");
+  }
+  if (!manifest.consent?.notes?.trim()) {
+    errors.push("Missing required field: consent.notes");
+  }
+
+  const entries = Array.isArray(manifest.carriers) ? manifest.carriers : [];
+  const seenFiles = new Set<string>();
+
+  for (const entry of entries) {
+    if (seenFiles.has(entry.file)) {
+      errors.push(`Duplicate manifest entry for ${entry.file}`);
+      continue;
+    }
+    seenFiles.add(entry.file);
+
+    const parsedMidi = filenameToMidi(entry.file);
+    if (parsedMidi !== entry.midi) {
+      errors.push(`MIDI mismatch for ${entry.file}: filename=${String(parsedMidi)}, manifest=${String(entry.midi)}`);
+    }
+
+    if (!SHA256_HEX_RE.test(entry.sha256)) {
+      errors.push(`Invalid SHA-256 format for ${entry.file}: ${String(entry.sha256)}`);
+    }
+
+    const filePath = join(carrierDir, entry.file);
+    if (!existsSync(filePath)) {
+      errors.push(`Missing carrier file on disk: ${entry.file}`);
+      continue;
+    }
+
+    const actualBytes = statSync(filePath).size;
+    if (actualBytes !== entry.bytes) {
+      errors.push(`Byte size mismatch for ${entry.file}: expected ${entry.bytes}, got ${actualBytes}`);
+    }
+
+    const actualSha256 = computeFileSha256(filePath);
+    if (actualSha256 !== entry.sha256) {
+      errors.push(`SHA-256 mismatch for ${entry.file}: expected ${entry.sha256}, got ${actualSha256}`);
+    }
+  }
+
+  const diskCarriers = readdirSync(carrierDir).filter(
+    (f) => f.startsWith("carrier-") && f.endsWith(".wav"),
+  );
+  for (const diskFile of diskCarriers) {
+    if (!seenFiles.has(diskFile)) {
+      errors.push(`Unlisted carrier file on disk: ${diskFile}`);
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    manifestPath,
+    carrierCount: entries.length,
+    errors,
+  };
 }

@@ -1,16 +1,18 @@
 # ai-jam-sessions: how it works
 
-Mapped at 2027-01-01 from commit 3af29a2 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 12b6ef1 by Atlas 1.28.0.
 
 ## What this is
 
 14 parts, mostly TypeScript (651 files), Python (77), JavaScript (33), shell (30), Astro (3), PowerShell (3), CSS (2) and HTML (2). Work enters through 11 doors; CI and Release each reach 5 parts, and CI is followed because a pull request goes through it. It publishes to the Hugging Face Hub and npm, a container image, and a record on Zenodo. It deploys a site to GitHub Pages. People run ai-jam-sessions and ai-jam-sessions-mcp. People import @mcptoolshop/ai-jam-sessions.
 
-## What changed since 2026-12-30 (56836dc)
+## What changed since 2027-01-01 (3af29a2)
 
-- CI runs 1 more file than before.
-- Release runs 1 more file than before.
-- 1 file added and 13 changed content, across 4 parts.
+- samples/vocal/carrier-*.wav is now written by scripts/bake-carriers.ts, scripts/generate-carriers.ts and scripts/synth-carriers.ts.
+- samples/vocal/carrier-c2.wav is now read by samples/vocal/manifest.json.
+- samples/vocal/carrier-c3.wav is now read by samples/vocal/manifest.json.
+- And 10 more new writers and readers of places.
+- 1 file added and 2 changed content, across 2 parts.
 
 ## What comes in
 
@@ -242,7 +244,7 @@ Beside the path, src/mcp-server.ts also calls src/stdio-supervisor.ts and src/st
 - 5 imports could not be resolved: `apps/cockpit/src/panel.test.ts` imports `../index.html?raw`, which is not in this repository; `apps/cockpit/src/review.test.ts` imports `../index.html?raw`, which is not in this repository; `scripts/cast-kokoro-lock.mjs` imports a path built at run time; and 2 more.
 - 59 writes and 127 reads use paths built at run time and are not named here.
 - 29 writes go to places this repository does not track, so they are not listed as generated.
-- 121 writes and 412 reads go to a path their caller passes, not to this repository.
+- 121 writes and 418 reads go to a path their caller passes, not to this repository.
 - 1 write and 19 reads go to the directory the command is run in, not to this repository.
 - 3 writes and 11 reads go to the home directory (.ssh/), not to this repository.
 - 10 writes and 4 reads go to a temporary directory, not to this repository.
